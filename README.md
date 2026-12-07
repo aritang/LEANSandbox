@@ -1,5 +1,57 @@
 # LEANSandbox
 
+## Install from scratch (macOS)
+
+1. **Lean toolchain manager (`elan`).** It reads `lean-toolchain` and installs the matching Lean and Lake.
+   ```bash
+   curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh
+   ```
+   Open a new terminal afterwards (the installer adds `~/.elan/bin` to `PATH` in `~/.zprofile`).
+2. **VS Code extension.** Install **Lean 4** (publisher `leanprover`) from the Extensions panel.
+3. **Mathlib, prebuilt.** From the project root:
+   ```bash
+   cd ~/LEANSandbox
+   lake exe cache get     # download compiled Mathlib (~5 GB; do not skip, local compile takes hours)
+   lake build CommHyp     # compile our files
+   ```
+4. **Open the root folder** (the one with `lakefile.toml`) in VS Code: `code ~/LEANSandbox`.
+
+After changing the Mathlib version in `lakefile.toml`, run `lake update` and then `lake exe cache get` again.
+
+## File layout
+
+```
+LEANSandbox/
+├── lakefile.toml            # libraries (CommHyp) and the Mathlib dependency
+├── lean-toolchain           # Lean version (v4.34.1)
+├── lake-manifest.json       # pinned dependency versions (generated)
+├── README.md
+├── HISTORY.md               # change log: definitions, propositions, builds, misc
+├── CLAUDE.md                # working rules for Claude (approval of every declaration)
+├── CommHyp.lean             # root of the CommHyp library: imports its files
+├── CommHyp/                 # communication equilibrium and the revelation principle
+│   ├── FinDist.lean         #   finite distributions: pure, bind, map, E, pi, prod, monad laws
+│   ├── Game.lean            #   Bayesian games, devices, strategies, IsCommunicationEq
+│   └── Revelation.lean      #   revelation principle (Myerson 1982, Forges 1986)
+├── LectureNote/             # lecture note; LectureNote/X/Y.tex mirrors CommHyp/X/Y.lean
+│   ├── CONTENTS.md          #   map of all note files (written and planned) and their entries
+│   ├── main.tex             #   build with `cd LectureNote && latexmk` (LuaLaTeX, out/main.pdf)
+│   ├── preamble.tex         #   environments, macros, `leancode` blocks
+│   ├── tools/sync_lean.py   #   copies Lean statements into the note, writes the file map
+│   ├── generated/           #   file map (generated; do not edit)
+│   ├── transcript/          #   raw transcription of Lectures 1–9 (source archive, not in the PDF)
+│   ├── FinDist.tex, Game.tex, Revelation.tex
+│   └── Decision/, Information/, Communication/, Persuasion/
+├── reference/               # reference material (read-only sources)
+│   ├── ref-information_econ_lectures/
+│   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics
+│   └── ref-GameTheoryLectureNotes/
+│       └── *.pdf            #   game theory lecture notes
+├── CommHypLEANSynced/       # slides (slide.tex; build output in out/)
+├── .github/workflows/       # CI: build and release
+└── .lake/                   # build output and downloaded packages (generated, not tracked)
+```
+
 ## Creating a subproject
 
 Run everything from `~/LEANSandbox`. Folder names must start with a **capital letter** and contain no spaces or hyphens, because they become module names.

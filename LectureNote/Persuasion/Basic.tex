@@ -1,0 +1,68 @@
+% LectureNote/Persuasion/Basic.tex  <->  CommHyp/Persuasion/Basic.lean (not yet written)
+\section{Bayesian persuasion: the basic model}
+\filemap{LectureNote/Persuasion/Basic.tex}{CommHyp/Persuasion/Basic.lean}{Lecture 5, \S3.1; Lecture 6, \S1.2}
+
+\subsection{The game}
+\begin{definition}[Bayesian persuasion game \src{L5}]\label{def:L5-bayesian-persuasion}
+As in every communication game, fix $\Omega$, $A$, $\mu$, $v(a,\omega)$ and $u(a,\omega)$.
+The timing in Bayesian persuasion games is:
+\begin{enumerate}
+  \item[1.] Sender chooses $\Ex : \Omega \to \Dist(S)$.
+  \item[2.] Nature chooses $\omega \sim \mu$.
+  \item[3.] Nature chooses $s \sim \Ex(\cdot\mid\omega)$.
+  \item[4.] Receiver observes $\Ex$, $s$.
+  \item[(4.5)] Receiver forms posterior $\mu_s$.
+  \item[5.] Receiver chooses $a \in A$.
+\end{enumerate}
+\end{definition}
+% NOTE: The signal space S is not specified in the notes.
+
+\subsection{Normal form: commitment as receiver best response}
+\begin{definition}[Normal-form payoffs \src{L5}]\label{def:L5-normal-form-payoffs}
+For cheap talk strategies $\sigma : \Omega \to \Dist M$, $\rho : M \to \Dist A$, define
+\[
+  U(\sigma,\rho) = \sum_{\omega,m,a} \mu(\omega)\sigma(m\mid\omega)\rho(a\mid m)u(a,\omega),
+  \qquad
+  V(\sigma,\rho) = \sum_{\omega,m,a} \mu(\omega)\sigma(m\mid\omega)\rho(a\mid m)v(a,\omega).
+\]
+\end{definition}
+% NOTE: The sums implicitly assume Omega, M, A finite.
+\begin{definition}[R-BR and S-BR \src{L5}]\label{def:L5-r-br-s-br}
+$(\sigma,\rho)$ is \emph{R-BR} (``receiver best responding'') if
+$U(\sigma,\rho) \geq U(\sigma,\rho')$ for all $\rho'$. It is \emph{S-BR} (``sender best
+responding'') if $V(\sigma,\rho) \geq V(\sigma',\rho)$ for all $\sigma'$.
+\end{definition}
+% Kept although a remark in the notes: it characterizes what "attainable" means with and
+% without commitment, which the Lean model of the Sender's problem must match.
+\begin{remark}[Cheap talk vs.\ BP in normal form \src{L5}]\label{rem:L5-normal-form-characterization}
+$(\sigma^*,\rho^*)$ is a cheap talk equilibrium iff $(\sigma^*,\rho^*)$ is R-BR and S-BR;
+that is, $V(\sigma^*,\rho^*)$ is an attainable payoff by the sender iff $(\sigma^*,\rho^*)$
+is R-BR and S-BR. Meanwhile, $V(\sigma^*,\rho^*)$ is an attainable payoff by the sender
+iff $(\sigma^*,\rho^*)$ is R-BR.
+\end{remark}
+% NOTE: The notes use the same phrase "attainable payoff by the sender" in both sentences; evidently the first refers to the cheap talk game and the second to the BP game.
+% Kept although a remark in the notes: commitment weakly helps Sender (a theorem to formalize).
+\begin{remark}[Sender does weakly better in BP \src{L5}]\label{rem:L5-bp-weakly-better}
+\[
+  \max_{(\sigma,\rho)\ \text{S-BR and R-BR}} V(\sigma,\rho)
+  \;\leq\;
+  \max_{(\sigma,\rho)\ \text{R-BR}} V(\sigma,\rho).
+\]
+That is, Sender has a weakly higher payoff in the BP game.
+\end{remark}
+% NOTE: Existence of the maxima is implicit.
+
+\subsection{The Sender's problem}
+\begin{definition}[Sender's problem \src{L6}]\label{def:L6-sender-problem}
+Sender solves
+\[
+  \max_{\Ex}\; \E_{\mu_s \sim \langle \Ex \mid \mu_0\rangle}\Bigl[\E_{\omega\sim\mu_s}\bigl[v(a^*(\mu_s),\omega)\bigr]\Bigr].
+\]
+\end{definition}
+% NOTE: <E|mu_0> in Delta(Delta(Omega)) is the distribution of posteriors induced by E at prior mu_0 (from earlier lectures). a^*(mu) is Receiver's optimal action at belief mu; tie-breaking when the arg max is not a singleton is left implicit in the notes.
+\begin{definition}[Sender's value function \src{L6}]\label{def:L6-value-function}
+Let $\hat v(\mu) \equiv \E_{\omega\sim\mu}[v(a^*(\mu),\omega)]$. Sender's problem is then
+\[
+  \max_{\Ex}\; \E_{\mu\sim\langle\Ex\mid\mu_0\rangle}[\hat v(\mu)].
+\]
+\end{definition}

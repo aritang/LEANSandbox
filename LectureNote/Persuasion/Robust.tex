@@ -1,0 +1,14 @@
+% LectureNote/Persuasion/Robust.tex  <->  CommHyp/Persuasion/Robust.lean (not yet written)
+\section{Robustness in persuasion}
+\filemap{LectureNote/Persuasion/Robust.tex}{CommHyp/Persuasion/Robust.lean}{Lecture 8, \S1.1; own extension (planned)}
+
+The only worst-case object in the lectures. Our planned extension (Sender commits only to a
+ball of experiments; Receiver evaluates the worst case for himself) will be added here once
+its definitions are approved.
+
+% Kept although a remark in the notes: its lower endpoint is the worst-case Sender payoff over
+% all information structures, the benchmark for the planned ball result.
+\begin{remark}[Robust prediction in Bayesian persuasion \src{L8}]\label{rem:L8-robust-prediction-bp}
+% NOTE: in the notes this single-agent result is conveyed only by a figure, not stated in text; G(\hat v) (the graph of \hat v) is not defined in the notes.
+A related result for a single agent was established when studying Bayesian Persuasion. The figure ``Robust Prediction in Bayesian Persuasion'' plots, for a binary state with $\mu \in [0,1]$, Sender's value $\hat v(\mu)$, shades the convex hull $\co(G(\hat v))$ of its graph, and marks as ``Feasible Sender Payoffs'' the vertical segment $\{z : (\mu_0,z) \in \co(G(\hat v))\}$ at the prior, i.e.\ the interval of Sender payoffs, from the lower convex envelope to the concavification of $\hat v$ at $\mu_0$, achievable as the information structure varies.
+\end{remark}

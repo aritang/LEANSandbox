@@ -1,10 +1,15 @@
-% LectureNote/Information/Experiment.tex  <->  CommHyp/Information/Experiment.lean (not yet written)
+% LectureNote/Information/Experiment.tex  <->  CommHyp/Information/Experiment.lean
 \section{Experiments, posteriors and Bayes plausibility}
 \filemap{LectureNote/Information/Experiment.tex}{CommHyp/Information/Experiment.lean}{Lecture 2, \S1; Lecture 6, \S1.2}
 
 \begin{definition}[Experiment \src{L2}]\label{def:L2-experiment}
 An \emph{experiment} is a pair $(\Ex, S)$ with $S$ a (finite) set and $\Ex : \Omega \to \Dist(S)$.
 \end{definition}
+\leanref{Experiment}{CommHyp/Information/Experiment.lean}
+\begin{leancode}
+abbrev Experiment (Ω S : Type) [Fintype S] : Type :=
+  Ω → FinDist S
+\end{leancode}
 \begin{definition}[Posterior and distribution of posteriors \src{L2}]\label{def:L2-posterior-distribution}
 Given a prior belief $\mu$, an experiment $\Ex$ and a realization $s \in S$, by Bayes Rule we have
 \[

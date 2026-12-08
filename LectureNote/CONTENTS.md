@@ -14,6 +14,9 @@ files.
 **Flags.** A reference to a declaration that does not exist is shown as a red box ("RED FLAG");
 a quoted declaration whose proof contains `sorry` as an orange box ("ORANGE FLAG"). All flags
 are listed under "Flags" after the file map in the PDF, and printed when the sync runs.
+A declaration the user has approved carries the Lean comment `-- APPROVED (user, YYYY-MM-DD)`
+above its docstring and is shown as a green box; red and orange take precedence over green.
+Mathlib quotes and unmarked declarations stay grey.
 The file map's "Formalized" column counts entries with at least one Lean reference that
 resolves to a declaration without `sorry`.
 
@@ -25,7 +28,9 @@ resolves to a declaration without `sorry`.
 - Build the PDF with `cd LectureNote && latexmk`. This first runs `tools/sync_lean.py` (set in
   `latexmkrc`), then LuaLaTeX, and writes `out/main.pdf`.
 
-**Two columns.** Every page has two columns (package `paracol`). The left column is finite
+**Two columns (Part I only, for now).** Part I has two columns (package `paracol`); Parts II and
+III are single column (`\singlecolumn{file}` in `main.tex`) until their countable side is
+started. `Countable/InformationDesign/Problem.tex` is written but not shown. The left column is finite
 (`FinDist`, `CommHyp/`); the right column is countable (Mathlib's `PMF` used directly,
 `CommHyp/Countable/`), with each entry level with its finite counterpart. Real-valued state
 spaces (ℝ, [0,1], ℝⁿ; Mathlib's `ProbabilityMeasure` and `Kernel`) are not in the note.
@@ -35,7 +40,7 @@ spaces (ℝ, [0,1], ℝⁿ; Mathlib's `ProbabilityMeasure` and `Kernel`) are not
   headed by `\colhead{title}` instead of `\section`; `\colhead` adds a line
   "Countable: title" under the section in the PDF contents. The finite file puts `\pair{key}` after an
   entry; the block with that key is set level with that entry. Keys are the finite labels
-  without `def:` (e.g. `FinDist-bind`), plus `<File>-head` (beside the intro) and `<File>-end`
+  without their prefix `def:`/`thm:`/`prop:`/... (e.g. `FinDist-bind`), plus `<File>-head` (beside the intro) and `<File>-end`
   (after the last entry, for countable-only entries).
 - Right-column entries may quote Mathlib's own declarations:
   `\leanref{PMF}{.lake/packages/mathlib/Mathlib/...}`.
@@ -74,6 +79,10 @@ LectureNote/
 ├── Revelation.tex           ✅  ↔ CommHyp/Revelation.lean   revelation principle
 │
 │   Part III — Information design
+├── InformationDesign/
+│   └── Problem.tex          ✅📝 L5–7  the problem; formulation A (decision rules, obedience,
+│                                      revelation principle, LP) and B (splitting, v̂,
+│                                      concavification); the link; tie-breaking and robustness
 ├── Decision/
 │   └── Problem.tex          📝  L1    decision problem, value function
 ├── Information/
@@ -103,8 +112,12 @@ LectureNote/
 │
 │   Right-column files (countable)
 └── Countable/
-    └── Distribution.tex     ✅        right of FinDist.tex: PMF (Mathlib); bridge FinDist ↔ PMF,
-                                       PMF.E, bounded payoffs, expectation agrees
+    ├── Distribution.tex     ✅        right of FinDist.tex: PMF (Mathlib); bridge FinDist ↔ PMF,
+    │                                  PMF.E, bounded payoffs, expectation agrees
+    └── InformationDesign/
+        └── Problem.tex      📝        right of InformationDesign/Problem.tex: what changes on a
+                                       countable state set (written, not shown: Part III is
+                                       single column for now)
 ```
 
 ## Entries of the written files
@@ -150,9 +163,24 @@ column, "—" means not yet formalized.
 
 | File | Label | Entry | Lean declaration |
 |---|---|---|---|
+| InformationDesign/Problem | `def:InformationDesign-problem` | Information design problem | `InfoDesignProblem` (unapproved) |
+| InformationDesign/Problem | `def:InformationDesign-structure` | Information structure | `InfoStructure` (unapproved) |
+| InformationDesign/Problem | `def:InformationDesign-game` | Induced game, payoffs U_i and V | `InfoStrategy`, `actionLaw`, `InfoDesignProblem.playerPayoff`, `.designerPayoff` (unapproved) |
+| InformationDesign/Problem | `def:InformationDesign-BNE` | Bayes–Nash equilibrium | `InfoDesignProblem.IsBayesNash` (unapproved) |
+| InformationDesign/Problem | `def:InformationDesign-value` | Designer's problem | `InfoDesignProblem.designerValue` (unapproved) |
+| InformationDesign/Problem | `def:InformationDesign-decision-rule` | Decision rule | — |
+| InformationDesign/Problem | `def:InformationDesign-obedience` | Obedience | — |
+| InformationDesign/Problem | `thm:InformationDesign-revelation` | Revelation principle (Bergemann–Morris) | — |
+| InformationDesign/Problem | `prop:InformationDesign-LP` | The designer's problem is a linear program | — |
+| InformationDesign/Problem | `def:InformationDesign-splitting` | Splitting (Bayes plausible) | — |
+| InformationDesign/Problem | `def:InformationDesign-vhat` | Receiver's choice, sender's value v̂ | — |
+| InformationDesign/Problem | `thm:InformationDesign-concavification` | Concavification (Kamenica–Gentzkow) | — |
+| InformationDesign/Problem | `prop:InformationDesign-obedience-posterior` | Obedience = optimality at posteriors | — |
+| InformationDesign/Problem | `rem:InformationDesign-robust` | Tie-breaking and robustness | — |
+| Countable/InformationDesign/Problem | `rem:Countable-InformationDesign-changes`, `-obedience`, `-revelation`, `-LP`, `-concavification` | What changes on a countable set | — |
 | Decision/Problem | `def:L1-decision-problem` | Decision problem | — |
 | Decision/Problem | `def:L1-value-function` | Value function | — |
-| Information/Experiment | `def:L2-experiment` | Experiment | — |
+| Information/Experiment | `def:L2-experiment` | Experiment | `Experiment` (unapproved) |
 | Information/Experiment | `def:L2-posterior-distribution` | Posterior, distribution of posteriors | — |
 | Information/Experiment | `rem:L6-posteriors-average-to-prior` | Posteriors average to the prior | — |
 | Information/Experiment | `def:L6-bayes-plausible` | Bayes plausibility | — |

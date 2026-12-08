@@ -9,6 +9,11 @@ The user reviews every Lean declaration. Before writing or changing any of
 2. Wait for the user's OK. Do not write it into a file before that.
 3. After approval, write it and the proof. If the proof needs a helper lemma, or the statement
    has to change to make the proof go through, stop and get approval again.
+   Mark every approved declaration with the comment line `-- APPROVED (user, YYYY-MM-DD)`
+   directly above its docstring (for `variable` lines: above the file's first `variable` line);
+   the lecture note then shows its block in green. If the
+   statement later changes, remove the mark until the user approves again. Never add the mark
+   to a declaration the user has not approved.
 4. Never delete or rename files or declarations without approval.
 
 ## Code style

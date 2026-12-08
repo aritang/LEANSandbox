@@ -5,6 +5,166 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-07 — Subscript zero in Lean code no longer reads like θ
+
+**Definitions:** none (Lean unchanged; the field stays `μ₀`)
+
+**Propositions:** none (Lean unchanged)
+
+**Misc:**
+- `LectureNote/preamble.tex`: DejaVu Sans Mono draws zero with an inner dot, so `μ₀` looked
+  like `μθ` in the code blocks. `₀` is now drawn from DejaVu Sans (plain oval zero) via
+  `newunicodechar`; it occurs only in Lean code.
+
+---
+
+## 2026-12-07 — Definition 4.1 as a tuple
+
+**Definitions:** none (Lean unchanged)
+
+**Propositions:** none (Lean unchanged)
+
+**Misc:**
+- `LectureNote/InformationDesign/Problem.tex`, `def:InformationDesign-problem`: written as the
+  tuple `P = ⟨Ω, μ₀, N, (A_i)_{i∈N}, (u_i)_{i∈N}, v⟩` with one item per component (user's
+  preferred style), and a sentence mapping it to Lean (`Ω`, `N` = `ι`, `A` are the parameters of
+  `InfoDesignProblem ι Ω A`; `μ₀`, `u`, `v` its fields).
+
+---
+
+## 2026-12-07 — Part II approved
+
+**Definitions:** none (Lean statements unchanged)
+
+**Propositions:** none (Lean statements unchanged)
+
+**Misc:**
+- The user approved everything in Part II. Approval marks `-- APPROVED (user, 2026-12-07)`
+  (comment lines only) added above every declaration of `CommHyp/Game.lean` (16, including the
+  private `PureStrat._equivProd` and the `Fintype` instance) and `CommHyp/Revelation.lean` (11,
+  including the helpers `_resample_bind`, `_play_canonical_update`, `_play_deviate`), and above
+  the `variable` lines of both files. All Part II Lean blocks in the note are green.
+- `LectureNote/tools/sync_lean.py`: a `variables` block is green when a mark sits right above
+  the file's first `variable` line.
+
+**Status:** `lake build CommHyp.Revelation` passed. PDF builds, `sync_lean.py --check` passes.
+
+---
+
+## 2026-12-07 — Parts II and III in a single column
+
+**Definitions:** none (Lean unchanged)
+
+**Propositions:** none (Lean unchanged)
+
+**Misc:**
+- `LectureNote/main.tex`: Parts II and III use `\singlecolumn{file}` (full width), at the user's
+  request, since their countable side is not started; Part I keeps two columns.
+  `LectureNote/Countable/InformationDesign/Problem.tex` is kept but not shown (comment in
+  `main.tex` says how to restore it).
+- `LectureNote/preamble.tex`: `\singlecolumn` (its `\pair` sync points do nothing); the right
+  column uses `\sloppy` line breaking (no more overfull lines).
+- `LectureNote/InformationDesign/Problem.tex`: the three displays split for the narrow column
+  are one line again.
+- `LectureNote/tools/sync_lean.py`: reads `\singlecolumn` for the file map.
+- PDF: 21 pages, no overfull boxes; `sync_lean.py --check` passes.
+
+---
+
+## 2026-12-07 — Lean for Definitions 4.1, 4.3–4.6 (written at the user's request, not yet approved)
+
+**Definitions:**
+- New `CommHyp/Information/Experiment.lean`: `Experiment Ω S` (`Ω → FinDist S`).
+- New `CommHyp/InformationDesign/Problem.lean`: `variable` lines; `InfoDesignProblem` (prior
+  `μ₀`, player payoffs `u`, designer payoff `v`); `InfoStructure ι Ω S`
+  (`Experiment Ω (∀ i, S i)`); `InfoStrategy S A i` (`S i → FinDist (A i)`); `actionLaw π σ ω`;
+  `InfoDesignProblem.playerPayoff`, `.designerPayoff`, `.IsBayesNash`, `.designerValue`
+  (`sSup` over finite signal sets, experiments and Bayes–Nash equilibria).
+  None carries an approval mark: the user asked for them to be written before approval.
+
+**Propositions:** none
+
+**Misc:**
+- Note: Lean blocks added to Definitions 4.1, 4.3–4.6 (grey, unapproved) and to
+  `def:L2-experiment`; Definition 4.4 now names the action law
+  `actionLaw(π, σ, ω) = Σ_s π(s | ω) ⊗_j σ_j(s_j)`; the `U_i` display is split over two lines.
+
+**Status:** `lake build CommHyp.InformationDesign.Problem` passed, no warnings. PDF builds,
+`sync_lean.py --check` passes.
+
+---
+
+## 2026-12-07 — Approval marks in Lean, green blocks in the note
+
+**Definitions:** none (Lean statements unchanged)
+
+**Propositions:** none (Lean statements unchanged)
+
+**Misc:**
+- Rule (user), recorded in `CLAUDE.md`: every approved declaration carries the comment
+  `-- APPROVED (user, YYYY-MM-DD)` directly above its docstring; the mark is removed if the
+  statement changes before re-approval.
+- `CommHyp/Countable/Distribution.lean`: marks added (comment lines only) to the 11
+  declarations the user approved on 2026-12-07: `FinDist.toPMF`, `FinDist.ofPMF`,
+  `FinDist.ofPMF_toPMF`, `FinDist.toPMF_ofPMF`, `FinDist.toPMF_pure`, `FinDist.toPMF_bind`,
+  `FinDist.toPMF_map`, `IsBoundedPayoff`, `PMF.E`, `PMF.summable_E`, `FinDist.E_toPMF`.
+- `LectureNote/tools/sync_lean.py`: detects the mark and writes a green `leancodeapproved`
+  block (red and orange take precedence); quoted blocks stop at a mark line.
+- `LectureNote/preamble.tex`: `leancodeapproved` (green box).
+- Not marked: `CommHyp/FinDist.lean`, `Game.lean`, `Revelation.lean` (approval status of the
+  baseline not recorded; awaiting the user's decision).
+
+**Status:** `lake build CommHyp.Countable.Distribution` passed. PDF builds, `sync_lean.py
+--check` passes.
+
+---
+
+## 2026-12-07 — Part III opens with the formulation of information design
+
+**Definitions:** none (Lean unchanged)
+
+**Propositions:** none (Lean unchanged)
+
+**Misc:**
+- New `LectureNote/InformationDesign/Problem.tex` (mirrors planned
+  `CommHyp/InformationDesign/Problem.lean`), first section of Part III: the information design
+  problem (states, prior, players, actions, payoffs); information structures, induced game,
+  designer's problem; formulation A (decision rule, obedience, revelation principle
+  [Bergemann–Morris 2016] as a theorem, the LP as a proposition); formulation B for one receiver
+  (splitting, receiver's choice with sender-preferred tie-break, v̂, concavification
+  [Kamenica–Gentzkow 2011] as a theorem); the link "obedience = optimality at the posteriors"
+  (proposition); remark on tie-breaking and the planned robust result.
+- New right column `LectureNote/Countable/InformationDesign/Problem.tex`: what changes on a
+  countable state set (infinite sums, bounded payoffs; revelation principle unchanged; the LP
+  becomes infinite-dimensional but a maximum exists with finite actions and bounded payoffs;
+  Carathéodory's |Ω| bound replaced by |A|).
+- Revised at the user's request: the information structure, the induced game and Bayes–Nash
+  equilibrium are three separate definitions (`def:InformationDesign-structure`, `-game`,
+  `-BNE`); the induced game defines the payoffs `U_i(σ)` and `V(π, σ)` as explicit sums, which
+  the BNE and the designer's problem use.
+- `LectureNote/main.tex`: the new section first in Part III; bibliography adds
+  Bergemann–Morris (2016) and Kamenica–Gentzkow (2011).
+- `LectureNote/CONTENTS.md`: tree, entry table, `\pair` keys drop any label prefix.
+
+---
+
+## 2026-12-07 — Theorem 3.8 restated to follow the Lean statement
+
+**Definitions:** none (Lean unchanged)
+
+**Propositions:** none (Lean unchanged)
+
+**Misc:**
+- `LectureNote/Revelation.tex`, `thm:Revelation-iff`: restated to follow
+  `revelation_principle_iff` binder by binder and conjunct by conjunct (game `G`, map `μ` from
+  type profiles to distributions of action profiles, direct device `d'`, (1) truthful profile
+  is a communication equilibrium of `G(d')`, (2) `outcome(d', truthful profile, t) = μ(t)` for
+  every `t`), with references to the definitions used.
+- `LectureNote/Game.tex`, `def:Game-outcome`: notation `outcome(d, π, t)` (was `μ(· | t)`, which
+  did not name the device or the profile), so later statements can use it consistently.
+
+---
+
 ## 2026-12-07 — Rule: proposition by default; theorem only for very important results
 
 **Definitions:** none (Lean unchanged)

@@ -6,33 +6,33 @@ Every communication-equilibrium outcome can be achieved by truthful, obedient pl
 direct device. Below, $d$ is a device and $\pi$ a mixed strategy profile of $G(d)$.
 
 \leanref{variables}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 variable {ι : Type} [Fintype ι]
 variable {T A M R : ι → Type}
 variable [∀ i : ι, Fintype (T i)] [∀ i : ι, Fintype (A i)] [∀ i : ι, Fintype (M i)] [∀ i : ι, Fintype (R i)]
-\end{leancode}
+\end{leancodeapproved}
 
 \begin{definition}[Canonical device]\label{def:Revelation-canonical}
 The canonical device $d^*$ is the direct device that, given reported types $t$, recommends
 action profiles drawn from $\mu(\cdot \mid t) = \mathrm{outcome}(d, \pi, t)$.
 \end{definition}
 \leanref{canonical}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 def canonical (d : Device M R) (π : MixStrategyProfile T A M R) : DirectDevice T A :=
   Device.mk (outcome d π)
-\end{leancode}
+\end{leancodeapproved}
 
 \begin{lemma}[Truthful outcome equivalence]\label{lem:Revelation-truthful}
 Truthful play under $d^*$ has the same outcome as $\pi$ under $d$.
 \end{lemma}
 \leanref{canonical_truthful_outcome_equivalence}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 lemma canonical_truthful_outcome_equivalence
     (d : Device M R)
     (π : MixStrategyProfile T A M R)
     (t : ∀ j : ι, T j) :
     outcome (canonical d π) truthfulProfile t = outcome d π t
-\end{leancode}
+\end{leancodeapproved}
 \begin{proof}
 The truthful profile is a point mass, so reports equal $t$; then $d^*$ draws from
 $\mu(\cdot \mid t)$, and obeying is the identity.
@@ -44,33 +44,33 @@ $\mathrm{deviate}(x, y)$ plays $y$ as if $i$'s type were $x$'s report, then appl
 rule to $y$'s action.
 \end{definition}
 \leanref{deviate}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 def deviate {i : ι} (x : PureStrat T A T A i) (y : PureStrat T A M R i) : PureStrat T A M R i :=
   PureStrat.mk
     (fun (t : T i) => y.report (x.report t))
     (fun (t : T i) (m : M i) (r : R i) =>
       x.act t (x.report t) (y.act (x.report t) m r))
-\end{leancode}
+\end{leancodeapproved}
 
 \begin{definition}[Mixed mimicking strategy]\label{def:Revelation-deviateMixed}
 For a mixed strategy $\rho$ of player $i$ under $d^*$ and $\sigma$ under $d$, draw $x \sim \rho$
 and $y \sim \sigma$ independently and play $\mathrm{deviate}(x, y)$.
 \end{definition}
 \leanref{deviateMixed}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 def deviateMixed
     {i : ι}
     (ρ : FinDist (PureStrat T A T A i))
     (σ : FinDist (PureStrat T A M R i)) :
     FinDist (PureStrat T A M R i) :=
   (σ.prod ρ).map (fun p => deviate p.2 p.1)
-\end{leancode}
+\end{leancodeapproved}
 
 \begin{lemma}[Deviation outcome equivalence]\label{lem:Revelation-deviation}
 Deviating to $\rho$ under $d^*$ has the same outcome as playing the mimic of $\rho$ under $d$.
 \end{lemma}
 \leanref{canonical_deviation_outcome_equivalence}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 lemma canonical_deviation_outcome_equivalence
     (d : Device M R)
     (π : MixStrategyProfile T A M R)
@@ -79,7 +79,7 @@ lemma canonical_deviation_outcome_equivalence
     (t : ∀ j : ι, T j) :
     outcome (canonical d π) (Function.update truthfulProfile i ρ) t
       = outcome d (Function.update π i (deviateMixed ρ (π i))) t
-\end{leancode}
+\end{leancodeapproved}
 \begin{proof}
 Both sides are nested independent draws of $x \sim \rho$ and $y \sim \bigotimes_j \pi_j$; swap
 their order, and note that redrawing player $i$'s coordinate from $\pi_i$ does not change the
@@ -91,7 +91,7 @@ If $\pi$ is a communication equilibrium of $G(d)$, then truthful play is a commu
 equilibrium of $G(d^*)$ with the same outcome.
 \end{theorem}
 \leanref{revelation_principle_canonical}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 theorem revelation_principle_canonical
     (G : BayesGame T A)
     (d : Device M R)
@@ -99,7 +99,7 @@ theorem revelation_principle_canonical
     (h : IsCommunicationEq G d π) :
     IsCommunicationEq G (canonical d π) truthfulProfile
       ∧ ∀ t : (∀ j : ι, T j), outcome (canonical d π) truthfulProfile t = outcome d π t
-\end{leancode}
+\end{leancodeapproved}
 \begin{proof}
 A deviation's payoff under $d^*$ equals its mimic's payoff under $d$
 (Lemma~\ref{lem:Revelation-deviation}), which is at most the equilibrium payoff, which equals
@@ -111,7 +111,7 @@ If $\pi$ is a communication equilibrium of $G(d)$, some direct device has truthf
 communication equilibrium with the same outcome.
 \end{theorem}
 \leanref{revelation_principle}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 theorem revelation_principle
     (G : BayesGame T A)
     (d : Device M R)
@@ -119,17 +119,26 @@ theorem revelation_principle
     (h : IsCommunicationEq G d π) :
     ∃ (d' : DirectDevice T A), IsCommunicationEq G d' truthfulProfile
       ∧ ∀ (t : ∀ j : ι, T j), outcome d' truthfulProfile t = outcome d π t
-\end{leancode}
+\end{leancodeapproved}
 \begin{proof}
 Take the canonical device (Theorem~\ref{thm:Revelation-canonical}).
 \end{proof}
 
 \begin{theorem}[Revelation principle]\label{thm:Revelation-iff}
-$\mu$ is a communication-equilibrium outcome iff $\mu$ is the outcome of truthful play in a
-communication equilibrium under some direct device.
+Let $G$ be a Bayesian game (Definition~\ref{def:Game-BayesGame}) and let
+$\mu : \prod_j T_j \to \Dist(\prod_j A_j)$ assign to each type profile a distribution of action
+profiles. Then $\mu$ is a communication-\hspace{0pt}equilibrium outcome of $G$
+(Definition~\ref{def:Game-IsCommunicationEqOutcome}) if and only if there is a direct device
+$d'$ (Definition~\ref{def:Game-DirectDevice}) such that
+\begin{enumerate}
+  \item the truthful profile (Definition~\ref{def:Game-truthfulProfile}) is a communication
+        equilibrium of $G(d')$, and
+  \item $\operatorname{outcome}(d', \text{truthful profile}, t) = \mu(t)$ for every type
+        profile $t$.
+\end{enumerate}
 \end{theorem}
 \leanref{revelation_principle_iff}{CommHyp/Revelation.lean}
-\begin{leancode}
+\begin{leancodeapproved}
 theorem revelation_principle_iff
     (G : BayesGame T A)
     (μ : (∀ j : ι, T j) → FinDist (∀ j : ι, A j)) :
@@ -137,7 +146,7 @@ theorem revelation_principle_iff
       ↔ ∃ (d' : DirectDevice T A),
           IsCommunicationEq G d' truthfulProfile
           ∧ ∀ (t : ∀ j : ι, T j), outcome d' truthfulProfile t = μ t
-\end{leancode}
+\end{leancodeapproved}
 \begin{proof}
 ($\Rightarrow$) by the existence form; ($\Leftarrow$) a direct device is a device.
 \end{proof}

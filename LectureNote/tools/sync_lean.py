@@ -21,6 +21,9 @@ Docstrings are not copied (the note's prose plays that role).
 Flags: a reference to a declaration (or file) that does not exist becomes a red
 `leancodemissing` block; a declaration whose own text contains `sorry` (or `admit`) becomes an
 orange `leancodesorry` block. Both are listed in generated/flags.tex, after the file map.
+Approval: a declaration the user has reviewed and approved carries the comment
+`-- APPROVED (user, YYYY-MM-DD)` on the line above its docstring; its block becomes a green
+`leancodeapproved` block. Red and orange take precedence over green.
 
 It then reports Lean declarations that the note does not mention. Low-level
 declarations that are deliberately left out of the note are listed in
@@ -40,7 +43,7 @@ ROOT = NOTE.parent  # repository root
 DECL_KW = ("def", "abbrev", "structure", "class", "instance", "theorem", "lemma", "notation")
 DECL_RE = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*"
                      r"(def|abbrev|structure|class|instance|theorem|lemma|notation)\b\s*(\S*)")
-STOP_RE = re.compile(r"^(/--|/-!|@\[|private |protected |noncomputable def|"
+STOP_RE = re.compile(r"^(/--|/-!|@\[|private |protected |noncomputable def|-- *APPROVED\b|"
                      r"def |abbrev |structure |class |instance|theorem |lemma |notation|"
                      r"end\b|namespace |section\b|variable |open |omit |"
                      r"attribute |grind_pattern |initialize_simps_projections |set_option |"
@@ -48,8 +51,10 @@ STOP_RE = re.compile(r"^(/--|/-!|@\[|private |protected |noncomputable def|"
 # A block: \leanref{name}{file}, then \begin{leancode}, \begin{leancodemissing}{n} or
 # \begin{leancodesorry}{n} (n = flag number), the code, and the matching \end.
 BLOCK_RE = re.compile(r"(\\leanref\{([^}]*)\}\{([^}]*)\}\s*\n)"
-                      r"\\begin\{leancode(?:missing|sorry)?\}(?:\{[^}]*\})?\n"
-                      r"(.*?)\\end\{leancode(?:missing|sorry)?\}", re.S)
+                      r"\\begin\{leancode(?:missing|sorry|approved)?\}(?:\{[^}]*\})?\n"
+                      r"(.*?)\\end\{leancode(?:missing|sorry|approved)?\}", re.S)
+# The user's approval mark: a comment line right above the declaration's docstring.
+APPROVED_RE = re.compile(r"^\s*--\s*APPROVED\b")
 SORRY_RE = re.compile(r"\b(sorry|admit)\b")
 
 
@@ -100,6 +105,20 @@ def has_sorry(lines, i):
     text = re.sub(r"/-.*?-/", "", text, flags=re.S)  # block comments and docstrings
     text = re.sub(r"--[^\n]*", "", text)             # line comments
     return bool(SORRY_RE.search(text))
+
+
+def is_approved(lines, i):
+    """Whether the declaration starting at line i carries the approval mark
+    `-- APPROVED (user, YYYY-MM-DD)` on the line above its docstring (or above the declaration
+    itself if it has no docstring); attribute lines such as `@[simp]` are skipped."""
+    j = i - 1
+    while j >= 0 and lines[j].startswith("@["):
+        j -= 1
+    if j >= 0 and lines[j].rstrip().endswith("-/"):
+        while j >= 0 and not lines[j].lstrip().startswith("/-"):
+            j -= 1
+        j -= 1
+    return j >= 0 and bool(APPROVED_RE.match(lines[j]))
 
 
 def extract(lines, kind, i):
@@ -204,8 +223,9 @@ def filemap_tex():
     order main.tex inputs them, each with its note section and how many entries are formalized."""
     rows = []  # (lean path, label, section title, formalized, total, lean exists)
     main = (NOTE / "main.tex").read_text()
-    names = []  # \input{a} and \sidebyside{a}{b}, in order (finite file first, then countable)
-    for m in re.finditer(r"^\\(?:input\{([^}]*)\}|sidebyside\{([^}]*)\}\{([^}]*)\})", main, re.M):
+    names = []  # \input{a}, \singlecolumn{a}, \sidebyside{a}{b}, in order (finite first)
+    for m in re.finditer(r"^\\(?:input\{([^}]*)\}|singlecolumn\{([^}]*)\}|"
+                         r"sidebyside\{([^}]*)\}\{([^}]*)\})", main, re.M):
         names += [n for n in m.groups() if n]
     for name in names:
         tex = NOTE / (name + ".tex")
@@ -331,7 +351,10 @@ def main():
             lines, decls = cache[file]
             mentioned.setdefault(file, set()).add(name)
             if name == "variables":
-                return block(head, "leancode", variables(lines))
+                # Approved if a mark sits right above the first `variable` line.
+                first = next((k for k, l in enumerate(lines) if l.startswith("variable ")), None)
+                ok = first is not None and first > 0 and APPROVED_RE.match(lines[first - 1])
+                return block(head, "leancodeapproved" if ok else "leancode", variables(lines))
             if name not in decls:
                 msg = f"no declaration `{name}` in {file}"
                 problems.append(f"{tex.relative_to(ROOT)}: {msg}")
@@ -340,6 +363,8 @@ def main():
             if has_sorry(lines, decls[name][1]):
                 sorries.append(f"{tex.relative_to(ROOT)}: `{name}` in {file} contains sorry")
                 return block(head, "leancodesorry", code, "sorry", name, file)
+            if is_approved(lines, decls[name][1]):
+                return block(head, "leancodeapproved", code)
             return block(head, "leancode", code)
 
         new = BLOCK_RE.sub(repl, src)

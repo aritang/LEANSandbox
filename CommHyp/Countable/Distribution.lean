@@ -13,6 +13,7 @@ connects `FinDist` to `PMF`.
 
 noncomputable section
 
+-- APPROVED (user, 2026-12-07)
 /-- `toPMF μ` is the finite distribution `μ` as a Mathlib probability mass function:
 the same weights, read in `ℝ≥0∞` instead of `ℝ`. -/
 def FinDist.toPMF {α : Type} [Fintype α] (μ : FinDist α) : PMF α :=
@@ -23,6 +24,7 @@ def FinDist.toPMF {α : Type} [Fintype α] (μ : FinDist α) : PMF α :=
     rw [μ.sum_one, ENNReal.ofReal_one])
 -- Short form: μ.toPMF
 
+-- APPROVED (user, 2026-12-07)
 /-- `ofPMF p` is a probability mass function `p` on a finite set as a finite distribution:
 the same weights, read in `ℝ` instead of `ℝ≥0∞`. -/
 def FinDist.ofPMF {α : Type} [Fintype α] (p : PMF α) : FinDist α where
@@ -35,6 +37,7 @@ def FinDist.ofPMF {α : Type} [Fintype α] (p : PMF α) : FinDist α where
     rw [← tsum_fintype (L := SummationFilter.unconditional α), PMF.tsum_coe, ENNReal.toReal_one]
 -- Short form: FinDist.ofPMF p
 
+-- APPROVED (user, 2026-12-07)
 /-- Going from `FinDist` to `PMF` and back returns the same finite distribution. -/
 theorem FinDist.ofPMF_toPMF {α : Type} [Fintype α] (μ : FinDist α) :
     FinDist.ofPMF (FinDist.toPMF μ) = μ := by
@@ -46,6 +49,7 @@ theorem FinDist.ofPMF_toPMF {α : Type} [Fintype α] (μ : FinDist α) :
   exact ENNReal.toReal_ofReal (μ.nonneg a)
 -- Short form: (FinDist.toPMF μ).ofPMF = μ
 
+-- APPROVED (user, 2026-12-07)
 /-- Going from `PMF` to `FinDist` and back returns the same probability mass function. -/
 theorem FinDist.toPMF_ofPMF {α : Type} [Fintype α] (p : PMF α) :
     FinDist.toPMF (FinDist.ofPMF p) = p := by
@@ -57,6 +61,7 @@ theorem FinDist.toPMF_ofPMF {α : Type} [Fintype α] (p : PMF α) :
   exact ENNReal.ofReal_toReal (PMF.apply_ne_top p a)
 -- Short form: (FinDist.ofPMF p).toPMF = p
 
+-- APPROVED (user, 2026-12-07)
 /-- A point mass becomes Mathlib's point mass. -/
 theorem FinDist.toPMF_pure {α : Type} [Fintype α] (a : α) :
     FinDist.toPMF (FinDist.pure a) = PMF.pure a := by
@@ -68,6 +73,7 @@ theorem FinDist.toPMF_pure {α : Type} [Fintype α] (a : α) :
   split_ifs <;> simp
 -- Short form: (FinDist.pure a).toPMF = PMF.pure a
 
+-- APPROVED (user, 2026-12-07)
 /-- A mixture becomes Mathlib's mixture of the converted parts. -/
 theorem FinDist.toPMF_bind {α β : Type} [Fintype α] [Fintype β]
     (μ : FinDist α) (f : α → FinDist β) :
@@ -87,6 +93,7 @@ theorem FinDist.toPMF_bind {α β : Type} [Fintype α] [Fintype β]
     ENNReal.ofReal_mul (μ.nonneg a))
 -- Short form: (μ >>= f).toPMF = μ.toPMF.bind (fun a => (f a).toPMF)
 
+-- APPROVED (user, 2026-12-07)
 /-- A pushforward becomes Mathlib's pushforward. -/
 theorem FinDist.toPMF_map {α β : Type} [Fintype α] [Fintype β]
     (g : α → β) (μ : FinDist α) :
@@ -99,16 +106,19 @@ theorem FinDist.toPMF_map {α β : Type} [Fintype α] [Fintype β]
   simp only [FinDist.toPMF_pure]
 -- Short form: (g <$> μ).toPMF = μ.toPMF.map g
 
+-- APPROVED (user, 2026-12-07)
 /-- `IsBoundedPayoff g`: the payoff `g` is bounded: `|g a| ≤ B` for some `B` and every `a`. -/
 def IsBoundedPayoff {α : Type} (g : α → ℝ) : Prop :=
   ∃ B : ℝ, ∀ a : α, |g a| ≤ B
 
+-- APPROVED (user, 2026-12-07)
 /-- `PMF.E p g` is the expected value of `g : α → ℝ` under `p`: `∑ a, p(a) · g(a)`, an
 infinite sum. It is meaningful for bounded `g` (`PMF.summable_E`); otherwise Lean may give `0`. -/
 def PMF.E {α : Type} (p : PMF α) (g : α → ℝ) : ℝ :=
   ∑' a : α, (p a).toReal * g a
 -- Short form: p.E g
 
+-- APPROVED (user, 2026-12-07)
 /-- For a bounded payoff, the sum defining `PMF.E p g` converges. -/
 theorem PMF.summable_E {α : Type} (p : PMF α) (g : α → ℝ) (hg : IsBoundedPayoff g) :
     Summable (fun (a : α) => (p a).toReal * g a) := by
@@ -123,6 +133,7 @@ theorem PMF.summable_E {α : Type} (p : PMF α) (g : α → ℝ) (hg : IsBounded
   exact mul_le_mul_of_nonneg_left (hB a) ENNReal.toReal_nonneg
 -- Short form: Summable (fun a => (p a).toReal * g a)
 
+-- APPROVED (user, 2026-12-07)
 /-- The finite expectation equals the countable expectation of the converted distribution. -/
 theorem FinDist.E_toPMF {α : Type} [Fintype α] (μ : FinDist α) (g : α → ℝ) :
     PMF.E (FinDist.toPMF μ) g = FinDist.E μ g := by

@@ -34,9 +34,14 @@
 \AtBeginDocument{\globalcounter*}  % all counters (theorems too) shared by the two columns
 \newenvironment{counterpart}[1]{\csgdef{cp@#1}{}\VerbatimEnvironment
   \begin{VerbatimOut}{\jobname-cp-#1.tex}}{\end{VerbatimOut}}
-\newcommand{\pair}[1]{\switchcolumn\ifcsdef{cp@#1}{\input{\jobname-cp-#1.tex}}{}\switchcolumn*}
+\newcommand{\pair}[1]{\switchcolumn
+  \ifcsdef{cp@#1}{\begingroup\sloppy\input{\jobname-cp-#1.tex}\par\endgroup}{}\switchcolumn*}
+% (\sloppy: the right column is narrow, so allow looser lines rather than overfull ones.)
 \newcommand{\sidebyside}[2]{\ifblank{#2}{}{\input{#2}}%
   \begin{paracol}{2}\input{#1}\end{paracol}}
+% \singlecolumn{file}: typeset a finite file across the full width, with no countable column
+% (its \pair sync points do nothing). Used for topics whose countable side is not started.
+\newcommand{\singlecolumn}[1]{\begingroup\renewcommand{\pair}[1]{}\input{#1}\endgroup}
 % \colhead{title}: heading of a countable-column file (the left column carries the \section).
 % It adds a linked line "Countable: title" under the section in the contents.
 \newcommand{\colhead}[1]{\par\noindent\phantomsection
@@ -50,6 +55,11 @@
 \directlua{luaotfload.add_fallback("leanfallback",
   {"STIXTwoMath-Regular:mode=harf;", "latinmodern-math:mode=harf;"})}
 \setmonofont{DejaVuSansMono.ttf}[RawFeature={fallback=leanfallback}, Scale=0.82]
+% DejaVu Sans Mono draws zero with a dot inside, so the subscript zero in `μ₀` reads like `θ`.
+% Draw `₀` from DejaVu Sans (plain oval zero) instead; it is used only in Lean code.
+\usepackage{newunicodechar}
+\newfontfamily\plainsubzero{DejaVuSans.ttf}[Scale=0.82]
+\newunicodechar{₀}{{\plainsubzero ₀}}
 
 % --- Theorem environments, numbered within each lecture (Lecture 6 -> 6.1, 6.2, ...).
 \newtheorem{theorem}{Theorem}[section]
@@ -85,6 +95,12 @@
   left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt,
   colbacktitle=#1!18, coltitle=#1!50!black, fonttitle=\small\bfseries,
   title={\phantomsection\label{flag:#2}#3}}
+% Green: a declaration the user has reviewed and approved (Lean comment `-- APPROVED (user, date)`
+% above its docstring).
+\newtcolorbox{leanboxapproved}{colback=green!7, colframe=green!50!black, boxrule=0.6pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt}
+\newenvironment{leancodeapproved}{\VerbatimEnvironment\begin{leanboxapproved}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxapproved}}
 \newenvironment{leancodemissing}[1]{\VerbatimEnvironment
   \begin{leanboxflag}{red}{#1}{\twemoji{triangular flag}~missing Lean declaration}%
   \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxflag}}

@@ -13,6 +13,7 @@ import CommHyp.Game
 open Classical
 noncomputable section
 
+-- APPROVED (user, 2026-12-07)
 variable {ι : Type} [Fintype ι]
 variable {T A M R : ι → Type}
 variable [∀ i : ι, Fintype (T i)] [∀ i : ι, Fintype (A i)] [∀ i : ι, Fintype (M i)] [∀ i : ι, Fintype (R i)]
@@ -30,10 +31,12 @@ Proof of "only if", in steps:
 5. `revelation_principle_iff`: both directions.
 -/
 
+-- APPROVED (user, 2026-12-07)
 /-- `canonical d π` is the direct device that, given reported types `t`, recommends actions drawn from `outcome d π t`. -/
 def canonical (d : Device M R) (π : MixStrategyProfile T A M R) : DirectDevice T A :=
   Device.mk (outcome d π)
 
+-- APPROVED (user, 2026-12-07)
 /-- lemma `canonical_truthful_outcome_equivalence`: truthful play with `d*` has the same outcome as `π` with `d`. -/
 lemma canonical_truthful_outcome_equivalence
     (d : Device M R)
@@ -57,6 +60,7 @@ lemma canonical_truthful_outcome_equivalence
   exact FinDist.map_id' _ -/
 
 
+-- APPROVED (user, 2026-12-07)
 /-- `deviate x y`
 
 x is pure direct strategy of i (PureStrat T A T A i)
@@ -75,6 +79,7 @@ def deviate {i : ι} (x : PureStrat T A T A i) (y : PureStrat T A M R i) : PureS
       x.act t (x.report t) (y.act (x.report t) m r))
 
 
+-- APPROVED (user, 2026-12-07)
 /-- `deviateMixed ρ σ`
 ρ is Mixed Direct Strategy of i (PureStrat T A T A i)
 σ is Mixed Strategy of i (PureStrat T A M R i)
@@ -87,6 +92,7 @@ def deviateMixed
     FinDist (PureStrat T A M R i) :=
   (σ.prod ρ).map (fun p => deviate p.2 p.1)
 
+-- APPROVED (user, 2026-12-07)
 /-- `_resample_bind` (bookkeeping): drawing `y ~ μ i` and `s ~ ⨂ μ`, then using `Function.update s i y`, is the same as drawing `s ~ ⨂ μ`.
 
 ⊢ μ i >>= (fun y ↦ (⨂ μ) >>= (fun s ↦ G (Function.update s i y))) = (⨂ μ) >>= G -/
@@ -101,6 +107,7 @@ lemma _resample_bind
       = FinDist.bind (FinDist.pi μ) G := by
   rw [← FinDist.pi_update_bind μ i (μ i) G, Function.update_eq_self]
 
+-- APPROVED (user, 2026-12-07)
 /-- `_play_canonical_update` (bookkeeping): with `d*`, if `i` plays `x` and everyone else is truthful, the outcome is `outcome d π t'` with `t' = Function.update t i (x.report (t i))`, then `i`'s action replaced by `x.act (t i) (x.report (t i)) (a i)`. -/
 lemma _play_canonical_update
     (d : Device M R)
@@ -133,6 +140,7 @@ lemma _play_canonical_update
   · simp [h, truthful]
 
 omit [∀ i : ι, Fintype (T i)] [∀ i : ι, Fintype (M i)] in
+-- APPROVED (user, 2026-12-07)
 /-- `_play_deviate` (bookkeeping): with `d`, if `i` plays `deviate x (s i)` and everyone else plays `s`, the outcome is `play d s t'` with `t' = Function.update t i (x.report (t i))`, then `i`'s action replaced by `x.act (t i) (x.report (t i)) (a i)`. -/
 lemma _play_deviate
     (d : Device M R)
@@ -164,6 +172,7 @@ lemma _play_deviate
     simp [deviate]
   · simp [h]
 
+-- APPROVED (user, 2026-12-07)
 /-- lemma `canonical_deviation_outcome_equivalence`:
 Fix
 d : Device M R
@@ -214,6 +223,7 @@ lemma canonical_deviation_outcome_equivalence
   simp only [Function.update_idem, Function.update_self] -/
 
 
+-- APPROVED (user, 2026-12-07)
 /-- theorem `revelation_principle_canonical`: if `π` is a communication equilibrium with `d`, truthful play is one with `d*`, with the same outcome. -/
 theorem revelation_principle_canonical
     (G : BayesGame T A)
@@ -236,6 +246,7 @@ theorem revelation_principle_canonical
   ...
   exact h i _ -/
 
+-- APPROVED (user, 2026-12-07)
 /-- theorem `revelation_principle`: if `π` is a communication equilibrium with `d`, some direct device has truthful play as an equilibrium with the same outcome. -/
 theorem revelation_principle
     (G : BayesGame T A)
@@ -248,6 +259,7 @@ theorem revelation_principle
 /- Short form:
   ⟨canonical d π, revelation_principle_canonical G d π h⟩ -/
 
+-- APPROVED (user, 2026-12-07)
 /-- theorem `revelation_principle_iff`: `μ` is a communication-equilibrium outcome iff it is the outcome of a truthful equilibrium with some direct device. -/
 theorem revelation_principle_iff
     (G : BayesGame T A)

@@ -14,7 +14,13 @@ declaration copied from the Lean file:
     declared right after it;
   * theorem / lemma: the statement only (everything before `:=`), the proof is omitted;
   * the special name `variables`: every top-level `variable` line of the file.
+The file may also be a Mathlib file (`.lake/packages/mathlib/Mathlib/...`); then the block
+quotes Mathlib's own declaration, and unquoted Mathlib declarations are not reported.
 Docstrings are not copied (the note's prose plays that role).
+
+Flags: a reference to a declaration (or file) that does not exist becomes a red
+`leancodemissing` block; a declaration whose own text contains `sorry` (or `admit`) becomes an
+orange `leancodesorry` block. Both are listed in generated/flags.tex, after the file map.
 
 It then reports Lean declarations that the note does not mention. Low-level
 declarations that are deliberately left out of the note are listed in
@@ -31,14 +37,20 @@ import sys
 NOTE = pathlib.Path(__file__).resolve().parent.parent  # LectureNote/
 ROOT = NOTE.parent  # repository root
 
-DECL_KW = ("def", "abbrev", "structure", "instance", "theorem", "lemma", "notation")
+DECL_KW = ("def", "abbrev", "structure", "class", "instance", "theorem", "lemma", "notation")
 DECL_RE = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*"
-                     r"(def|abbrev|structure|instance|theorem|lemma|notation)\b\s*(\S*)")
+                     r"(def|abbrev|structure|class|instance|theorem|lemma|notation)\b\s*(\S*)")
 STOP_RE = re.compile(r"^(/--|/-!|@\[|private |protected |noncomputable def|"
-                     r"def |abbrev |structure |instance|theorem |lemma |notation|"
-                     r"end\b|namespace |section\b|variable |open |omit )")
-BLOCK_RE = re.compile(r"(\\leanref\{([^}]*)\}\{([^}]*)\}\s*\n\\begin\{leancode\}\n)(.*?)(\\end\{leancode\})",
-                      re.S)
+                     r"def |abbrev |structure |class |instance|theorem |lemma |notation|"
+                     r"end\b|namespace |section\b|variable |open |omit |"
+                     r"attribute |grind_pattern |initialize_simps_projections |set_option |"
+                     r"theorem |@\[deprecated|alias |example )")
+# A block: \leanref{name}{file}, then \begin{leancode}, \begin{leancodemissing}{n} or
+# \begin{leancodesorry}{n} (n = flag number), the code, and the matching \end.
+BLOCK_RE = re.compile(r"(\\leanref\{([^}]*)\}\{([^}]*)\}\s*\n)"
+                      r"\\begin\{leancode(?:missing|sorry)?\}(?:\{[^}]*\})?\n"
+                      r"(.*?)\\end\{leancode(?:missing|sorry)?\}", re.S)
+SORRY_RE = re.compile(r"\b(sorry|admit)\b")
 
 
 def namespaces(lines):
@@ -63,7 +75,7 @@ def declarations(path):
         m = DECL_RE.match(line)
         if not m:
             continue
-        kind, name = m.group(1), m.group(2)
+        kind, name = m.group(1), re.sub(r"\.\{[^}]*\}$", "", m.group(2))  # PMF.{u} -> PMF
         if kind in ("notation", "instance") or not name:
             continue
         if line.startswith("private"):
@@ -72,12 +84,28 @@ def declarations(path):
     return lines, decls
 
 
-def extract(lines, kind, i):
-    """The text of the declaration starting at line i."""
-    # Collect the declaration up to the next top-level item.
+def raw_end(lines, i):
+    """Index just after the declaration starting at line i (the next top-level item)."""
     j = i + 1
     while j < len(lines) and not STOP_RE.match(lines[j]):
         j += 1
+    return j
+
+
+def has_sorry(lines, i):
+    """Whether the declaration starting at line i contains `sorry` or `admit` in its own text
+    (comments and docstrings ignored). Fast, but does not see a `sorry` inside a lemma that
+    the proof uses."""
+    text = "\n".join(lines[i:raw_end(lines, i)])
+    text = re.sub(r"/-.*?-/", "", text, flags=re.S)  # block comments and docstrings
+    text = re.sub(r"--[^\n]*", "", text)             # line comments
+    return bool(SORRY_RE.search(text))
+
+
+def extract(lines, kind, i):
+    """The text of the declaration starting at line i."""
+    # Collect the declaration up to the next top-level item.
+    j = raw_end(lines, i)
     body = lines[i:j]
     while body and not body[-1].strip():
         body.pop()
@@ -110,18 +138,29 @@ def indent(line):
 
 
 def elide_proofs(body):
-    """Replace `... by` followed by more-indented lines with `... by ⋯`."""
-    out, skip_deeper_than = [], None
+    """Replace `... by` followed by more-indented lines with `... by ⋯`. Brackets that the
+    hidden lines close (e.g. the `)` of `(by ...)`) are kept: `(by ⋯)`."""
+    out, skip_deeper_than, hidden = [], None, []
+
+    def close():
+        text = "\n".join(hidden)
+        out[-1] += "".join(c for c, o in ((")", "("), ("]", "["), ("}", "{"))
+                           for _ in range(max(0, text.count(c) - text.count(o))))
+
     for line in body:
         if skip_deeper_than is not None:
             if not line.strip() or indent(line) > skip_deeper_than:
+                hidden.append(re.sub(r"--.*$", "", line))
                 continue
-            skip_deeper_than = None
+            close()
+            skip_deeper_than, hidden = None, []
         if re.search(r"\bby\s*$", line):
             out.append(line.rstrip() + " ⋯")
             skip_deeper_than = indent(line)
         else:
             out.append(line)
+    if skip_deeper_than is not None:
+        close()
     return out
 
 
@@ -131,18 +170,44 @@ def variables(lines):
 
 ENTRY_RE = re.compile(r"\\begin\{(definition|theorem|proposition|lemma|corollary|claim|remark|example)\}")
 FILEMAP_RE = re.compile(r"\\filemap\{([^}]*)\}\{([^}]*)\}")
-SECTION_RE = re.compile(r"\\section\{(.*)\}")
+SECTION_RE = re.compile(r"\\(?:section|colhead)\{(.*)\}")  # \colhead: right-column file
 
 
 def tex_escape(s):
     return s.replace("\\", "\\textbackslash{}").replace("_", "\\_").replace("&", "\\&")
 
 
+def resolves(name, file):
+    """Whether \\leanref{name}{file} points to an existing declaration without `sorry`."""
+    path = ROOT / file
+    if not path.exists():
+        return False
+    lines, decls = declarations(path)
+    return name in decls and not has_sorry(lines, decls[name][1])
+
+
+def formalized_entries(src):
+    """How many entries (definition, theorem, ...) of a note file have at least one Lean
+    reference that resolves to a declaration without `sorry`. Several references in one entry
+    count once; references that are missing or contain `sorry` do not count."""
+    starts = [m.start() for m in ENTRY_RE.finditer(src)] + [len(src)]
+    count = 0
+    for a, b in zip(starts, starts[1:]):
+        refs = re.findall(r"\\leanref\{([^}]*)\}\{([^}]*)\}", src[a:b])
+        if any(n.strip() != "variables" and resolves(n.strip(), f.strip()) for n, f in refs):
+            count += 1
+    return count
+
+
 def filemap_tex():
     """The file map (generated/filemap.tex): the tree of Lean files covered by the note, in the
     order main.tex inputs them, each with its note section and how many entries are formalized."""
     rows = []  # (lean path, label, section title, formalized, total, lean exists)
-    for name in re.findall(r"^\\input\{([^}]*)\}", (NOTE / "main.tex").read_text(), re.M):
+    main = (NOTE / "main.tex").read_text()
+    names = []  # \input{a} and \sidebyside{a}{b}, in order (finite file first, then countable)
+    for m in re.finditer(r"^\\(?:input\{([^}]*)\}|sidebyside\{([^}]*)\}\{([^}]*)\})", main, re.M):
+        names += [n for n in m.groups() if n]
+    for name in names:
         tex = NOTE / (name + ".tex")
         if name == "preamble" or name.startswith("generated/") or not tex.exists():
             continue
@@ -151,7 +216,7 @@ def filemap_tex():
         if not fm:
             continue
         lean = fm.group(2)
-        formal = len([n for n in re.findall(r"\\leanref\{([^}]*)\}", src) if n.strip() != "variables"])
+        formal = formalized_entries(src)
         rows.append((lean, fm.group(1), sec.group(1) if sec else name, formal,
                      len(ENTRY_RE.findall(src)), (ROOT / lean).exists()))
 
@@ -205,6 +270,26 @@ def filemap_tex():
     ])
 
 
+def flags_tex(flags):
+    """generated/flags.tex: every red flag (missing declaration) and orange flag (`sorry`)."""
+    out = ["% GENERATED by LectureNote/tools/sync_lean.py. Do not edit.",
+           "\\subsection*{Flags}",
+           "\\addcontentsline{toc}{part}{Flags}"]
+    if not flags:
+        out.append("No flags: every Lean reference resolves, and no quoted declaration contains "
+                   "\\texttt{sorry}.")
+        return "\n".join(out) + "\n"
+    out.append("\\begin{itemize}[leftmargin=1.5em, label={}]")
+    for n, (kind, name, file, where) in enumerate(flags, 1):
+        sec = f"\\S\\ref{{file:{where}}}, " if where else ""
+        what = ("\\twemoji{triangular flag}~missing Lean declaration" if kind == "missing"
+                else "\\twemoji{warning}~proof contains \\texttt{sorry}")
+        out.append(f"  \\item {what}: \\texttt{{{tex_escape(name)}}} "
+                   f"in \\texttt{{{tex_escape(file)}}} ({sec}p.~\\pageref{{flag:{n}}}).")
+    out.append("\\end{itemize}")
+    return "\n".join(out) + "\n"
+
+
 def main():
     check = "--check" in sys.argv
     # The file map.
@@ -214,33 +299,48 @@ def main():
     if fm_stale and not check:
         fm_path.parent.mkdir(exist_ok=True)
         fm_path.write_text(fm_new)
-    problems = []
+    problems, sorries = [], []
+    flags = []  # (kind, name, file, note label): kind "missing" (red) or "sorry" (orange)
     stale = ["LectureNote/generated/filemap.tex"] if fm_stale else []
     mentioned = {}  # lean file -> set of names
     cache = {}
     for tex in sorted(NOTE.rglob("*.tex")):
-        if "transcript" in tex.parts or "generated" in tex.parts:
+        if "transcript" in tex.parts or "generated" in tex.parts or "out" in tex.parts:
             continue
         src = tex.read_text()
 
+        fm = FILEMAP_RE.search(src)
+        where = fm.group(1) if fm else None  # label file:<where> of the note section
+
+        def block(head, env, code, kind=None, name="", file=""):
+            if kind is None:
+                return f"{head}\\begin{{{env}}}\n{code}\n\\end{{{env}}}"
+            flags.append((kind, name, file, where))
+            n = len(flags)
+            return f"{head}\\begin{{{env}}}{{{n}}}\n{code}\n\\end{{{env}}}"
+
         def repl(m):
-            name, file = m.group(2).strip(), m.group(3).strip()
+            head, name, file = m.group(1), m.group(2).strip(), m.group(3).strip()
             path = ROOT / file
             if not path.exists():
-                problems.append(f"{tex.relative_to(ROOT)}: file not found: {file}")
-                return m.group(0)
+                msg = f"file not found: {file}"
+                problems.append(f"{tex.relative_to(ROOT)}: {msg}")
+                return block(head, "leancodemissing", f"-- MISSING: {msg}", "missing", name, file)
             if file not in cache:
                 cache[file] = declarations(path)
             lines, decls = cache[file]
             mentioned.setdefault(file, set()).add(name)
             if name == "variables":
-                code = variables(lines)
-            elif name in decls:
-                code = extract(lines, *decls[name])
-            else:
-                problems.append(f"{tex.relative_to(ROOT)}: no declaration `{name}` in {file}")
-                return m.group(0)
-            return m.group(1) + code + "\n" + m.group(5)
+                return block(head, "leancode", variables(lines))
+            if name not in decls:
+                msg = f"no declaration `{name}` in {file}"
+                problems.append(f"{tex.relative_to(ROOT)}: {msg}")
+                return block(head, "leancodemissing", f"-- MISSING: {msg}", "missing", name, file)
+            code = extract(lines, *decls[name])
+            if has_sorry(lines, decls[name][1]):
+                sorries.append(f"{tex.relative_to(ROOT)}: `{name}` in {file} contains sorry")
+                return block(head, "leancodesorry", code, "sorry", name, file)
+            return block(head, "leancode", code)
 
         new = BLOCK_RE.sub(repl, src)
         if new != src:
@@ -248,12 +348,22 @@ def main():
             if not check:
                 tex.write_text(new)
 
+    # The flags list (generated/flags.tex), shown after the file map.
+    fl_path = NOTE / "generated" / "flags.tex"
+    fl_new = flags_tex(flags)
+    if not fl_path.exists() or fl_path.read_text() != fl_new:
+        stale.append("LectureNote/generated/flags.tex")
+        if not check:
+            fl_path.write_text(fl_new)
+
     # Declarations of the referenced Lean files that the note does not mention.
     contents = (NOTE / "CONTENTS.md").read_text() if (NOTE / "CONTENTS.md").exists() else ""
     omitted = set(re.findall(r"`([^`\s]+)`", contents.split("## Not in the note", 1)[-1])) \
         if "## Not in the note" in contents else set()
     missing = []
     for file, (lines, decls) in sorted(cache.items()):
+        if not file.startswith("CommHyp/"):
+            continue  # Mathlib files: the note quotes a few declarations, not all of them.
         for name in decls:
             short = name.split(".")[-1]
             if short.startswith("_") or name in mentioned[file] or name in omitted:
@@ -261,7 +371,9 @@ def main():
             missing.append(f"{file}: `{name}`")
 
     for p in problems:
-        print("ERROR  " + p)
+        print("ERROR  RED FLAG  " + p)
+    for p in sorries:
+        print("WARNING  ORANGE FLAG  " + p)
     for s in stale:
         print(("STALE  " if check else "synced ") + s)
     for m in missing:

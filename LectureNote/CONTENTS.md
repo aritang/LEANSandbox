@@ -11,14 +11,36 @@ the tree of the Lean files covered by the note, with each file's note section an
 count. It is generated, so it never drifts. This file (CONTENTS.md) also lists the planned
 files.
 
+**Flags.** A reference to a declaration that does not exist is shown as a red box ("RED FLAG");
+a quoted declaration whose proof contains `sorry` as an orange box ("ORANGE FLAG"). All flags
+are listed under "Flags" after the file map in the PDF, and printed when the sync runs.
+The file map's "Formalized" column counts entries with at least one Lean reference that
+resolves to a declaration without `sorry`.
+
 **Keeping it in sync.**
 - Run `python3 LectureNote/tools/sync_lean.py` after any Lean change or any new note file. It
   copies every `leancode` block from the Lean source, regenerates the file map, and it lists Lean declarations that are neither in the
   note nor in "Not in the note" below.
 - `--check` only reports. It exits with status 1 if anything is out of date.
-- Build the PDF with `cd LectureNote && latexmk`. This runs LuaLaTeX and writes `out/main.pdf`.
+- Build the PDF with `cd LectureNote && latexmk`. This first runs `tools/sync_lean.py` (set in
+  `latexmkrc`), then LuaLaTeX, and writes `out/main.pdf`.
 
-**Status legend.** ✅ written and formalized · 📝 written, not yet formalized · ⏳ planned (no file yet)
+**Two columns.** Every page has two columns (package `paracol`). The left column is finite
+(`FinDist`, `CommHyp/`); the right column is countable (Mathlib's `PMF` used directly,
+`CommHyp/Countable/`), with each entry level with its finite counterpart. Real-valued state
+spaces (ℝ, [0,1], ℝⁿ; Mathlib's `ProbabilityMeasure` and `Kernel`) are not in the note.
+- `main.tex`: `\sidebyside{FinDist}{Countable/Distribution}` sets the two files side by side;
+  `\sidebyside{Game}{}` leaves the right column empty.
+- `Countable/X.tex` consists only of `\begin{counterpart}{key} ... \end{counterpart}` blocks,
+  headed by `\colhead{title}` instead of `\section`; `\colhead` adds a line
+  "Countable: title" under the section in the PDF contents. The finite file puts `\pair{key}` after an
+  entry; the block with that key is set level with that entry. Keys are the finite labels
+  without `def:` (e.g. `FinDist-bind`), plus `<File>-head` (beside the intro) and `<File>-end`
+  (after the last entry, for countable-only entries).
+- Right-column entries may quote Mathlib's own declarations:
+  `\leanref{PMF}{.lake/packages/mathlib/Mathlib/...}`.
+
+**Status legend.** ✅ written and formalized · 📝 written, not yet formalized · ✅📝 partly formalized · ⏳ planned (no file yet)
 
 ## Tree
 
@@ -33,6 +55,8 @@ LectureNote/
 ├── generated/filemap.tex        file map shown after the contents (GENERATED, do not edit)
 ├── transcript/lecture1–9.tex    raw transcription of Kamenica's Lectures 1–9 (source archive,
 │                                not in the PDF; entries are copied from here verbatim)
+│
+│   Left column: finite (FinDist) · right column: countable (PMF), entry by entry
 │
 │   Part I — Mathematical preliminaries
 ├── FinDist.tex              ✅  ↔ CommHyp/FinDist.lean      finite distributions
@@ -74,13 +98,18 @@ LectureNote/
 │   ├── PriceDiscrimination.tex ⏳ L8  BBM triangle
 │   ├── Robust.tex           📝  L8    robust prediction; planned: the "ball" result
 │   └── Competition.tex      ⏳  L9    pointer to slides
-└── RationalInattention/
-    └── CaplinDean.tex       ⏳  L7    datasets, NIAS, NIAC, representation theorem
+├── RationalInattention/
+│   └── CaplinDean.tex       ⏳  L7    datasets, NIAS, NIAC, representation theorem
+│
+│   Right-column files (countable)
+└── Countable/
+    └── Distribution.tex     ✅        right of FinDist.tex: PMF (Mathlib); bridge FinDist ↔ PMF,
+                                       PMF.E, bounded payoffs, expectation agrees
 ```
 
 ## Entries of the written files
 
-Labels are `def:` / `thm:` / `lem:` / `rem:` plus the file or lecture and a slug. In the Lean
+Labels are `def:` / `thm:` / `prop:` / `lem:` / `rem:` plus the file or lecture and a slug. In the Lean
 column, "—" means not yet formalized.
 
 ### Part I — Mathematical preliminaries, and Part II — Games and the revelation principle
@@ -140,8 +169,45 @@ column, "—" means not yet formalized.
 | Persuasion/Basic | `def:L6-value-function` | Sender's value function v̂ | — |
 | Persuasion/Robust | `rem:L8-robust-prediction-bp` | Robust prediction in BP | — |
 
-Remarks and examples are left out unless they state something needed. The five remarks kept
+### Right column (countable), Part I — Mathematical preliminaries
+
+"Mathlib:" in the Lean column means the entry quotes Mathlib's own declaration.
+
+| File | Label | Entry | Lean declaration |
+|---|---|---|---|
+| Countable/Distribution | `def:Countable-PMF` | Probability mass function | Mathlib: `PMF` |
+| Countable/Distribution | `def:Countable-PMF-pure` | Point mass | Mathlib: `PMF.pure` |
+| Countable/Distribution | `def:Countable-PMF-bind` | Mixture | Mathlib: `PMF.bind` |
+| Countable/Distribution | `def:Countable-PMF-map` | Pushforward | Mathlib: `PMF.map` |
+| Countable/Distribution | `def:Countable-PMF-ofFintype` | PMF on a finite set | Mathlib: `PMF.ofFintype` |
+| Countable/Distribution | `def:Countable-toPMF` | FinDist → PMF | `FinDist.toPMF` |
+| Countable/Distribution | `def:Countable-ofPMF` | PMF → FinDist | `FinDist.ofPMF` |
+| Countable/Distribution | `prop:Countable-equivPMF` | FinDist and PMF agree (inverse maps) | `FinDist.ofPMF_toPMF`, `FinDist.toPMF_ofPMF` |
+| Countable/Distribution | `prop:Countable-toPMF-pure` | Point masses agree | `FinDist.toPMF_pure` |
+| Countable/Distribution | `prop:Countable-toPMF-bind` | Mixtures agree | `FinDist.toPMF_bind` |
+| Countable/Distribution | `prop:Countable-toPMF-map` | Pushforwards agree | `FinDist.toPMF_map` |
+| Countable/Distribution | `def:Countable-PMF-E` | Expectation | `PMF.E` |
+| Countable/Distribution | `rem:Countable-E-convergence` | Convergence of expectations (bounded payoffs) | — |
+| Countable/Distribution | `def:Countable-IsBoundedPayoff` | Bounded payoff | `IsBoundedPayoff` |
+| Countable/Distribution | `prop:Countable-summable-E` | Bounded payoffs have convergent expectations | `PMF.summable_E` |
+| Countable/Distribution | `prop:Countable-E` | Expectation agrees | `FinDist.E_toPMF` |
+
+Remarks and examples are left out unless they state something needed. The remarks kept
 above each carry a `% Kept ...` comment that gives the reason.
+
+## Parked until Part III
+
+Removed from `Countable/Distribution.tex` at the user's request on 2026-12-07; to be re-added when
+information design (distributions of posteriors, splitting, concavification) is written.
+
+- `def:Countable-StdSimplex` — Finitely supported distribution: weights `w(x) ≥ 0` on any set
+  `X`, nonzero at finitely many `x`, summing to 1. Mathlib:
+  `\leanref{Convexity.StdSimplex}{.lake/packages/mathlib/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean}`.
+- `rem:Countable-StdSimplex-posteriors` — Distributions of posteriors: `Δ(Ω)` is infinite even
+  for finite `Ω`, so `τ ∈ Δ(Δ(Ω))` is not a `FinDist`; with finitely many signals it is a
+  finitely supported distribution on `Δ(Ω)`, with countably many a `PMF` on `Δ(Ω)`.
+- `def:Countable-toStdSimplex` (planned) — on a finite set every `FinDist` is a finitely
+  supported distribution with the same weights, and conversely.
 
 ## Not in the note
 

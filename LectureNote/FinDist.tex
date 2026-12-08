@@ -8,6 +8,7 @@ Throughout, $X$, $Y$, $Z$ are finite sets (Lean: types with a \texttt{Fintype} i
 \begin{leancode}
 variable {α β γ : Type} [Fintype α] [Fintype β] [Fintype γ]
 \end{leancode}
+\pair{FinDist-head}
 
 \begin{definition}[Finite distribution]\label{def:FinDist}
 A \emph{distribution} $\mu$ on a finite set $X$ is a weight $\mu(x) \ge 0$ for each $x \in X$,
@@ -20,6 +21,7 @@ structure FinDist (α : Type) [Fintype α] where
   nonneg : ∀ a : α, 0 ≤ w a
   sum_one : ∑ a : α, w a = 1
 \end{leancode}
+\pair{FinDist}
 
 \begin{definition}[Point mass]\label{def:FinDist-pure}
 For $a \in X$, the point mass $\delta_a \in \Dist(X)$ puts weight $1$ on $a$ and $0$ elsewhere.
@@ -31,6 +33,7 @@ def pure (a : α) : FinDist α where
   nonneg := fun (b : α) => by ⋯
   sum_one := by simp
 \end{leancode}
+\pair{FinDist-pure}
 
 \begin{definition}[Mixture]\label{def:FinDist-bind}
 For $\mu \in \Dist(X)$ and $f : X \to \Dist(Y)$, the mixture $\mu \gg\!= f \in \Dist(Y)$ is the
@@ -52,6 +55,7 @@ notation:55 μ:55 " >>= " f:56 => FinDist.bind μ f
 
 notation:60 g:61 " ⊚ " f:61 => fun a => FinDist.bind (f a) g
 \end{leancode}
+\pair{FinDist-bind}
 
 \begin{definition}[Pushforward]\label{def:FinDist-map}
 For $f : X \to Y$ and $\mu \in \Dist(X)$, the pushforward $f_*\mu \in \Dist(Y)$ is the
@@ -64,6 +68,7 @@ def map (f : α → β) (μ : FinDist α) : FinDist β :=
 
 notation:100 f:101 " <$> " μ:100 => FinDist.map f μ
 \end{leancode}
+\pair{FinDist-map}
 
 \begin{definition}[Expectation]\label{def:FinDist-E}
 For $\mu \in \Dist(X)$ and $g : X \to \R$, $\E_\mu[g] = \sum_{x \in X} \mu(x)\, g(x)$.
@@ -75,6 +80,7 @@ def E (μ : FinDist α) (g : α → ℝ) : ℝ :=
 
 notation "𝔼[" g " ; " μ "]" => FinDist.E μ g
 \end{leancode}
+\pair{FinDist-E}
 
 \begin{definition}[Independent product of a family]\label{def:FinDist-pi}
 For a finite index set $I$ and $\mu_i \in \Dist(X_i)$, the product
@@ -92,6 +98,7 @@ def pi
 
 notation "⨂ " μ:max => FinDist.pi μ
 \end{leancode}
+\pair{FinDist-pi}
 
 \begin{definition}[Independent product of two distributions]\label{def:FinDist-prod}
 For $\mu \in \Dist(X)$ and $\nu \in \Dist(Y)$, $(\mu \otimes \nu)(x,y) = \mu(x)\,\nu(y)$.
@@ -105,3 +112,5 @@ def prod (μ : FinDist α) (ν : FinDist β) : FinDist (α × β) where
 
 notation:70 μ:70 " ⊗ " ν:71 => FinDist.prod μ ν
 \end{leancode}
+\pair{FinDist-prod}
+\pair{FinDist-end}

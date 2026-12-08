@@ -4,6 +4,9 @@
 # local only: other people's libraries and tools
 /EconLEAN/
 /paperproof/
+/reference/ref-matheconlib/
+/reference/ref-matheconlib-pr450/
+/reference/ref-econlib-lyng/
 
 # local only: personal scratch / coursework
 /LEANSandbox/

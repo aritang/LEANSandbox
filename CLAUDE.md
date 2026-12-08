@@ -17,6 +17,11 @@ The user reviews every Lean declaration. Before writing or changing any of
 - Proofs carry `-- Step n:` comments.
 - Every declaration has a docstring saying what it is.
 
+## Lecture note: theorem, proposition, lemma
+Unless noted otherwise, a result goes in the note as a `proposition`. Only a very important
+result is a `theorem`; a direct key helper of a theorem is a `lemma`. Labels follow:
+`prop:` / `thm:` / `lem:`. (Lean has no `proposition` keyword; this is about the note.)
+
 ## Record keeping
 Log every change in `HISTORY.md` (format: see that file).
 

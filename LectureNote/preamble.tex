@@ -1,6 +1,6 @@
 % Shared preamble for the lecture note. Compile with LuaLaTeX (see latexmkrc).
 \usepackage{amsmath, amssymb, amsthm, mathtools}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.7in]{geometry}  % narrow margins: the note is two-column
 \usepackage{enumitem}
 \usepackage{array}   % p{} columns with \raggedright in the file map
 \usepackage[dvipsnames]{xcolor}
@@ -19,6 +19,30 @@
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}  % dotted leaders for sections too
 \usepackage{hyperref}
 \hypersetup{colorlinks=true, linkcolor=MidnightBlue, citecolor=MidnightBlue, urlcolor=MidnightBlue}
+
+% --- Two columns: finite (left, FinDist, CommHyp/) | countable (right, Mathlib PMF,
+% CommHyp/Countable/). In main.tex, \sidebyside{FinDist}{Countable/Distribution} typesets
+% FinDist.tex in the left column with the counterparts from Countable/Distribution.tex on the
+% right; \sidebyside{Game}{} leaves the right column empty.
+%   * Countable/X.tex consists only of \begin{counterpart}{key} ... \end{counterpart} blocks.
+%     Reading it typesets nothing; each block is stored (verbatim, so leancode works) under key.
+%   * The finite file puts \pair{key} after an entry: the block stored under key is set in the
+%     right column, level with the top of that entry, and the next row starts below both.
+\usepackage{paracol}
+\setlength{\columnsep}{1.6em}
+\setlength{\columnseprule}{0.4pt}
+\AtBeginDocument{\globalcounter*}  % all counters (theorems too) shared by the two columns
+\newenvironment{counterpart}[1]{\csgdef{cp@#1}{}\VerbatimEnvironment
+  \begin{VerbatimOut}{\jobname-cp-#1.tex}}{\end{VerbatimOut}}
+\newcommand{\pair}[1]{\switchcolumn\ifcsdef{cp@#1}{\input{\jobname-cp-#1.tex}}{}\switchcolumn*}
+\newcommand{\sidebyside}[2]{\ifblank{#2}{}{\input{#2}}%
+  \begin{paracol}{2}\input{#1}\end{paracol}}
+% \colhead{title}: heading of a countable-column file (the left column carries the \section).
+% It adds a linked line "Countable: title" under the section in the contents.
+\newcommand{\colhead}[1]{\par\noindent\phantomsection
+  \addcontentsline{toc}{subsection}{\textit{Countable:} #1}%
+  {\large\bfseries Countable: #1}\par\smallskip}
+
 
 % --- Fonts: Lean code uses Unicode (ℝ, ∀, ⊢, 𝓔, μ₀ ...). DejaVu Sans Mono covers most of it;
 % STIX Two Math fills in the rest (script letters such as 𝓔).
@@ -53,7 +77,22 @@
   left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt}
 \newenvironment{leancode}{\VerbatimEnvironment\begin{leanbox}\begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}%
   {\end{Verbatim}\end{leanbox}}
-\newcommand{\leanref}[2]{\par\noindent{\small\textsf{Lean:} \texttt{\detokenize{#1}} \hfill \textsf{\detokenize{#2}}}\par\nopagebreak}
+% Flagged blocks (written by tools/sync_lean.py; the argument is the flag number, listed in
+% generated/flags.tex). Red: the referenced declaration does not exist. Orange: its proof
+% contains `sorry`.
+\usepackage{twemojis}  % emoji drawn as vector images (no emoji font needed)
+\newtcolorbox{leanboxflag}[3]{colback=#1!6, colframe=#1!80!black, boxrule=1pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt,
+  colbacktitle=#1!18, coltitle=#1!50!black, fonttitle=\small\bfseries,
+  title={\phantomsection\label{flag:#2}#3}}
+\newenvironment{leancodemissing}[1]{\VerbatimEnvironment
+  \begin{leanboxflag}{red}{#1}{\twemoji{triangular flag}~missing Lean declaration}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxflag}}
+\newenvironment{leancodesorry}[1]{\VerbatimEnvironment
+  \begin{leanboxflag}{orange}{#1}{\twemoji{warning}~proof contains sorry}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxflag}}
+\newcommand{\leanref}[2]{\par\noindent{\small\textsf{Lean:} \texttt{\detokenize{#1}} \hfill
+  {\footnotesize\nolinkurl{#2}}}\par\nopagebreak}
 
 % --- Notation used throughout.
 \newcommand{\R}{\mathbb{R}}

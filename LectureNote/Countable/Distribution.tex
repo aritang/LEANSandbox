@@ -1,0 +1,206 @@
+% LectureNote/Countable/Distribution.tex  <->  CommHyp/Countable/Distribution.lean (not yet written)
+% Right column beside FinDist.tex. Each block is set level with the FinDist entry whose key it
+% carries (see \pair in FinDist.tex and \sidebyside in preamble.tex).
+
+\begin{counterpart}{FinDist-head}
+\colhead{Distributions on countable sets}
+\filemap{LectureNote/Countable/Distribution.tex}{CommHyp/Countable/Distribution.lean}{}
+
+On a countable set, such as $\mathbb{N}$, the finite sums of the left column become infinite
+sums. Mathlib's \texttt{PMF} is used directly; its weights take values in $[0,\infty]$
+(Lean: \texttt{ℝ≥0∞}), not in $\R$, so that every infinite sum of weights exists. Lean blocks
+quoting \nolinkurl{.lake/packages/mathlib} are Mathlib's own code. Entries marked
+\emph{planned} connect the two columns and are not formalized yet.
+\end{counterpart}
+
+\begin{counterpart}{FinDist}
+\begin{definition}[Probability mass function]\label{def:Countable-PMF}
+A \emph{probability mass function} on a set $X$ is a weight $p(x) \in [0,\infty]$ for each
+$x \in X$ with $\sum_{x \in X} p(x) = 1$, the sum taken as an infinite sum. Its support is
+then countable.
+\end{definition}
+\leanref{PMF}{.lake/packages/mathlib/Mathlib/Probability/ProbabilityMassFunction/Basic.lean}
+\begin{leancode}
+def PMF.{u} (α : Type u) : Type u :=
+  { f : α → ℝ≥0∞ // HasSum f 1 }
+\end{leancode}
+
+\begin{definition}[Probability mass function on a finite set]\label{def:Countable-PMF-ofFintype}
+On a finite set, weights $f(x) \in [0,\infty]$ with $\sum_x f(x) = 1$ (a finite sum) define a
+probability mass function.
+\end{definition}
+\leanref{PMF.ofFintype}{.lake/packages/mathlib/Mathlib/Probability/ProbabilityMassFunction/Constructions.lean}
+\begin{leancode}
+def ofFintype [Fintype α] (f : α → ℝ≥0∞) (h : ∑ a, f a = 1) : PMF α :=
+  ofFinset f Finset.univ h fun a ha => absurd (Finset.mem_univ a) ha
+\end{leancode}
+
+\begin{definition}[From \texttt{FinDist} to \texttt{PMF}]\label{def:Countable-toPMF}
+For a finite set $X$ and $\mu \in \Dist(X)$, $\mu^{\mathrm{PMF}}$ is the probability mass
+function with the same weights, read in $[0,\infty]$: $\mu^{\mathrm{PMF}}(x) = \mu(x)$.
+\end{definition}
+\leanref{FinDist.toPMF}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+def FinDist.toPMF {α : Type} [Fintype α] (μ : FinDist α) : PMF α :=
+  PMF.ofFintype (fun (a : α) => ENNReal.ofReal (μ.w a)) (by ⋯)
+-- Short form: μ.toPMF
+\end{leancode}
+
+\begin{definition}[From \texttt{PMF} to \texttt{FinDist}]\label{def:Countable-ofPMF}
+For a finite set $X$, a probability mass function $p$ on $X$ gives the \texttt{FinDist} with
+weights $p(x)$, read in $\R$. No weight is $\infty$, so nothing is lost.
+\end{definition}
+\leanref{FinDist.ofPMF}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+def FinDist.ofPMF {α : Type} [Fintype α] (p : PMF α) : FinDist α where
+  w := fun (a : α) => (p a).toReal
+  nonneg := fun (a : α) => ENNReal.toReal_nonneg
+  sum_one := by ⋯
+-- Short form: FinDist.ofPMF p
+\end{leancode}
+
+\begin{proposition}[\texttt{FinDist} and \texttt{PMF} agree on finite sets]\label{prop:Countable-equivPMF}
+On a finite set the maps of Definitions~\ref{def:Countable-toPMF} and~\ref{def:Countable-ofPMF}
+are inverse to each other: $(\mu^{\mathrm{PMF}})^{\mathrm{FinDist}} = \mu$ and
+$(p^{\mathrm{FinDist}})^{\mathrm{PMF}} = p$.
+\end{proposition}
+\leanref{FinDist.ofPMF_toPMF}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem FinDist.ofPMF_toPMF {α : Type} [Fintype α] (μ : FinDist α) :
+    FinDist.ofPMF (FinDist.toPMF μ) = μ
+\end{leancode}
+\leanref{FinDist.toPMF_ofPMF}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem FinDist.toPMF_ofPMF {α : Type} [Fintype α] (p : PMF α) :
+    FinDist.toPMF (FinDist.ofPMF p) = p
+\end{leancode}
+\end{counterpart}
+
+\begin{counterpart}{FinDist-pure}
+\begin{definition}[Point mass]\label{def:Countable-PMF-pure}
+$\delta_a(x) = 1$ if $x = a$ and $0$ otherwise.
+\end{definition}
+\leanref{PMF.pure}{.lake/packages/mathlib/Mathlib/Probability/ProbabilityMassFunction/Monad.lean}
+\begin{leancode}
+def pure (a : α) : PMF α :=
+  ⟨fun a' => if a' = a then 1 else 0, hasSum_ite_eq _ _⟩
+\end{leancode}
+
+\begin{proposition}[Point masses agree]\label{prop:Countable-toPMF-pure}
+$(\delta_a)^{\mathrm{PMF}} = \delta_a$.
+\end{proposition}
+\leanref{FinDist.toPMF_pure}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem FinDist.toPMF_pure {α : Type} [Fintype α] (a : α) :
+    FinDist.toPMF (FinDist.pure a) = PMF.pure a
+\end{leancode}
+\end{counterpart}
+
+\begin{counterpart}{FinDist-bind}
+\begin{definition}[Mixture]\label{def:Countable-PMF-bind}
+For $p$ on $X$ and $f : X \to \mathrm{PMF}(Y)$,
+\[
+  (p \gg\!= f)(y) = \sum_{x \in X} p(x)\, f(x)(y),
+\]
+an infinite sum.
+\end{definition}
+\leanref{PMF.bind}{.lake/packages/mathlib/Mathlib/Probability/ProbabilityMassFunction/Monad.lean}
+\begin{leancode}
+def bind (p : PMF α) (f : α → PMF β) : PMF β :=
+  ⟨fun b => ∑' a, p a * f a b,
+    ENNReal.summable.hasSum_iff.2
+      (ENNReal.tsum_comm.trans <| by simp only [ENNReal.tsum_mul_left, tsum_coe, mul_one])⟩
+\end{leancode}
+
+\begin{proposition}[Mixtures agree]\label{prop:Countable-toPMF-bind}
+$(\mu \gg\!= f)^{\mathrm{PMF}} = \mu^{\mathrm{PMF}} \gg\!= (f(\cdot))^{\mathrm{PMF}}$.
+\end{proposition}
+\leanref{FinDist.toPMF_bind}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem FinDist.toPMF_bind {α β : Type} [Fintype α] [Fintype β]
+    (μ : FinDist α) (f : α → FinDist β) :
+    FinDist.toPMF (FinDist.bind μ f)
+      = PMF.bind (FinDist.toPMF μ) (fun (a : α) => FinDist.toPMF (f a))
+\end{leancode}
+\end{counterpart}
+
+\begin{counterpart}{FinDist-map}
+\begin{definition}[Pushforward]\label{def:Countable-PMF-map}
+For $f : X \to Y$, $f_\# p = p \gg\!= (\delta \circ f)$ is the distribution of $f(x)$ when
+$x \sim p$.
+\end{definition}
+\leanref{PMF.map}{.lake/packages/mathlib/Mathlib/Probability/ProbabilityMassFunction/Constructions.lean}
+\begin{leancode}
+def map (f : α → β) (p : PMF α) : PMF β :=
+  bind p (pure ∘ f)
+\end{leancode}
+
+\begin{proposition}[Pushforwards agree]\label{prop:Countable-toPMF-map}
+$(f_\#\mu)^{\mathrm{PMF}} = f_\#\,\mu^{\mathrm{PMF}}$.
+\end{proposition}
+\leanref{FinDist.toPMF_map}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem FinDist.toPMF_map {α β : Type} [Fintype α] [Fintype β]
+    (g : α → β) (μ : FinDist α) :
+    FinDist.toPMF (FinDist.map g μ) = PMF.map g (FinDist.toPMF μ)
+\end{leancode}
+\end{counterpart}
+
+\begin{counterpart}{FinDist-E}
+\begin{definition}[Expectation]\label{def:Countable-PMF-E}
+For $p$ on a countable set $X$ and $g : X \to \R$,
+$\E_p[g] = \sum_{x \in X} p(x)\, g(x)$, an infinite sum, with $p(x)$ read in $\R$.
+It is meaningful for bounded $g$ (Proposition~\ref{prop:Countable-summable-E}).
+\end{definition}
+\leanref{PMF.E}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+def PMF.E {α : Type} (p : PMF α) (g : α → ℝ) : ℝ :=
+  ∑' a : α, (p a).toReal * g a
+-- Short form: p.E g
+\end{leancode}
+
+% Kept: it records the design decision (bounded payoffs) that every countable expectation in
+% the right column relies on.
+\begin{remark}[Convergence of expectations]\label{rem:Countable-E-convergence}
+On a finite set, $\E_\mu[g]$ is a finite sum and always exists. On a countable set,
+$\sum_x p(x)\,g(x)$ may diverge: with $p(n) = 2^{-n}$ and $g(n) = 2^n$ (St.\ Petersburg) it
+is $+\infty$, and a signed sum may converge in one order of summation but not in all. Lean
+assigns the value $0$ to every infinite sum that does not converge, so a theorem about such an
+``expectation'' could be about a meaningless $0$. Probabilities have no such problem: mixtures
+and pushforwards of probability mass functions are sums of nonnegative terms in $[0,\infty]$,
+which always converge, and their totals are proved to be $1$.
+
+We therefore work with \emph{bounded payoffs}: $|g(x)| \le B$ for some $B$ and all $x$. Then
+$\sum_x p(x)\,|g(x)| \le B$, so the expectation converges. Every theorem about expectations on
+a countable set assumes boundedness; on a finite set every payoff is bounded, so theorems about
+finite sets need no such assumption.
+\end{remark}
+
+\begin{definition}[Bounded payoff]\label{def:Countable-IsBoundedPayoff}
+A payoff $g : X \to \R$ is \emph{bounded} if $|g(x)| \le B$ for some $B$ and every $x \in X$.
+\end{definition}
+\leanref{IsBoundedPayoff}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+def IsBoundedPayoff {α : Type} (g : α → ℝ) : Prop :=
+  ∃ B : ℝ, ∀ a : α, |g a| ≤ B
+\end{leancode}
+
+\begin{proposition}[Bounded payoffs have convergent expectations]\label{prop:Countable-summable-E}
+If $g$ is bounded, the sum $\sum_x p(x)\, g(x)$ defining $\E_p[g]$ converges.
+\end{proposition}
+\leanref{PMF.summable_E}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem PMF.summable_E {α : Type} (p : PMF α) (g : α → ℝ) (hg : IsBoundedPayoff g) :
+    Summable (fun (a : α) => (p a).toReal * g a)
+\end{leancode}
+
+\begin{proposition}[Expectation agrees]\label{prop:Countable-E}
+For a finite set $X$, $\mu \in \Dist(X)$ and any $g : X \to \R$,
+$\E_{\mu^{\mathrm{PMF}}}[g] = \E_\mu[g]$. No boundedness is assumed: $X$ is finite.
+\end{proposition}
+\leanref{FinDist.E_toPMF}{CommHyp/Countable/Distribution.lean}
+\begin{leancode}
+theorem FinDist.E_toPMF {α : Type} [Fintype α] (μ : FinDist α) (g : α → ℝ) :
+    PMF.E (FinDist.toPMF μ) g = FinDist.E μ g
+\end{leancode}
+\end{counterpart}

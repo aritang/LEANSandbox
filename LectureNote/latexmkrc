@@ -4,3 +4,9 @@ $pdf_mode = 4;                   # LuaLaTeX (needed for the Unicode Lean code bl
 $pdflatex = 'lualatex %O %S';
 $out_dir = 'out';
 @default_files = ('main.tex');   # topic files are \input by main.tex, not compiled alone
+
+# Before every build: copy the Lean declarations into the leancode blocks and regenerate the
+# file map (tools/sync_lean.py). Runs each time latexmk starts, including editor builds on save.
+use File::Basename;
+system('python3', dirname(__FILE__) . '/tools/sync_lean.py') == 0
+  or warn "sync_lean.py reported errors (see above); building anyway\n";

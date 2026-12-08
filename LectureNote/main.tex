@@ -18,29 +18,40 @@ are generated from the source by \texttt{tools/sync\_lean.py}, so they always ma
 An entry's source lecture is shown in grey, e.g.\ \src{L6}; lectures are those of
 \cite{Kamenica}.
 
+\medskip\noindent Every page has two columns. The \emph{left} column works on finite sets with
+the hand-built \texttt{FinDist} (\texttt{CommHyp/}). The \emph{right} column works on countable
+sets with Mathlib's probability mass functions \texttt{PMF} (\texttt{CommHyp/Countable/}); each
+entry there is set level with its finite counterpart, and the right column is empty where no
+countable version exists yet. Right-column entries marked \emph{planned} connect the two
+columns: they map each finite object to its countable counterpart, so each finite result is
+the special case of the countable one.
+
 % --- Front matter: contents and file map, each on its own page(s). ---------------------------
 \clearpage
 \tableofcontents
 \clearpage
 \input{generated/filemap}
+\input{generated/flags}
 \clearpage
 
+% Each topic: \sidebyside{finite file}{countable file}; empty second argument = no countable
+% counterpart yet (right column left empty). See preamble.tex.
 % ---------------------------------------------------------------------------------------------
 \part{Mathematical preliminaries}
-\input{FinDist}
+\sidebyside{FinDist}{Countable/Distribution}
 
 % ---------------------------------------------------------------------------------------------
 \part{Games and the revelation principle}
-\input{Game}
-\input{Revelation}
+\sidebyside{Game}{}
+\sidebyside{Revelation}{}
 
 % ---------------------------------------------------------------------------------------------
 \part{Information design}
-\input{Decision/Problem}
-\input{Information/Experiment}
-\input{Communication/Game}
-\input{Persuasion/Basic}
-\input{Persuasion/Robust}
+\sidebyside{Decision/Problem}{}
+\sidebyside{Information/Experiment}{}
+\sidebyside{Communication/Game}{}
+\sidebyside{Persuasion/Basic}{}
+\sidebyside{Persuasion/Robust}{}
 
 % ---------------------------------------------------------------------------------------------
 \clearpage

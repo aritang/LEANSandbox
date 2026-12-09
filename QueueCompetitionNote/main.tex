@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+% The style (environments, macros, Lean blocks) is shared with the information-economics note.
+\input{../LectureNote/preamble}
+
+% --- Draft Lean (not in the repository yet, awaiting approval). Header \leandraft{name}{planned
+% file}; blue leancodedraft = compiles with complete proofs; purple leancodeplanned = statement
+% compiles, proof is `sorry`. These blocks are filled from scratchpad drafts, not by
+% sync_lean.py; once approved and written, each becomes a \leanref + leancode block.
+\newtcolorbox{leanboxdraft}{colback=blue!4, colframe=blue!50!black, boxrule=0.6pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt}
+\newtcolorbox{leanboxplanned}{colback=violet!5, colframe=violet!60!black, boxrule=0.6pt,
+  arc=1pt, left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt}
+\newenvironment{leancodedraft}{\VerbatimEnvironment\begin{leanboxdraft}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxdraft}}
+\newenvironment{leancodeplanned}{\VerbatimEnvironment\begin{leanboxplanned}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxplanned}}
+\newcommand{\leandraft}[2]{\par\noindent{\small\textsf{Lean (draft):} \texttt{\detokenize{#1}}
+  \hfill {\footnotesize\nolinkurl{#2}}}\par\nopagebreak}
+
+\title{Queue Competition in Lean\\[2pt]\large Lecture note with Lean correspondence}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent This note formalizes the queue competition model of \cite{QueueSlides}: two queues
+compete for arriving customers by announcing service rules, and each customer chooses the queue
+where it expects to wait less. Every file of this note mirrors one Lean file:
+\texttt{QueueCompetitionNote/Y.tex} $\leftrightarrow$ \texttt{QueueCompetition/Y.lean}. The
+file map after the contents shows the Lean files covered by this note; the map of all files,
+written and planned, is \texttt{QueueCompetitionNote/CONTENTS.md}. Each formalized entry is
+followed by its Lean declaration: definitions in full, theorems as statements (proofs omitted).
+The Lean blocks and the file map are generated from the source by
+\texttt{LectureNote/tools/sync\_lean.py}, so they always match the code. Lean code that is
+drafted but not yet approved, and so not in the repository, is shown under ``Lean (draft)'' in
+a blue box (it compiles with complete proofs) or a purple box (the statement compiles; the
+proof is \texttt{sorry}).
+
+\medskip\noindent The state space is countable, so distributions are Mathlib's probability mass
+functions \texttt{PMF}. The countable layer used here (the expectation \texttt{PMF.E} and
+bounded payoffs) belongs to the information-economics library \texttt{CommHyp}, file
+\texttt{CommHyp/Countable/Distribution.lean}, and is described in its note \cite{InfoEconNote}.
+
+% --- Front matter: contents and file map, each on its own page(s). ---------------------------
+\clearpage
+\tableofcontents
+\clearpage
+\input{generated/filemap}
+\input{generated/flags}
+\clearpage
+
+% ---------------------------------------------------------------------------------------------
+\singlecolumn{Problem}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\singlecolumn{Conservation}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\singlecolumn{HistoryPolicy}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\singlecolumn{Reduction}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\addcontentsline{toc}{part}{References}
+\begin{thebibliography}{9}
+\bibitem{QueueSlides} Joe Root, queue competition, seminar slides, slides 12--13
+  (``Primitives and payoffs'', ``Service rules''); photographs in
+  \texttt{reference/ref-queueCompetition}.
+\bibitem{InfoEconNote} \emph{Information Economics in Lean}, lecture note with Lean
+  correspondence, \texttt{LectureNote/} in this repository.
+\end{thebibliography}
+
+\end{document}

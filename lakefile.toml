@@ -1,7 +1,7 @@
 name = "LEANSandbox"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["CommHyp"]
+defaultTargets = ["CommHyp", "QueueCompetition"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -27,3 +27,7 @@ globs = ["ExampleSubProject.*"]
 [[lean_lib]]
 name = "CommHyp"
 globs = ["CommHyp.*"]
+
+[[lean_lib]]
+name = "QueueCompetition"
+globs = ["QueueCompetition.*"]

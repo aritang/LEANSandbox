@@ -1,5 +1,9 @@
 # LectureNote — contents and file map
 
+**Queue competition** has its own note, `QueueCompetitionNote/` (Lean library
+`QueueCompetition/`), with its own `CONTENTS.md`. It shares this note's `preamble.tex` and
+`tools/sync_lean.py` (run with `--note QueueCompetitionNote`).
+
 **Rule.** Every note file mirrors one Lean file:
 `LectureNote/X/Y.tex` ↔ `CommHyp/X/Y.lean`, with the same folders and file names.
 Important definitions and theorems correspond one-to-one with Lean declarations. Each

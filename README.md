@@ -12,7 +12,8 @@
    ```bash
    cd ~/LEANSandbox
    lake exe cache get     # download compiled Mathlib (~5 GB; do not skip, local compile takes hours)
-   lake build CommHyp     # compile our files
+   lake build CommHyp            # compile the information-economics library
+   lake build QueueCompetition   # compile the queue competition library
    ```
 4. **Open the root folder** (the one with `lakefile.toml`) in VS Code: `code ~/LEANSandbox`.
 
@@ -22,7 +23,7 @@ After changing the Mathlib version in `lakefile.toml`, run `lake update` and the
 
 ```
 LEANSandbox/
-├── lakefile.toml            # libraries (CommHyp) and the Mathlib dependency
+├── lakefile.toml            # libraries (CommHyp, QueueCompetition) and the Mathlib dependency
 ├── lean-toolchain           # Lean version (v4.34.1)
 ├── lake-manifest.json       # pinned dependency versions (generated)
 ├── README.md
@@ -33,6 +34,9 @@ LEANSandbox/
 │   ├── FinDist.lean         #   finite distributions: pure, bind, map, E, pi, prod, monad laws
 │   ├── Game.lean            #   Bayesian games, devices, strategies, IsCommunicationEq
 │   └── Revelation.lean      #   revelation principle (Myerson 1982, Forges 1986)
+├── QueueCompetition.lean    # root of the QueueCompetition library: imports its files
+├── QueueCompetition/        # queue competition (two queues choose service rules; customers
+│   └── Problem.lean         #   join in equilibrium); imports CommHyp's countable layer (PMF.E)
 ├── LectureNote/             # lecture note; LectureNote/X/Y.tex mirrors CommHyp/X/Y.lean
 │   ├── CONTENTS.md          #   map of all note files (written and planned) and their entries
 │   ├── main.tex             #   build with `cd LectureNote && latexmk` (LuaLaTeX, out/main.pdf)
@@ -42,11 +46,18 @@ LEANSandbox/
 │   ├── transcript/          #   raw transcription of Lectures 1–9 (source archive, not in the PDF)
 │   ├── FinDist.tex, Game.tex, Revelation.tex
 │   └── Decision/, Information/, Communication/, Persuasion/
+├── QueueCompetitionNote/    # note for QueueCompetition/; QueueCompetitionNote/Y.tex mirrors
+│   ├── CONTENTS.md          #   QueueCompetition/Y.lean; build with `cd QueueCompetitionNote && latexmk`
+│   ├── main.tex, latexmkrc  #   (uses LectureNote/preamble.tex and LectureNote/tools/sync_lean.py)
+│   ├── Problem.tex
+│   └── generated/           #   file map (generated; do not edit)
 ├── reference/               # reference material (read-only sources)
 │   ├── ref-information_econ_lectures/
 │   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics
-│   └── ref-GameTheoryLectureNotes/
-│       └── *.pdf            #   game theory lecture notes
+│   ├── ref-GameTheoryLectureNotes/
+│   │   └── *.pdf            #   game theory lecture notes
+│   └── ref-queueCompetition/
+│       └── queue1–2.jpeg    #   Joe Root, queue competition seminar, slides 12–13
 ├── CommHypLEANSynced/       # slides (slide.tex; build output in out/)
 ├── .github/workflows/       # CI: build and release
 └── .lake/                   # build output and downloaded packages (generated, not tracked)

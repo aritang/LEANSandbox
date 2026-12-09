@@ -5,6 +5,372 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-09 — Queue note, model section: context-free sentences removed; Lean blocks show the revised draft (user: "either show it, explain clearly its function, or just don't show it at all")
+
+**Definitions:** none in the repository. `QueueCompetitionNote/Problem.tex` now shows the revised
+Lean draft of the model (38 declarations, "Lean (draft)" blocks) instead of the earlier repository
+file: new blocks for `offer`, `arriveAt`, `serveAt`, `JoiningStrategy`, `CanArise`, `serveTagged`,
+`taggedStep`, `taggedLaw`, `expectedWait`, `Queue.pickLower`, `IsJoiningEq`, `vsFCFS`,
+`favorableLowerShare`, `favorableUpperShare`, `IsBestResponseToFCFS`, `IsJoiningSelection`,
+`slotJoin`, and the three ledger-vs-FCFS statements.
+
+**Propositions:** none.
+
+**Misc:**
+- Audit of `Problem.tex` by five independent readers (214 findings); fixes applied: the sentences
+  about the old Lean (`P.join`, the earlier ledger placement, the earlier share definition)
+  deleted; "Continuous time is not formalized" replaced by what is in continuous time and what
+  Lean models; "no rule/deviation is dropped" explained; the tie-break sentence corrected (the
+  coin is drawn only at arrivals); prose added for every Lean block (dynamics maps, the
+  `Option Queue` encoding, `CanArise` cases, the tagged chain, `pickLower`, `vsFCFS`,
+  `IsJoiningSelection`, `slotJoin`); provenance stated (FCFS and the ledger are not on slides
+  12–13); slots, the empty start, the tie-breaks' independence and the almost sure payoff limit
+  stated (marked "our reading" where they interpret the slides); FCFS direction ("down one slot")
+  and truncated subtraction made explicit; the payoff/uniformization claim corrected.
+- Status paragraphs of `Conservation.tex`, `HistoryPolicy.tex`, `Reduction.tex` no longer mention
+  scratchpads or other sessions; the reduction remark explains the ledger variant and the LP bound.
+- Draft blocks are colored by `sorry` dependence (`#print axioms`), so `ledger_isJoiningEq_iff`
+  is purple.
+
+**Status:** queue note builds (35 pages, no undefined references); `sync_lean.py --check` OK.
+Lean in the repository unchanged.
+
+---
+
+## 2026-12-09 — Queue note: reduction to slot rules, drafts shown for approval (user: "put them and the proved theorem in the note first")
+
+**Definitions:** none in the repository. Drafts (scratchpad, awaiting approval), shown in the note
+under "Lean (draft)":
+- `QueueCompetition/Conservation.lean` (planned; 19 declarations, compile without `sorry`):
+  `stateLength`, `lengthArrive`, `lengthServe`, `OutcomeRecord`, `outcomeLength`,
+  `QueueProblem.outcomeLaw`, `LengthJoiningStrategy`, `QueueProblem.lengthStep`,
+  `QueueProblem.lengthLaw`.
+- `QueueCompetition/HistoryPolicy.lean` (planned; 24 declarations, compile without `sorry`):
+  `EventRecord`, `History`, `History.numArrivals`, `History.present`, `HistoryPolicy`,
+  `HistoryJoiningStrategy`, `historyServe`, `QueueProblem.historyStep`, `.historyLawFrom`,
+  `.historyLaw`, `historyJoinProb`, `.historyShareAverage`, `.historyLowerShare`,
+  `.historyUpperShare`, `HistoryCanArise`, `.historyExpectedWait`, `.IsHistoryJoiningEq`,
+  `.historyFavorableLowerShare`, `.historyFavorableUpperShare`, `slotReplay`, `slotCustomer`,
+  `ServiceRule.toHistoryPolicy` (rename to `HistoryPolicy.ofRuleProfile` proposed).
+- `QueueCompetition/Reduction.lean` (planned; new): `ticketCode`, `ticketPlace`,
+  `ticketReassign`, `ServiceRule.ofTickets`, `ticketReplay`, `vsFCFSHistory`,
+  `HistoryPolicy.IsTicketMeasurable`, `QueueProblem.recordFavorableLowerShare`,
+  `.recordFavorableUpperShare` (compile without `sorry`).
+
+**Propositions:** none in the repository. Drafts: conservation (`stateLength_eq_outcomeLength`,
+`map_stateLength_stateLaw`), regeneration (`state_eq_empty_of_outcomeLength_eq_zero`),
+`fcfs_B_eq_range` and six helpers (proved); `slotReplay_bijOn`,
+`History.lt_numArrivals_of_mem_present`, `lt_ticketPlace`, `ticketReassign_injective` (proved);
+statements only (`sorry`): the reduction theorem `exists_serviceRule_iff_isTicketMeasurable`,
+`historyLaw_eq_of_isTicketMeasurable`, `sSup_recordFavorableLowerShare`,
+`sSup_recordFavorableUpperShare`, and the lemmas `exists_slot_eq_comp_ticket`,
+`historyLawFrom_eq_of_historyServe_eq`, `map_slotReplay_historyLaw`, `historyExpectedWait_lift`,
+`canArise_iff_exists_history`, `isJoiningEq_iff_isHistoryJoiningEq`, `historyLowerShare_lift`,
+`slotReplay_ofTickets`.
+
+**Misc:**
+- New note files `QueueCompetitionNote/Conservation.tex`, `HistoryPolicy.tex`, `Reduction.tex`,
+  each laid out as definitions (and assumptions), then the main result(s), then key helpers.
+  `Reduction.tex`: `thm:QueueCompetition-reduction` (representation iff ticket-measurable; same
+  law of histories and equilibria; favorable-share suprema equal), with paper proof;
+  `prop:QueueCompetition-record` (tickets = busy-period record), `prop:QueueCompetition-sharpness`
+  (π*, π**), a remark on scope and open questions; lemmas `lem:QueueCompetition-bijOn`,
+  `-universality`, `-law-congr`, `-lift`.
+- `QueueCompetitionNote/main.tex`: inputs the three files; local environments `leancodedraft`
+  (blue: draft, compiles) and `leancodeplanned` (purple: statement, proof `sorry`) with header
+  `\leandraft{name}{planned file}`, filled from the scratchpad drafts (not by `sync_lean.py`).
+
+**Status:** queue note builds (31 pages, no undefined references); `sync_lean.py --note
+QueueCompetitionNote` OK. Lean in the repository unchanged.
+
+---
+
+## 2026-12-08 — Regression check of the Lean revision (v2, v3)
+
+**Definitions:** none in the repository. Current draft: scratchpad `revision/Problem.lean` (= v3;
+v1 and v2 kept beside it). v3 change after the check: the deviation premise of
+`QueueProblem.IsEquilibrium` reads "the deviation profile has a joining equilibrium" (equivalent
+under the selection conjunct); docstrings note that a best response and an equilibrium need the
+incumbent's own shares to have a limit (take the deviation `r = R q`).
+
+**Propositions:** none in the repository.
+
+**Misc:**
+- The reviewers' lemmas were ported to v2 and then to v3 and proved there (39 theorems, no
+  `sorry`, axioms propext/choice/Quot.sound only): `serveTagged` and the tagged chain project to
+  `serve` and the chain; a waiting customer's slot is occupied; B's slots are contiguous and B
+  offers `k_B` at states that can arise; `W_B = 1` at an empty FCFS queue (exact); the new ledger
+  placement on concrete states (two by `decide`); the chain and the tagged chain stay among states
+  that can arise; strategies that agree there give the same waits, equilibrium condition, share
+  averages, lower and upper shares; the old vacuity attack fails the selection conjunct; the iff
+  follows from the key lemma, and then every joining equilibrium of ledger vs FCFS has the shares
+  of slot comparison.
+
+**Status:** all checks compile with `-DautoImplicit=false`. Lean in the repository unchanged.
+
+---
+
+## 2026-12-08 — Payoffs without the limit: lower and upper shares (user: "this should be fixed")
+
+**Definitions:** none in the repository. Draft v3 (scratchpad `revision/Problem_v3.lean`):
+`QueueProblem.IsArrivalShare` (limit required) replaced by `QueueProblem.shareAverage` (the
+average `a_n`), `QueueProblem.lowerShare` (`liminf a_n`) and `QueueProblem.upperShare`
+(`limsup a_n`); `QueueProblem.favorableShare` replaced by `QueueProblem.favorableLowerShare` and
+`QueueProblem.favorableUpperShare`; `QueueProblem.IsBestResponseToFCFS`: every alternative's
+favorable upper share ≤ the rule's favorable lower share; `QueueProblem.IsEquilibrium` (no share
+argument any more): every deviation's upper share ≤ the incumbent's lower share. Checked in Lean:
+when the averages converge to `s`, `lowerShare = upperShare = s`.
+
+**Propositions:** none.
+
+**Misc:**
+- `QueueCompetitionNote/Problem.tex`: `def:QueueCompetition-payoff` says the slides' limit need
+  not exist; `def:QueueCompetition-share` defines the share average, lower and upper shares
+  (arrival share = their common value when the averages converge); uniformization item 2,
+  `ass:QueueCompetition-selection`, `def:QueueCompetition-best-response` and
+  `def:QueueCompetition-equilibrium` rewritten accordingly (no rule or deviation is dropped when a
+  limit fails to exist). The Lean blocks still show the earlier, limit-based version (pending).
+
+**Status:** queue note builds (no warnings), sync check passes. Lean in the repository unchanged.
+
+---
+
+## 2026-12-08 — Review of the Lean revision (rational customers); note fixes
+
+**Definitions:** none in the repository (the Lean revision is a draft in the session scratchpad,
+`revision/Problem.lean`, v2, awaiting approval).
+
+**Propositions:** none in the repository.
+
+**Misc:**
+- Independent review (5 reviewers + 1 skeptic): faithfulness to the note, Lean engineering
+  (5 sanity lemmas proved, plus an exact value `W_B = 1` at an empty FCFS queue), economics,
+  independent design, numerics (timed out; its checks were covered by a Monte Carlo test on 65
+  states and an exhaustive case check on 1498 states). Confirmed important findings: the
+  competition-game equilibrium was vacuous (unconstrained selection); the fair coin at ties fixes
+  the ledger's equilibrium and the level of the shares (ties to A would give A about 0.716 at
+  λ = 0.5, but FCFS vs FCFS would too). Finding: the ledger as formalized earns essentially FCFS's
+  share (0.5003 at λ = 0.5, 0.5010 at λ = 1).
+- Draft v2 (scratchpad): key lemma (waits ordered as slots, every β) and `W_B = k_B + 1` proposed
+  as statements, the iff proved from the key lemma; ledger placement via `Finset.max'`; helpers
+  `offer`, `serveAt`; `CanArise` (was `ReachableUnder`) with constructor docstrings;
+  `JoiningStrategy` (was `JoinStrategy`); `IsJoiningSelection` and `IsEquilibrium` with an
+  admissible selection; docstrings (`W ∈ [1, ∞]`, supremum not attained); full names.
+- `QueueCompetitionNote/Problem.tex`: Assumption item 7 (fair tie-break, flagged as decisive);
+  `W ∈ [1, ∞]`; ties incl. infinite waits go to the coin; the selection's supremum may not be
+  attained and is 0 with no equilibrium; the competition-game selection must pick a joining
+  equilibrium whenever one exists (with the reason); the ledger proposition's uniqueness rests on
+  the fair coin; `ρ_q` does not see the served slot (our reading).
+
+**Status:** queue note builds (no warnings), `sync_lean.py --note QueueCompetitionNote --check`
+passes. Lean in the repository unchanged.
+
+---
+
+## 2026-12-08 — Queue competition split off: own Lean library and own note
+
+**Definitions:** none changed (the Lean file moved unchanged except its module header).
+
+**Propositions:** none.
+
+**Misc (the user's choices):**
+- Lean: `CommHyp/QueueCompetition/Problem.lean` moved to `QueueCompetition/Problem.lean`, a new
+  library `QueueCompetition` (`lakefile.toml`: `[[lean_lib]] QueueCompetition`,
+  `globs = ["QueueCompetition.*"]`, added to `defaultTargets`; root file `QueueCompetition.lean`).
+  It still imports `CommHyp.Countable.Distribution` for `PMF.E`. Module header now points to the
+  new note. The file was never committed, so this is a plain move.
+- Note: `LectureNote/QueueCompetition/Problem.tex` moved to `QueueCompetitionNote/Problem.tex`, a
+  standalone note (own `main.tex` → `out/main.pdf`, `latexmkrc`, `.gitignore`, `CONTENTS.md`,
+  `generated/`). Its `\filemap` and 17 `\leanref`s point to `QueueCompetition/Problem.lean`; the
+  two references into the other note (`def:Countable-PMF`, `rem:InformationDesign-robust`) are now
+  citations of it (`InfoEconNote`). Bibliography: `QueueSlides` (Joe Root), `InfoEconNote`.
+- `LectureNote/main.tex`: Part IV and the `QueueSlides` entry removed; a sentence points to the
+  new note. `LectureNote/CONTENTS.md`: Part IV tree and table removed (they live in
+  `QueueCompetitionNote/CONTENTS.md`), pointer added.
+- `LectureNote/tools/sync_lean.py` serves both notes: new option `--note DIR`; the file map groups
+  rows by Lean library (not only `CommHyp/`); the completeness check covers the Lean files that the
+  note's own files mirror (`\filemap`), instead of every `CommHyp/` file; inputs outside the note
+  folder (such as the shared preamble) are skipped. Output for `LectureNote/` is unchanged.
+- One HISTORY.md for both projects (user). README.md: build commands and file layout.
+  CLAUDE.md, Toolchain: the build commands of the new library and note.
+- Temporary copies of the two moved files stay at the old paths (untracked) while a background
+  review still reads them; to be deleted when it finishes.
+
+**Status:** `lake build QueueCompetition` passed. Both PDFs build without warnings
+(`QueueCompetitionNote/out/main.pdf`: 12 pages); `sync_lean.py --check` passes for both notes.
+
+---
+
+## 2026-12-08 — Part IV: free preemption, states that can arise, clearer service rule
+
+**Definitions:** none in Lean (the repository file is unchanged; a revised draft is under review
+in the scratchpad, not in `CommHyp/`).
+
+**Propositions:** none in Lean.
+
+**Misc:**
+- `LectureNote/QueueCompetition/Problem.tex`:
+  - `ass:QueueCompetition-model`: new item 6, free preemption (the user's choice (a)).
+  - New `def:QueueCompetition-reachable` (states that can arise under `R`: reached from the empty
+    state with arrivals joining any queue). `def:QueueCompetition-joining-eq` now asks for
+    equilibrium behaviour only at those states. Reason: at states that cannot arise (e.g.
+    `S_A = {2}`, `S_B = {0,2,3}`), slot comparison is not the equilibrium choice, so the
+    proposition was false under the old all-states definition.
+  - `prop:QueueCompetition-slot-wait` restated: a joining strategy is a joining equilibrium for
+    ledger vs FCFS iff it agrees with slot comparison at every state that can arise; the proof
+    ends with the example above.
+  - `def:QueueCompetition-wait`: tail-sum formula `E[τ] = Σ_{n≥0} P(τ > n)`, values in `[0, ∞]`.
+  - `ass:QueueCompetition-selection` and `def:QueueCompetition-best-response`: the A-favorable
+    share is the supremum of A's arrival shares over joining equilibria.
+    `def:QueueCompetition-equilibrium`: defined relative to a selection of joining strategies.
+  - Clarity (user's questions): `def:QueueCompetition-rule` rewritten — reassignment
+    `ρ_q(T, S_{-q})` acts on the set `T = S_q \ {k}` left after the service, a service is
+    described in two steps, and the injectivity condition is stated with the FCFS example;
+    `def:QueueCompetition-dynamics` and `def:QueueCompetition-FCFS` use the same letters.
+    `def:QueueCompetition-state` displays the state space `𝒳`; `def:QueueCompetition-joining`
+    recalls it and explains `β`.
+- `LectureNote/CONTENTS.md`: unchanged rows still apply; new row below.
+
+**Status:** PDF builds (no warnings), `sync_lean.py --check` passes. Lean unchanged.
+
+---
+
+## 2026-12-08 — Part IV rewritten: rational customers
+
+**Definitions:** none in Lean (the draft is unchanged; it still takes the joining rule as the
+field `QueueProblem.join` and has the old ledger placement — both revisions pending).
+
+**Propositions:** none in Lean.
+
+**Misc:**
+- `LectureNote/QueueCompetition/Problem.tex` rewritten after the user's decisions: customers
+  observe the full state, queues commit to their rules, customers minimize expected time to their
+  own service event (risk neutral), A-favorable selection of the joining equilibrium (marked as
+  an assumption). Environment is now ⟨Q, λ⟩ (β no longer a primitive). New:
+  `ass:QueueCompetition-model` (observation, commitment, preferences, no balking/reneging/
+  jockeying, no idling), `def:QueueCompetition-joining`, `def:QueueCompetition-wait`,
+  `def:QueueCompetition-joining-eq`, `ass:QueueCompetition-selection`,
+  `def:QueueCompetition-best-response`. `prop:QueueCompetition-slot-wait` restated: under
+  ledger vs FCFS, slot comparison is the unique joining equilibrium (whatever later arrivals do).
+  Kernel, arrival share and uniformization now use the joining strategy β. Preemption (implicit,
+  costless) left open, not in the note yet.
+- `LectureNote/preamble.tex`: new `assumption` environment. `LectureNote/tools/sync_lean.py`:
+  counts `assumption` entries.
+- `LectureNote/CONTENTS.md`: Part IV table rewritten.
+
+**Status:** PDF builds (no warnings), `sync_lean.py --check` passes, no flags. Lean unchanged.
+
+---
+
+## 2026-12-08 — Ledger against FCFS (note written; Lean change proposed, not written)
+
+**Definitions:** none changed in Lean. Proposed for approval (typechecked in a scratch file):
+`ServiceRule.ledger` placement changed from "largest free `j ≤ k_B`" to "largest free
+`l < k_B`, else lowest free slot" (the user's four cases); new `slotJoin`, `ledgerVsFCFS`,
+`QueueProblem.ofSlotJoin`.
+
+**Propositions:** none in Lean.
+
+**Misc:**
+- `LectureNote/QueueCompetition/Problem.tex`: `def:QueueCompetition-ledger` rewritten with the
+  user's cases (worst matching slot `j*`; `j* < k_B` wins; `j* = k_B` and best free slot → fair
+  tie; `j* = k_B` and a better free slot `l` → offer the largest such `l`, win; no free slot
+  `≤ k_B` → lose) and the equivalent formula. New subsection "Ledger against FCFS":
+  `def:QueueCompetition-slotJoin`, `prop:QueueCompetition-slot-wait` (our addition: the
+  offered slot bounds the service index, so slot comparison = waiting-time comparison in FOSD).
+  The Lean block under the ledger still shows the old placement until the change is approved.
+- `LectureNote/CONTENTS.md`: rows and tree line updated.
+
+**Status:** PDF builds (no warnings), `sync_lean.py --check` passes. Lean unchanged.
+
+---
+
+## 2026-12-08 — Lean for Part IV (written at the user's request, not yet approved)
+
+**Definitions:**
+- New `CommHyp/QueueCompetition/Problem.lean`: `Queue` (with `Fintype` instance),
+  `Queue.other`, `QueueEvent` (with `Fintype` instance), `QueueState`, `ServiceRule` (fields
+  `place`, `select`, `reassign` and their conditions; `reassign_injOn` only on the slots a
+  service leaves), `QueueProblem` (`arrRate`, `join`), `QueueProblem.arrive`, `serve`,
+  `QueueProblem.eventWeight`, `QueueProblem.eventLaw`, `QueueProblem.step`,
+  `QueueProblem.stateLaw`, `QueueProblem.joinProb`, `QueueProblem.IsArrivalShare`,
+  `QueueProblem.IsEquilibrium`, `ServiceRule.fcfs`, `ServiceRule.ledger`. No approval marks.
+
+**Propositions:** none.
+
+**Misc:**
+- `LectureNote/QueueCompetition/Problem.tex`: `\leanref` + `leancode` blocks after each
+  definition (10 of 13 entries formalized; the process, the continuous-time payoffs and
+  `prop:QueueCompetition-uniformization` are not).
+- `LectureNote/tools/sync_lean.py`: recognizes `inductive` declarations.
+- `LectureNote/CONTENTS.md`: Part IV rows name the Lean declarations (unapproved).
+
+**Status:** `lake build CommHyp.QueueCompetition.Problem` passed (no warnings). PDF builds,
+`sync_lean.py --check` passes, no flags.
+
+---
+
+## 2026-12-08 — Seminar author in the bibliography
+
+**Definitions:** none (Lean unchanged)
+
+**Propositions:** none (Lean unchanged)
+
+**Misc:**
+- `LectureNote/main.tex`, bibliography entry `QueueSlides`: author Joe Root added.
+
+---
+
+## 2026-12-08 — FCFS and the ledger rule (note written; Lean proposed, not written)
+
+**Definitions:** none in Lean. Proposed for approval (typechecked in a scratch file outside the
+repository): `ServiceRule.fcfs`, `ServiceRule.ledger`; and a changed proposal for the field
+`ServiceRule.reassign_injOn` (injective only on the slots a service can leave behind,
+`S.erase k` for `k` in the support of `select S S'`, instead of on every set; FCFS's
+`k ↦ k - 1` fails the old condition on `{0, 1}`).
+
+**Propositions:** none in Lean.
+
+**Misc:**
+- `LectureNote/QueueCompetition/Problem.tex`: new subsection "FCFS and the ledger rule" with
+  `def:QueueCompetition-FCFS` and `def:QueueCompetition-ledger` (the user's rule: put the
+  arrival in a free slot `j ≤ k_B = |S_B|` if there is one, else in `min(ℕ₀ \ S_A)`; FCFS
+  otherwise). Our reading: the *largest* such `j` (with the smallest, the rule reduces to FCFS
+  placement). `def:QueueCompetition-rule`: the injectivity of `ρ_q` is stated as above, and the
+  FCFS example there now points to the new definition.
+- `LectureNote/CONTENTS.md`: two new rows, tree line updated.
+
+**Status:** PDF builds (no warnings), `sync_lean.py --check` passes. Lean unchanged.
+
+---
+
+## 2026-12-08 — Part IV: queue competition (note written; Lean proposed, not written)
+
+**Definitions:** none in Lean. Proposed for approval (typechecked in a scratch file outside the
+repository, not in `CommHyp/`): `Queue`, `Queue.other`, `QueueEvent`, `QueueState`,
+`ServiceRule`, `QueueProblem`, `QueueProblem.arrive`, `serve`, `QueueProblem.eventWeight`,
+`QueueProblem.eventLaw`, `QueueProblem.step`, `QueueProblem.stateLaw`,
+`QueueProblem.joinProb`, `QueueProblem.IsArrivalShare`, `QueueProblem.IsEquilibrium`, and
+`Fintype` instances for `Queue` and `QueueEvent`.
+
+**Propositions:** none in Lean.
+
+**Misc:**
+- New `LectureNote/QueueCompetition/Problem.tex` (↔ planned
+  `CommHyp/QueueCompetition/Problem.lean`), from slides 12–13 in
+  `reference/ref-queueCompetition`: environment ⟨Q, λ, β⟩, random process, slots and states,
+  service rules (α, σ, ρ), dynamics, payoffs; the chain at event times (transition kernel,
+  state law, joining probability, arrival share), `prop:QueueCompetition-uniformization`; the
+  competition game. Points the slides leave open are marked "our reading": the joining rule β,
+  finiteness of S_q, the type of ρ_q, independent selection draws, the equilibrium.
+- `LectureNote/main.tex`: new `\part{Queue competition}` (single column); intro paragraph
+  mentions Part IV; bibliography entry `QueueSlides`.
+- `LectureNote/CONTENTS.md`: tree and entries table for Part IV.
+
+**Status:** PDF builds (no warnings), `sync_lean.py --check` passes. Lean unchanged.
+
+---
+
 ## 2026-12-07 — Subscript zero in Lean code no longer reads like θ
 
 **Definitions:** none (Lean unchanged; the field stays `μ₀`)

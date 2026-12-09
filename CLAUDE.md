@@ -32,3 +32,5 @@ Log every change in `HISTORY.md` (format: see that file).
 
 ## Toolchain
 `lake` is at `~/.elan/bin`. Build with `lake build CommHyp` from the repository root.
+The queue competition library: `lake build QueueCompetition`; its note `QueueCompetitionNote/`
+(build with `cd QueueCompetitionNote && latexmk`) mirrors `QueueCompetition/` file by file.

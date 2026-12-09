@@ -25,26 +25,36 @@ Approval: a declaration the user has reviewed and approved carries the comment
 `-- APPROVED (user, YYYY-MM-DD)` on the line above its docstring; its block becomes a green
 `leancodeapproved` block. Red and orange take precedence over green.
 
-It then reports Lean declarations that the note does not mention. Low-level
-declarations that are deliberately left out of the note are listed in
-LectureNote/CONTENTS.md under "Not in the note"; names starting with `_` and
-`private` declarations are skipped automatically.
+It then reports Lean declarations that the note does not mention, for every Lean file that a
+note file mirrors (the second argument of its \\filemap). Low-level declarations that are
+deliberately left out of the note are listed in the note's CONTENTS.md under "Not in the
+note"; names starting with `_` and `private` declarations are skipped automatically.
 
-Usage (from anywhere):  python3 LectureNote/tools/sync_lean.py [--check]
-  --check  do not write; exit 1 if any block is out of date or any name is missing.
+One tool serves several notes. A note is a folder with main.tex, CONTENTS.md and generated/
+(LectureNote/ by default; e.g. QueueCompetitionNote/ for the queue competition note).
+
+Usage (from anywhere):  python3 LectureNote/tools/sync_lean.py [--note DIR] [--check]
+  --note DIR  the note folder (absolute, or relative to the repository root);
+              default: LectureNote/, the folder this tool lives in.
+  --check     do not write; exit 1 if any block is out of date or any name is missing.
 """
 import pathlib
 import re
 import sys
 
-NOTE = pathlib.Path(__file__).resolve().parent.parent  # LectureNote/
-ROOT = NOTE.parent  # repository root
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent  # repository root
+NOTE = ROOT / "LectureNote"  # the note folder; main() may change it (--note DIR)
 
-DECL_KW = ("def", "abbrev", "structure", "class", "instance", "theorem", "lemma", "notation")
+
+def rel(path):
+    """A path relative to the repository root, as a string (for messages)."""
+    return str(pathlib.Path(path).resolve().relative_to(ROOT))
+
+DECL_KW = ("def", "abbrev", "structure", "inductive", "class", "instance", "theorem", "lemma", "notation")
 DECL_RE = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*"
-                     r"(def|abbrev|structure|class|instance|theorem|lemma|notation)\b\s*(\S*)")
+                     r"(def|abbrev|structure|inductive|class|instance|theorem|lemma|notation)\b\s*(\S*)")
 STOP_RE = re.compile(r"^(/--|/-!|@\[|private |protected |noncomputable def|-- *APPROVED\b|"
-                     r"def |abbrev |structure |class |instance|theorem |lemma |notation|"
+                     r"def |abbrev |structure |inductive |class |instance|theorem |lemma |notation|"
                      r"end\b|namespace |section\b|variable |open |omit |"
                      r"attribute |grind_pattern |initialize_simps_projections |set_option |"
                      r"theorem |@\[deprecated|alias |example )")
@@ -187,7 +197,7 @@ def variables(lines):
     return "\n".join(l for l in lines if l.startswith("variable "))
 
 
-ENTRY_RE = re.compile(r"\\begin\{(definition|theorem|proposition|lemma|corollary|claim|remark|example)\}")
+ENTRY_RE = re.compile(r"\\begin\{(definition|assumption|theorem|proposition|lemma|corollary|claim|remark|example)\}")
 FILEMAP_RE = re.compile(r"\\filemap\{([^}]*)\}\{([^}]*)\}")
 SECTION_RE = re.compile(r"\\(?:section|colhead)\{(.*)\}")  # \colhead: right-column file
 
@@ -228,9 +238,10 @@ def filemap_tex():
                          r"sidebyside\{([^}]*)\}\{([^}]*)\})", main, re.M):
         names += [n for n in m.groups() if n]
     for name in names:
-        tex = NOTE / (name + ".tex")
-        if name == "preamble" or name.startswith("generated/") or not tex.exists():
-            continue
+        tex = (NOTE / (name + ".tex")).resolve()
+        if (pathlib.PurePosixPath(name).name == "preamble" or name.startswith("generated/")
+                or not tex.exists() or NOTE.resolve() not in tex.parents):
+            continue  # the shared preamble, generated files, or files of another note
         src = tex.read_text()
         fm, sec = FILEMAP_RE.search(src), SECTION_RE.search(src)
         if not fm:
@@ -240,16 +251,17 @@ def filemap_tex():
         rows.append((lean, fm.group(1), sec.group(1) if sec else name, formal,
                      len(ENTRY_RE.findall(src)), (ROOT / lean).exists()))
 
-    # Group by folder below CommHyp/, in order of first appearance; root files come first.
-    root, folders = [], {}
+    # Group by Lean library (the first folder of the path, e.g. CommHyp/), then by folder below
+    # it, in order of first appearance; a library's root files come first.
+    libraries = {}  # library -> (root files, folders)
     for r in rows:
-        rel = pathlib.PurePosixPath(r[0]).relative_to("CommHyp")
-        if len(rel.parts) == 1:
-            root.append((rel.name, r))
+        parts = pathlib.PurePosixPath(r[0]).parts
+        lib, inner = (parts[0], parts[1:]) if len(parts) > 1 else ("", parts)
+        root, folders = libraries.setdefault(lib, ([], {}))
+        if len(inner) == 1:
+            root.append((inner[0], r))
         else:
-            folders.setdefault("/".join(rel.parts[:-1]), []).append((rel.name, r))
-    # Top-level nodes: each root file, then each folder (with its files).
-    nodes = [(name, r, None) for name, r in root] + [(f + "/", None, kids) for f, kids in folders.items()]
+            folders.setdefault("/".join(inner[:-1]), []).append((inner[-1], r))
 
     def cell(prefix, label):
         return "\\texttt{" + prefix.replace(" ", "~") + tex_escape(label) + "}"
@@ -262,15 +274,21 @@ def filemap_tex():
         return f"{text} & \\S\\ref{{file:{label}}}~{title} & {formal} of {total} \\\\"
 
     lines = []
-    for k, (name, r, kids) in enumerate(nodes):
-        last = k == len(nodes) - 1
-        branch, cont = ("└── ", "    ") if last else ("├── ", "│   ")
-        if kids is None:
-            lines.append(row(branch, name, r))
-        else:
-            lines.append(cell(branch, name) + " & & \\\\")
-            for j, (kname, kr) in enumerate(kids):
-                lines.append(row(cont + ("└── " if j == len(kids) - 1 else "├── "), kname, kr))
+    for lib, (root, folders) in libraries.items():
+        if lib:
+            lines.append(cell("", lib + "/") + " & & \\\\")
+        # Top-level nodes: each root file, then each folder (with its files).
+        nodes = [(name, r, None) for name, r in root] + \
+            [(f + "/", None, kids) for f, kids in folders.items()]
+        for k, (name, r, kids) in enumerate(nodes):
+            last = k == len(nodes) - 1
+            branch, cont = ("└── ", "    ") if last else ("├── ", "│   ")
+            if kids is None:
+                lines.append(row(branch, name, r))
+            else:
+                lines.append(cell(branch, name) + " & & \\\\")
+                for j, (kname, kr) in enumerate(kids):
+                    lines.append(row(cont + ("└── " if j == len(kids) - 1 else "├── "), kname, kr))
 
     return "\n".join([
         "% GENERATED by LectureNote/tools/sync_lean.py from main.tex and the Lean files. Do not edit.",
@@ -278,12 +296,12 @@ def filemap_tex():
         "\\addcontentsline{toc}{part}{File map}",
         "The Lean files covered by this note, in the order of the note. Each row gives the note",
         "section that mirrors the file and how many of its entries are formalized. Files marked",
-        "(planned) do not exist yet. All files, written and planned: \\texttt{LectureNote/CONTENTS.md}.",
+        "(planned) do not exist yet. All files, written and planned: "
+        "\\texttt{" + tex_escape(rel(NOTE / "CONTENTS.md")) + "}.",
         "",
         "\\medskip\\noindent",
         "\\begin{tabular}{@{}l>{\\raggedright\\arraybackslash}p{0.45\\linewidth}r@{}}",
         "\\textsf{Lean file} & \\textsf{Note section} & \\textsf{Formalized} \\\\ \\hline",
-        "\\texttt{CommHyp/} & & \\\\",
         *lines,
         "\\end{tabular}",
         "",
@@ -311,7 +329,16 @@ def flags_tex(flags):
 
 
 def main():
+    global NOTE
     check = "--check" in sys.argv
+    if "--note" in sys.argv:
+        k = sys.argv.index("--note")
+        if k + 1 >= len(sys.argv):
+            sys.exit("--note needs a folder")
+        arg = pathlib.Path(sys.argv[k + 1])
+        NOTE = (arg if arg.is_absolute() else ROOT / arg).resolve()
+    if not (NOTE / "main.tex").exists():
+        sys.exit(f"no main.tex in {NOTE}")
     # The file map.
     fm_path = NOTE / "generated" / "filemap.tex"
     fm_new = filemap_tex()
@@ -321,8 +348,9 @@ def main():
         fm_path.write_text(fm_new)
     problems, sorries = [], []
     flags = []  # (kind, name, file, note label): kind "missing" (red) or "sorry" (orange)
-    stale = ["LectureNote/generated/filemap.tex"] if fm_stale else []
+    stale = [rel(fm_path)] if fm_stale else []
     mentioned = {}  # lean file -> set of names
+    mirrors = set()  # Lean files that a note file of this note mirrors (\filemap)
     cache = {}
     for tex in sorted(NOTE.rglob("*.tex")):
         if "transcript" in tex.parts or "generated" in tex.parts or "out" in tex.parts:
@@ -331,6 +359,8 @@ def main():
 
         fm = FILEMAP_RE.search(src)
         where = fm.group(1) if fm else None  # label file:<where> of the note section
+        if fm:
+            mirrors.add(fm.group(2).strip())
 
         def block(head, env, code, kind=None, name="", file=""):
             if kind is None:
@@ -377,18 +407,19 @@ def main():
     fl_path = NOTE / "generated" / "flags.tex"
     fl_new = flags_tex(flags)
     if not fl_path.exists() or fl_path.read_text() != fl_new:
-        stale.append("LectureNote/generated/flags.tex")
+        stale.append(rel(fl_path))
         if not check:
+            fl_path.parent.mkdir(exist_ok=True)
             fl_path.write_text(fl_new)
 
-    # Declarations of the referenced Lean files that the note does not mention.
+    # Declarations of the mirrored Lean files that the note does not mention.
     contents = (NOTE / "CONTENTS.md").read_text() if (NOTE / "CONTENTS.md").exists() else ""
     omitted = set(re.findall(r"`([^`\s]+)`", contents.split("## Not in the note", 1)[-1])) \
         if "## Not in the note" in contents else set()
     missing = []
     for file, (lines, decls) in sorted(cache.items()):
-        if not file.startswith("CommHyp/"):
-            continue  # Mathlib files: the note quotes a few declarations, not all of them.
+        if file not in mirrors:
+            continue  # e.g. Mathlib, or another note's file: only a few declarations are quoted.
         for name in decls:
             short = name.split(".")[-1]
             if short.startswith("_") or name in mentioned[file] or name in omitted:

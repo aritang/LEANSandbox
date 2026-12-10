@@ -49,7 +49,8 @@ LEANSandbox/
 │   ├── preamble.tex         #   environments, macros, `leancode` blocks
 │   ├── tools/sync_lean.py   #   copies Lean statements into the note, writes the file map
 │   ├── generated/           #   file map (generated; do not edit)
-│   ├── transcript/          #   raw transcription of Lectures 1–9 (source archive, not in the PDF)
+│   ├── transcript/          #   raw transcription of Lectures 1–9 (source archive, not in the PDF;
+│   │                        #   local only, not in the repository)
 │   ├── FinDist.tex, Game.tex, Revelation.tex
 │   └── Decision/, Information/, Communication/, Persuasion/
 ├── QueueCompetitionNote/    # note for QueueCompetition/; QueueCompetitionNote/Y.tex mirrors
@@ -59,9 +60,9 @@ LEANSandbox/
 │   └── generated/           #   file map (generated; do not edit)
 ├── reference/               # reference material (read-only sources)
 │   ├── ref-information_econ_lectures/
-│   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics
+│   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics (local only)
 │   ├── ref-GameTheoryLectureNotes/
-│   │   └── *.pdf            #   game theory lecture notes
+│   │   └── *.pdf            #   game theory lecture notes (local only)
 │   ├── ref-queueCompetition/
 │   │   └── queue1–2.jpeg    #   Joe Root, queue competition seminar, slides 12–13
 │   └── ref-matheconlib/, ref-matheconlib-pr450/, ref-econlib-lyng/

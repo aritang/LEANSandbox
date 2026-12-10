@@ -171,7 +171,8 @@ someone who was not there.
   the planned tree of files, every entry and its Lean name, and what is left out of the note
   and why.
 - **[reference/](../reference/).** The sources:
-  - Kamenica's lecture notes, the seminar slides, and game theory notes;
+  - Kamenica's lecture notes and game theory notes (kept locally, not published), and the
+    seminar slides;
   - three existing Lean libraries for economics, pinned as references and consulted, not
     copied: MathEconLib, its pull request #450, and D. Lyng's Econlib.
 
@@ -220,7 +221,7 @@ Open questions:
 |---|---|
 | Lean in the libraries | about 1,100 lines |
 | Queue drafts awaiting review | about 1,400 lines |
-| Information-economics note | about 3,400 lines of LaTeX, plus 1,700 lines transcribing the source lectures |
+| Information-economics note | about 3,400 lines of LaTeX, plus 1,700 lines transcribing the source lectures (kept locally) |
 | Queue note | about 2,200 lines of LaTeX |
 
 **Where the effort went.** Most of it went into reading and deciding:

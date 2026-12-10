@@ -63,7 +63,8 @@ LectureNote/
 │                                reports gaps
 ├── generated/filemap.tex        file map shown after the contents (GENERATED, do not edit)
 ├── transcript/lecture1–9.tex    raw transcription of Kamenica's Lectures 1–9 (source archive,
-│                                not in the PDF; entries are copied from here verbatim)
+│                                not in the PDF; entries are copied from here verbatim;
+│                                local only, not in the repository)
 │
 │   Left column: finite (FinDist) · right column: countable (PMF), entry by entry
 │

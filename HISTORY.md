@@ -5,6 +5,28 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Lecture notes taken off GitHub (user: "ALL the lecture notes should not be online")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Removed from the repository (files kept locally, now in `.gitignore`):**
+- `reference/ref-information_econ_lectures/Lecture1–9.pdf` (Kamenica's lecture notes).
+- `reference/ref-GameTheoryLectureNotes/` (two PDFs).
+- `LectureNote/transcript/lecture1–9.tex` (word-for-word transcription of Kamenica's
+  lectures; the note builds without it).
+
+**Misc:**
+- `README.md`, `LectureNote/CONTENTS.md`, `Report/REPORT.md`: these are marked "local only".
+- Still online: the files remain in older commits (they entered in `4cd37d8`, which is also the
+  tip of `main`). Purging them needs a rewrite of the history and a force push, which awaits the
+  user's decision. Not touched: the seminar slide photos `reference/ref-queueCompetition/`.
+
+**Status:** both notes build without the transcript; `sync_lean.py --check` OK.
+
+---
+
 ## 2026-12-10 — Project report for the Lean course; references as submodules; note PDFs tracked (user: "push EVERYTHING to Github (maybe not other people's library)")
 
 **Definitions:** none (Lean unchanged).

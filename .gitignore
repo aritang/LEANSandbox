@@ -3,3 +3,8 @@
 
 # macOS
 .DS_Store
+
+# local only: other people's lecture notes (not to be published), and the transcription of them
+/reference/ref-information_econ_lectures/
+/reference/ref-GameTheoryLectureNotes/
+/LectureNote/transcript/

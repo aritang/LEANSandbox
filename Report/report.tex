@@ -56,8 +56,8 @@
 I formalized two pieces of economic theory in Lean~4 with Mathlib. Both are ``without loss of
 generality'' results: a large class of strategies can be replaced by a small, structured one.
 \begin{enumerate}
-  \item \textbf{The revelation principle for communication equilibria}
-        \cite{Myerson1982, Forges1986}: fully proved in Lean, with no \lean{sorry}.
+  \item \textbf{The revelation principle for communication equilibria}: fully proved in
+        Lean, with no \lean{sorry}.
   \item \textbf{A reduction theorem for competing queues}. The model is
         formalized and partly proved in Lean. The theorem is proved on paper, and its Lean
         statement compiles with \lean{sorry}.
@@ -80,12 +80,10 @@ generality'' results: a large class of strategies can be replaced by a small, st
         me. So that is where my time goes, and the project is organized to make the check fast.
 \end{itemize}
 
-\paragraph{Structure.} Each problem gets a Lean library: \path{CommHyp/} (information
-economics) and \path{QueueCompetition/} (competing queues). Each library has a \LaTeX\ note
-that mirrors it file by file. \path{CLAUDE.md} holds the rules for Claude Code, and
-\path{HISTORY.md} logs every change together with the decision behind it.
-
 % Most of the queue code is still in drafts awaiting my review. The queue note shows them, but the repository holds only the approved part.
+\subsection*{File structure of the project:}
+The github project repository is organized as follows:
+
 \begin{plaincode}
 LEANSandbox/
 ├── CommHyp/                    Lean: information economics
@@ -101,6 +99,10 @@ LEANSandbox/
 ├── CLAUDE.md                   rules for Claude Code
 └── HISTORY.md                  change log
 \end{plaincode}
+Each problem gets a Lean library: \path{CommHyp/} (information
+economics) and \path{QueueCompetition/} (competing queues). Each library has a \LaTeX\ note
+that mirrors it file by file. \path{CLAUDE.md} holds the rules for Claude Code, and
+\path{HISTORY.md} logs every change together with the decision behind it.
 
 % =============================================================================================
 \section{The two economic problems being formalized}\label{sec:math}
@@ -256,8 +258,7 @@ that copies the Lean code into the note (part 3 below); I decided what the scrip
 choose the models, review each definition and statement before approving it, and design the
 workflow. Each part below surfaces one kind of trust decision.
 
-\paragraph{1. Proofs: nothing left unproved.} \texttt{\#print axioms} shows that the main theorem
-rests only on Lean's three standard axioms, with no \lean{sorry} anywhere below it.
+\paragraph{1. Proofs: nothing left unproved.} \texttt{\#print axioms} shows \lean{sorry} and assumptions the main theorem rests on.
 
 \paragraph{2. Statements: my approval.} Every definition and theorem that Claude Code writes in
 Lean is either marked approved, with the comment \lean{-- APPROVED (user, date)}, or unmarked,
@@ -292,54 +293,17 @@ across sessions, and an audit trail for anyone who checks the work later.
 
 \paragraph{Lessons.}
 \begin{itemize}
-  \item \textbf{Lean is very good at exposing the key ambiguities in economic language.} A
-        phrase that reads fine on paper must become one precise definition, and resolving the
-        ambiguities often surfaces important assumptions or questions that matter.
-
-        \emph{Example.} My first description of the ledger rule was ``place an arriving
-        customer in a free slot at or below the slot that FCFS would give it''. In Lean the rule
-        must name one slot, so the question is: which of these free slots? If it is the lowest,
-        the rule is just FCFS, since FCFS also gives the lowest free slot. The idea of the
-        ledger is the opposite: give the highest free slot that still beats FCFS's offer, and
-        keep the lower ones free for later arrivals. Settling that one word turned the rule into
-        four explicit cases, and that is the rule the note studies.
-  \item \textbf{Review cost sits in the definitions.} To approve the statement of the
-        revelation principle, I go over the 20 definitions it rests on, one by one. That takes a
-        caffeinated morning, so it is actual work. But it is the only part Lean cannot do for me,
-        and it is what makes proofs written by Claude Code affordable.
-  \item \textbf{Write my own small library, then generalize it by bridging to Mathlib.} Finite distributions with real
-        weights kept the statements as readable as the textbook. The bridge to Mathlib's
-        \lean{PMF} then gives the countable case without rewriting them. Starting from
-        \lean{PMF} would have put \lean{ℝ≥0∞} conversions and summability conditions into every
-        finite statement.
+  \item \textbf{Lean is very good at exposing the key ambiguities in economic language.} A phrase that reads fine on paper must become one precise definition when formalized in lean. Resolving the ambiguities often surfaces important assumptions or questions that matter.
+  
+  Economists \textbf{love} to write ambiguously. LEAN helps tremendously. And there are tones of nontrivial example I come along the way.
+  \item \textbf{Review cost sits in the definitions.} To approve the statement of the revelation principle, I go over the 20 definitions it rests on one by one --- took a full caffeinated morning, so it is actual work.
+  \item It's helpful to \textbf{write my own small library, then generalize it by bridging to Mathlib.} Eg finite distributions \lean{FinDist} I implemented myself bridge to Mathlib's \lean{PMF} then gives the countable case.
 \end{itemize}
-
-\paragraph{What is still open.}
-\begin{itemize}
-  \item \textbf{Proofs I could not write myself.} So far, Claude Code has formalized results
-        whose proofs I can follow on paper. The real test is an economic theorem that I could
-        not have proved on my own. Then my review of the statements carries even more weight,
-        because I could not check the proof idea myself.
-  \item \textbf{More effort on auditing statements.} Approval is the main check, and it is only
-        as good as my reading. Twenty definitions take a morning, and the queue drafts hold more
-        than three times as many. They need the same care before they enter the library.
-\end{itemize}
-
 \paragraph{Next.}
 \begin{itemize}
-  \item \emph{Short term.} Finish the two formalizations: information economics, following
-        Kamenica's lectures \cite{Kamenica}, and the queue competition model.
+  \item \emph{Short term.} Finish the two formalizations: information economics, and the queue competition model.
   \item \emph{Long term.} Find economic problems that are good for Lean: statements short enough
         to audit, with proofs long enough that Lean's checking pays off.
 \end{itemize}
-
-\begin{thebibliography}{9}
-\bibitem{Forges1986} Françoise Forges, ``An approach to communication equilibria,''
-  \emph{Econometrica} 54 (1986), 1375--1385.
-\bibitem{Kamenica} Emir Kamenica, \emph{Topics in Information Economics}, lecture notes,
-  Lectures 1--9.
-\bibitem{Myerson1982} Roger B. Myerson, ``Optimal coordination mechanisms in generalized
-  principal--agent problems,'' \emph{Journal of Mathematical Economics} 10 (1982), 67--81.
-\end{thebibliography}
 
 \end{document}

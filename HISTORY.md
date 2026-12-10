@@ -5,6 +5,28 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: citations removed; the user's own edits (user: "remove all the citations")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`: the last `\cite{Myerson1982, Forges1986}` is removed from the Summary.
+  The report now has no citations and no bibliography.
+- Committed with it, the user's own edits:
+  - the bibliography and the Kamenica citation are removed;
+  - the Structure paragraph became "File structure of the project", with the tree first;
+  - part 1 of Section 3 is reworded;
+  - Section 4: "What is still open" is removed, and the lessons are rewritten (the ledger
+    example is gone).
+- Still open: Section 3 part 4 says "Section 4 gives an example", but Section 4 no longer has
+  one.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 5 pages.
+
+---
+
 ## 2026-12-10 — Report: "Next" as a \paragraph heading (user)
 
 **Definitions:** none (Lean unchanged).

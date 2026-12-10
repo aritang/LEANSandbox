@@ -37,6 +37,7 @@
   \begin{Verbatim}[fontsize=\small, breaklines]}{\end{Verbatim}\end{plainbox}}
 
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{2em}  % fewer overfull lines around long file paths
 
 \title{Economics in Lean: two ``without loss of generality'' theorems,\\
   and how the project was run}
@@ -58,9 +59,9 @@ generality'' results: a large class of strategies can be replaced by a small, st
 \begin{enumerate}
   \item \textbf{The revelation principle for communication equilibria}
         \cite{Myerson1982, Forges1986}: fully proved in Lean, with no \lean{sorry}.
-  \item \textbf{A reduction theorem for competing queues}, from a seminar model
-        \cite{QueueSlides}. The model is formalized and partly proved in Lean. The theorem is
-        proved on paper, and its Lean statement compiles with \lean{sorry}.
+  \item \textbf{A reduction theorem for competing queues} \cite{QueueSlides}. The model is
+        formalized and partly proved in Lean. The theorem is proved on paper, and its Lean
+        statement compiles with \lean{sorry}.
 \end{enumerate}
 
 \noindent Claude Code wrote most of the Lean proofs. My work is:
@@ -79,6 +80,40 @@ generality'' results: a large class of strategies can be replaced by a small, st
         and the Lean definitions is the scarce input, and the kernel cannot do that check for
         me. So that is where my time goes, and the project is organized to make the check fast.
 \end{itemize}
+
+\paragraph{Structure.} The project has two Lean libraries, \path{CommHyp/} (information
+economics) and \path{QueueCompetition/} (competing queues). Each has a \LaTeX\ note that
+mirrors it file by file. \path{CLAUDE.md} holds the rules for Claude Code, and
+\path{HISTORY.md} logs every change together with the decision behind it.
+
+The queue model beyond its environment is still in drafts: 72 definitions, with 14 results
+proved in Lean and 15 stated with \lean{sorry}. They stay outside the repository until I approve
+them.
+\begin{plaincode}
+LEANSandbox/
+├── CommHyp/                           Lean: information economics
+│   ├── FinDist.lean                   finite distributions, laws (proved, not yet approved)
+│   ├── Countable/Distribution.lean    FinDist ↔ Mathlib's PMF (proved, approved)
+│   ├── Game.lean                      Bayesian games, devices, equilibrium (approved)
+│   ├── Revelation.lean                the revelation principle (proved, approved)
+│   ├── Information/Experiment.lean    experiments (awaiting review)
+│   └── InformationDesign/Problem.lean  the information design problem (awaiting review)
+├── LectureNote/                       note mirroring CommHyp/ (out/main.pdf, 21 pages)
+│   └── tools/sync_lean.py             copies the Lean declarations into the notes
+├── QueueCompetition/                  Lean: competing queues
+│   └── Problem.lean                   the environment (approved); the rest in drafts
+├── QueueCompetitionNote/              note mirroring QueueCompetition/ (38 pages)
+├── Report/                            this report
+├── reference/                         sources; three Lean libraries as git submodules
+├── CLAUDE.md                          rules for Claude Code
+└── HISTORY.md                         change log, with the decision behind each change
+\end{plaincode}
+To check, from the repository root:
+\begin{plaincode}
+lake exe cache get
+lake build CommHyp.Revelation CommHyp.Countable.Distribution \
+           CommHyp.InformationDesign.Problem QueueCompetition
+\end{plaincode}
 
 % =============================================================================================
 \section{What is formalized}\label{sec:math}
@@ -152,8 +187,10 @@ An arriving customer sees both queues and joins the one with the shorter expecte
 wait depends on later arrivals, so the customers' choices form an equilibrium. A queue's payoff
 is its long-run share of arrivals.
 
-The seminar asks for the best response to FCFS. The candidate is the \emph{ledger rule}: it
-offers the worst free slot that still beats FCFS's offer, and keeps the better slots free.
+One question is the best response to FCFS: which service rule maximizes a queue's share when
+the other queue uses FCFS? The answer is not known. One candidate that has been studied is the
+\emph{ledger rule}: it offers the worst free slot that still beats FCFS's offer, and keeps the
+better slots free.
 \begin{itemize}
   \item \emph{Conservation} (proved in Lean). Whatever the rules, the queue lengths are a fixed
         function of the record of events and joins. So when both queues are empty, the system
@@ -171,90 +208,82 @@ offers the worst free slot that still beats FCFS's offer, and keeps the better s
           \item \emph{Sharpness.} Explicit policies outside the class show that the condition
                 cannot be dropped.
         \end{itemize}
-        It is like a revelation principle, but holds only on the class it characterizes.
 \end{itemize}
-
-\subsection{What is proved where}
-
-\noindent
-\begin{tabularx}{\linewidth}{@{}>{\hsize=1.15\hsize}L >{\hsize=0.8\hsize}L >{\hsize=1.05\hsize}L@{}}
-  \toprule
-  \textbf{Result} & \textbf{Where} & \textbf{Status} \\
-  \midrule
-  Revelation principle (three forms), Bayesian games, finite distributions, the countable
-    bridge
-    & \path{CommHyp/}
-    & Proved, no \lean{sorry}. Approved, except the \lean{FinDist} definitions \\
-  The information design problem & \path{CommHyp/InformationDesign/}
-    & 9 definitions, written ahead of review \\
-  Queue model: the environment & \path{QueueCompetition/}
-    & 3 definitions, approved \\
-  Rest of the queue model; conservation; history-dependent policies
-    & Drafts, outside the repository & 72 definitions; 14 results proved in Lean \\
-  Ledger against FCFS; the reduction theorem and its lemmas
-    & Drafts, outside the repository & 15 Lean statements with \lean{sorry}; paper proofs \\
-  Uniformization; sharpness & Queue note
-    & Paper only; the numbers were checked exactly and by simulation \\
-  \bottomrule
-\end{tabularx}
-
-\medskip\noindent To check, from the repository root:
-\begin{plaincode}
-lake exe cache get
-lake build CommHyp.Revelation CommHyp.Countable.Distribution \
-           CommHyp.InformationDesign.Problem QueueCompetition
-\end{plaincode}
 
 % =============================================================================================
-\section{Formalization choices, and what Lean made me decide}\label{sec:choices}
+\section{Three formalization choices}\label{sec:choices}
 
+\subsection{Distributions: build my own, or use Mathlib's?}
+
+Mathlib has probability mass functions, \lean{PMF}, with weights in \lean{ℝ≥0∞} and infinite
+sums. For finite games I built my own type instead:
+\begin{plaincode}
+structure FinDist (α : Type) [Fintype α] where
+  w : α → ℝ
+  nonneg : ∀ a : α, 0 ≤ w a
+  sum_one : ∑ a : α, w a = 1
+\end{plaincode}
+With \lean{FinDist}, an expected payoff is a finite sum of real numbers, and a proof about
+expectations is finite-sum algebra. The cost is that I had to prove the laws of point mass,
+mixture (\lean{bind}), image and independent product myself (28 declarations).
+
+A second file then connects the two. The conversions \lean{FinDist.toPMF} and
+\lean{FinDist.ofPMF} are mutually inverse on finite sets, and they preserve point masses,
+mixtures, images and expectations. So every finite result is a special case of a countable one,
+and the note shows the two side by side (Figure~\ref{fig:columns}). The queue model has a
+countable state space and uses \lean{PMF} directly.
+
+\subsection{Junk values}
+
+Lean functions are total, so an operation that is undefined on paper returns a default value
+instead. Each case below forced an explicit modelling decision.
 \begin{itemize}
-  \item \textbf{Distributions.} I built my own \lean{FinDist}: real weights, finite sums,
-        \lean{pure}, \lean{bind}, \lean{map}, \lean{E} and products, with their laws proved by
-        hand (28 declarations).
-        \begin{itemize}
-          \item \emph{Why not Mathlib's \lean{PMF}?} It takes values in \lean{ℝ≥0∞} and uses
-                infinite sums. With \lean{FinDist}, expectations of signed payoffs are finite
-                real sums.
-          \item \emph{The bridge.} A countable layer proves that \lean{FinDist ↔ PMF} are
-                mutually inverse on finite sets and preserve \lean{pure}, \lean{bind},
-                \lean{map} and \lean{E}. So finite results are special cases of countable ones
-                (Figure~\ref{fig:columns}).
-          \item The queue model uses \lean{PMF} directly.
-        \end{itemize}
-  \item \textbf{Strategies and equilibrium.}
-        \begin{itemize}
-          \item Mixed profiles are independent products (\lean{FinDist.pi}).
-          \item Equilibrium is a \lean{Prop} over all mixed deviations.
-          \item ``Some device'' quantifies over types: \lean{∃ (M R : ι → Type)}.
-        \end{itemize}
-  \item \textbf{Junk values.}
-        \begin{itemize}
-          \item A divergent series sums to 0 in Lean. So on countable spaces I take expectations
-                only of bounded payoffs, a stated assumption.
-          \item $\sup \emptyset = 0$. So the designer's value, and a queue's favorable share,
-                say explicitly what happens when there is no equilibrium.
-        \end{itemize}
-  \item \textbf{Truncated subtraction.} FCFS relabels $k \mapsto k - 1$, and in \lean{ℕ},
-        $0 - 1 = 0$. So FCFS failed my first condition on service rules, ``the relabelling is
-        one-to-one''. The right condition is one-to-one on the slots that a service can leave
-        behind.
-  \item \textbf{Limits.} A long-run share need not converge, and it may even be random.
-        \begin{itemize}
-          \item Lean uses lower and upper shares ($\liminf$, $\limsup$).
-          \item A best response must beat every alternative's upper share with its own lower
-                share.
-        \end{itemize}
-  \item \textbf{Continuous time.} Lean models the chain at event times. The equivalence
-        (uniformization) is proved on paper only.
-  \item \textbf{Invariants as fields.} A \lean{ServiceRule} carries proofs that the placement
-        is free, the served slot is occupied and the relabelling is one-to-one, so every rule
-        is valid by construction. The ledger is built as
-        \lean{{ ServiceRule.fcfs with place := … }}.
-  \item \textbf{Statements follow Lean.} The note restates the revelation principle binder by
-        binder. The notation $\mu(\cdot \mid t)$ became $\mathrm{outcome}(d, \pi, t)$, because
-        the old notation hid the device and the strategies.
+  \item \textbf{Infinite sums.} A series that does not converge sums to 0. So
+        \lean{PMF.E p g}, defined as \lean{∑' a, (p a).toReal * g a}, would silently be 0 for
+        a payoff with no expectation. On countable spaces I therefore take expectations only of
+        bounded payoffs (\lean{IsBoundedPayoff g}). This is a stated assumption, and a lemma
+        proves that the sum then converges.
+  \item \textbf{Suprema.} The supremum of an empty set of reals is 0. The designer's value in
+        information design is a supremum over equilibria, so its definition says what it means
+        when no equilibrium exists.
+  \item \textbf{Subtraction on $\mathbb{N}$.} $0 - 1 = 0$. FCFS relabels slot $k$ as $k - 1$,
+        so this relabelling sends both 0 and 1 to 0. That broke my first condition on service
+        rules, ``the relabelling is one-to-one'' (Section~\ref{sec:fields}).
+  \item \textbf{Limits.} A queue's long-run share of arrivals need not converge. Rather than
+        a limit that may not exist, the Lean model uses lower and upper shares ($\liminf$ and
+        $\limsup$), which always do. A best response is defined with them: its lower share must
+        be at least every alternative's upper share.
 \end{itemize}
+
+\subsection{Proofs stored inside definitions}\label{sec:fields}
+
+A service rule is not just three functions. It is a structure that also carries the proofs that
+they make sense (draft, not yet approved):
+\begin{plaincode}
+structure ServiceRule : Type where
+  place : Finset ℕ → Finset ℕ → ℕ
+  place_free : ∀ (S S' : Finset ℕ), place S S' ∉ S
+  select : Finset ℕ → Finset ℕ → PMF ℕ
+  select_occupied : ∀ (S S' : Finset ℕ), Finset.Nonempty S →
+    ∀ k : ℕ, k ∈ PMF.support (select S S') → k ∈ S
+  reassign : Finset ℕ → Finset ℕ → ℕ → ℕ
+  reassign_injOn : ∀ (S S' : Finset ℕ), Finset.Nonempty S →
+    ∀ k : ℕ, k ∈ PMF.support (select S S') →
+      Set.InjOn (reassign (Finset.erase S k) S') (↑(Finset.erase S k) : Set ℕ)
+\end{plaincode}
+So every value of type \lean{ServiceRule} is a valid rule:
+\begin{itemize}
+  \item an arrival gets a free slot;
+  \item the queue serves an occupied slot;
+  \item no two waiting customers end up in the same slot.
+\end{itemize}
+Every theorem about service rules can use these facts without assuming them again.
+
+The price is that each concrete rule must supply the proofs, and that is where the modelling
+error surfaced. FCFS could not prove one-to-one relabelling on all of $\mathbb{N}$, because of
+$0 - 1 = 0$. The field now asks only for what is needed: one-to-one on the slots that remain
+after the served customer leaves. The ledger rule reuses FCFS's proofs and replaces only the
+placement: \lean{{ ServiceRule.fcfs with place := … }}.
 
 % =============================================================================================
 \section{Workflow and trust}\label{sec:workflow}

@@ -5,6 +5,32 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: three representative formalization choices; file tree in the Summary (user: "choose several representative ones (3-4)"; "Don't mention seminar"; "delete [the table] ... show the content (file tree txt)")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 2 is now "Three formalization choices":
+  1. distributions: own `FinDist` (structure shown) or Mathlib's `PMF`, and the bridge between
+     them;
+  2. junk values: infinite sums, `sSup ∅`, subtraction on ℕ, limits;
+  3. proofs stored inside definitions: the draft `ServiceRule` structure shown, and how FCFS's
+     `0 - 1 = 0` surfaced through its `reassign_injOn` field.
+
+  Dropped: strategies and equilibrium, continuous time, and statements following Lean.
+- §1.2: no mention of the seminar. The question is the best response to FCFS (not known); the
+  ledger rule is "one candidate that has been studied". Removed: "like a revelation principle,
+  but ...". The Summary keeps the citation for the model but no longer says "seminar".
+- §1.3 "What is proved where" (the table) deleted. The Summary ends with a "Structure"
+  paragraph and an annotated file tree with the status of each file, then the build command.
+- `\emergencystretch` set to avoid overfull lines around long paths.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 8 pages.
+
+---
+
 ## 2026-12-10 — Report cut to four sections; wording fixes (user: "section 1-5 are a little too verbose ... maximize 4 sections")
 
 **Definitions:** none (Lean unchanged).

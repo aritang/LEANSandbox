@@ -246,22 +246,64 @@ instead. Each case below forced an explicit modelling decision.
 \end{itemize}
 
 % =============================================================================================
-\section{Workflow and trust}\label{sec:workflow}
+\section{Workflow design that builds trust}\label{sec:workflow}
 
-\paragraph{The note leads.}
+A Lean result can be trusted at two levels. The kernel checks the proof. Nothing checks the
+statement: a wrong definition gives a correct theorem about the wrong thing.
+
+The workflow is designed around that gap. Claude Code drafts the definitions and proofs, writes
+the tooling to my specification, and runs numerical experiments. I choose the models, review and
+approve, and design the workflow. Each part below secures one link.
+
+\paragraph{1. Proofs: the kernel.} For the main theorem:
+\begin{plaincode}
+#print axioms revelation_principle_iff
+'revelation_principle_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+\end{plaincode}
+These are the standard axioms, so there is no \lean{sorry} anywhere below the theorem. The same
+check finds drafts that depend on a \lean{sorry} deep down, not only those with \lean{sorry} in
+their own text.
+
+\paragraph{2. Statements: my approval.} The rules in \path{CLAUDE.md} are read by Claude Code at
+the start of every session.
 \begin{itemize}
-  \item \emph{Mirroring.} Each \LaTeX\ note file mirrors one Lean file
-        (\path{LectureNote/X/Y.tex} $\leftrightarrow$ \path{CommHyp/X/Y.lean}).
-  \item \emph{Lean boxes.} A script (\path{LectureNote/tools/sync_lean.py}) runs on every
-        build. It copies each declaration into the note: definitions in full, theorems as
-        statements.
-  \item \emph{Colours.} The script colours each box: red if the declaration is missing, orange
-        if it contains \lean{sorry}, green once I have approved it.
-  \item \emph{Gaps.} It also lists the Lean declarations that the note does not mention.
+  \item \emph{Statement first.} Claude Code shows each statement, with a one-line economic
+        meaning. It writes the declaration and its proof only after I approve, and it asks again
+        if the statement must change.
+  \item \emph{Visible approval.} Approved declarations carry \lean{-- APPROVED (user, date)}.
+        Code written ahead of review, such as the information-design definitions, carries no
+        mark.
+  \item \emph{Readable code.} Binder types are written out, names are given in full, proofs have
+        \lean{-- Step n:} comments, and every declaration has a docstring.
 \end{itemize}
-So reviewing means reading one PDF, which cannot misquote the code. I replaced
-\lean{leanblueprint}, which organizes a formalization as a dependency graph, with this linear
-note, which reads like lecture notes.
+This narrows what must be trusted. The statement of the revelation principle rests on 20
+definitions, about 100 lines:
+\begin{itemize}
+  \item the game, the device, the strategies, \lean{outcome}, \lean{payoff} and the equilibrium
+        notions in \path{Game.lean}, all approved;
+  \item \lean{FinDist} with \lean{pure}, \lean{bind}, \lean{map}, \lean{E} and \lean{pi}, which
+        predate the rule and are the open item.
+\end{itemize}
+The rule has teeth. Claude Code once wrote five files in one go. They compiled, but I could not
+vouch for the definitions, so I deleted them and restarted under the rule.
+
+\paragraph{3. Prose against code: the note.} Each \LaTeX\ note file mirrors one Lean file
+(\path{LectureNote/X/Y.tex} $\leftrightarrow$ \path{CommHyp/X/Y.lean}).
+
+A script, \path{LectureNote/tools/sync_lean.py}, runs on every build. It copies each declaration
+into the note, with definitions in full and theorems as statements. It colours each box:
+\begin{itemize}
+  \item red if the declaration is missing;
+  \item orange if it contains \lean{sorry};
+  \item green once I have approved it.
+\end{itemize}
+It also lists the Lean declarations that the note does not mention.
+
+So the note cannot misquote the code, and reviewing means reading one PDF, with the Lean
+statement under each result (Figure~\ref{fig:columns}). I replaced \lean{leanblueprint}, which
+organizes a formalization as a dependency graph, with this linear note, which reads like
+lecture notes.
 
 \begin{figure}[ht]
   \centering
@@ -272,66 +314,23 @@ note, which reads like lecture notes.
   \label{fig:columns}
 \end{figure}
 
-\paragraph{Rules for Claude Code} (\path{CLAUDE.md}, read at the start of every session).
-\begin{enumerate}
-  \item \emph{Statement first.} Claude Code shows each statement, with a one-line economic
-        meaning. It writes the declaration and its proof only after I approve, and it asks again
-        if the statement must change.
-  \item \emph{Approval is visible.} Approved declarations carry
-        \lean{-- APPROVED (user, date)} and turn green. Code written ahead of review, such as the
-        information-design definitions, stays grey.
-  \item \emph{Explicit style.} Binder types are written out, names are given in full, proofs
-        have \lean{-- Step n:} comments, and every declaration has a docstring.
-  \item \emph{Logging.} Every change is logged in \path{HISTORY.md}, with the decision behind it.
-        This log and the \path{CONTENTS.md} files are the project's memory across sessions.
-\end{enumerate}
-
-\paragraph{Who did what.}
+\paragraph{4. The model: checks before proofs.} Formalizing tests the model itself.
 \begin{itemize}
-  \item \emph{Me:}
-        \begin{itemize}
-          \item what to formalize and how to model it (for example: customers observe both
-                queues; tie-breaking; bounded payoffs; the ledger rule);
-          \item reviews and approvals;
-          \item the workflow.
-        \end{itemize}
-  \item \emph{Claude Code:} drafts of definitions and proofs, the tooling to my
-        specification, numerical experiments, and independent review passes.
-\end{itemize}
-Two episodes:
-\begin{enumerate}
-  \item Claude Code once wrote five files in one go. They compiled, but I could not vouch for
-        the definitions, so I deleted them and restarted under the approval rule.
   \item My verbal ledger rule (``a free slot at or below FCFS's offer'') proved ambiguous once
         formalized: read with the lowest such slot, it is just FCFS. I then fixed it as four
         explicit cases.
-\end{enumerate}
-Before proving anything about queues, a brute-force computation, on an earlier version of the
-model, showed that the best response to FCFS is close to the ledger rule but not equal to it.
-So the note does not claim that the ledger is a best response.
-
-\paragraph{Trust.} The kernel checks proofs; nothing checks that a statement means what I
-intend. For the revelation principle both halves are concrete.
-\begin{plaincode}
-#print axioms revelation_principle_iff
-'revelation_principle_iff' depends on axioms:
-  [propext, Classical.choice, Quot.sound]
-\end{plaincode}
-These are the standard axioms, so there is no \lean{sorry} anywhere below the theorem.
-
-The statement rests on 20 definitions, about 100 lines:
-\begin{itemize}
-  \item the game, the device, the strategies, \lean{outcome}, \lean{payoff} and the equilibrium
-        notions in \path{Game.lean};
-  \item \lean{FinDist} with \lean{pure}, \lean{bind}, \lean{map}, \lean{E} and \lean{pi}.
+  \item Before proving anything about queues, a brute-force computation on an earlier version
+        of the model showed that the best response to FCFS is close to the ledger rule, but not
+        equal to it. So the note does not claim that the ledger is a best response.
+  \item Results proved only on paper rest on their proofs and on numerical checks. That is
+        weaker, and the note marks them.
 \end{itemize}
-The \path{Game.lean} definitions are approved. The \lean{FinDist} ones predate the approval rule
-and are the open item.
 
-Outside Lean, trust is weaker. The prose is checked against the Lean statements by side-by-side
-reading, and the paper-only results rest on their proofs and on numerical checks.
+\paragraph{5. Decisions: the record.} Every change is logged in \path{HISTORY.md}, with the
+decision behind it. Together with the \path{CONTENTS.md} files, it is the project's memory
+across sessions, and an audit trail for anyone who checks the work later.
 
-Open questions:
+\paragraph{What is still open.}
 \begin{itemize}
   \item An approval mark is a comment. Nothing stops a statement from changing under it; a
         stored fingerprint could flag that.

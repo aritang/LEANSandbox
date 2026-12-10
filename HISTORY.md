@@ -5,6 +5,31 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Section 3 reorganized as "Workflow design that builds trust" (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 3 (was "Workflow and trust"):
+  - It opens with the gap: the kernel checks proofs, but not statements. The roles of Claude
+    Code and the user are now one sentence (was "Who did what").
+  - Five numbered parts, each named by what it secures:
+    1. proofs: the kernel (`#print axioms`);
+    2. statements: approval (the rules of `CLAUDE.md`, the 20 definitions behind the main
+       theorem, the rewind as evidence);
+    3. prose against code: the note (mirroring, `sync_lean.py`, colours, Figure 2);
+    4. the model: checks before proofs (the ambiguity in the ledger rule, the brute-force
+       numbers, paper-only results);
+    5. decisions: the record (`HISTORY.md`).
+  - Closes with "What is still open".
+  - Content unchanged apart from the reordering.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 7 pages.
+
+---
+
 ## 2026-12-10 — Report: Section 2.3 removed (user: "Proofs stored inside definitions — doesn't make sense at all")
 
 **Definitions:** none (Lean unchanged).

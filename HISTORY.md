@@ -5,6 +5,24 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Markdown report and PNG figures deleted; build commands out of the report (user: "delete REPORT.md and the old PNG figures"; "Delete ... To check ... and the lake code")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Removed:** `Report/REPORT.md`, `Report/figures/note-revelation.png`,
+`Report/figures/note-two-columns.png`. The LaTeX report (`Report/report.tex`) and its PDF figures
+replace them.
+
+**Misc:**
+- `Report/report.tex`: the "To check, from the repository root:" line and its block of `lake`
+  commands, after the file tree, are deleted.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 8 pages.
+
+---
+
 ## 2026-12-10 — Report: seminar citation removed; file tree trimmed (user: "remove the seminar citation too"; "TOO MUCH information on the right hand side")
 
 **Definitions:** none (Lean unchanged).

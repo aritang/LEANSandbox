@@ -5,6 +5,24 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: seminar citation removed; file tree trimmed (user: "remove the seminar citation too"; "TOO MUCH information on the right hand side")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`:
+  - The citation of the queue model's source is removed from the Summary, and its
+    bibliography entry is deleted. The report no longer mentions the seminar.
+  - The file tree now shows only where the mathematics lives, and that each Lean library has a
+    note mirroring it, with a few words per line. Removed: the status labels, page counts,
+    `tools/sync_lean.py`, `Report/` and `reference/`.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 8 pages.
+
+---
+
 ## 2026-12-10 — Report: three representative formalization choices; file tree in the Summary (user: "choose several representative ones (3-4)"; "Don't mention seminar"; "delete [the table] ... show the content (file tree txt)")
 
 **Definitions:** none (Lean unchanged).

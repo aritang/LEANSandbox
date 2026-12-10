@@ -59,7 +59,7 @@ generality'' results: a large class of strategies can be replaced by a small, st
 \begin{enumerate}
   \item \textbf{The revelation principle for communication equilibria}
         \cite{Myerson1982, Forges1986}: fully proved in Lean, with no \lean{sorry}.
-  \item \textbf{A reduction theorem for competing queues} \cite{QueueSlides}. The model is
+  \item \textbf{A reduction theorem for competing queues}. The model is
         formalized and partly proved in Lean. The theorem is proved on paper, and its Lean
         statement compiles with \lean{sorry}.
 \end{enumerate}
@@ -91,22 +91,18 @@ proved in Lean and 15 stated with \lean{sorry}. They stay outside the repository
 them.
 \begin{plaincode}
 LEANSandbox/
-├── CommHyp/                           Lean: information economics
-│   ├── FinDist.lean                   finite distributions, laws (proved, not yet approved)
-│   ├── Countable/Distribution.lean    FinDist ↔ Mathlib's PMF (proved, approved)
-│   ├── Game.lean                      Bayesian games, devices, equilibrium (approved)
-│   ├── Revelation.lean                the revelation principle (proved, approved)
-│   ├── Information/Experiment.lean    experiments (awaiting review)
-│   └── InformationDesign/Problem.lean  the information design problem (awaiting review)
-├── LectureNote/                       note mirroring CommHyp/ (out/main.pdf, 21 pages)
-│   └── tools/sync_lean.py             copies the Lean declarations into the notes
-├── QueueCompetition/                  Lean: competing queues
-│   └── Problem.lean                   the environment (approved); the rest in drafts
-├── QueueCompetitionNote/              note mirroring QueueCompetition/ (38 pages)
-├── Report/                            this report
-├── reference/                         sources; three Lean libraries as git submodules
-├── CLAUDE.md                          rules for Claude Code
-└── HISTORY.md                         change log, with the decision behind each change
+├── CommHyp/                    Lean: information economics
+│   ├── FinDist.lean            finite distributions
+│   ├── Countable/              countable distributions (Mathlib's PMF)
+│   ├── Game.lean               Bayesian games, communication equilibrium
+│   ├── Revelation.lean         the revelation principle
+│   ├── Information/            experiments
+│   └── InformationDesign/      the information design problem
+├── LectureNote/                LaTeX note mirroring CommHyp/
+├── QueueCompetition/           Lean: competing queues
+├── QueueCompetitionNote/       LaTeX note mirroring QueueCompetition/
+├── CLAUDE.md                   rules for Claude Code
+└── HISTORY.md                  change log
 \end{plaincode}
 To check, from the repository root:
 \begin{plaincode}
@@ -411,7 +407,6 @@ Open questions:
   Lectures 1--9.
 \bibitem{Myerson1982} Roger B. Myerson, ``Optimal coordination mechanisms in generalized
   principal--agent problems,'' \emph{Journal of Mathematical Economics} 10 (1982), 67--81.
-\bibitem{QueueSlides} Joe Root, queue competition, seminar slides.
 \end{thebibliography}
 
 \end{document}

@@ -5,6 +5,24 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Section 3 is "Workflow design that surfaces the trust decisions" (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`: Section 3 retitled. The user proposed "... surface all the trust
+  decisions". It became "surfaces" (the subject is singular), and "all" was dropped because the
+  section's "What is still open" lists decisions that are not recorded yet.
+- The opening now says that the workflow makes each decision about trust visible (what is
+  trusted, on what grounds, who decided). Each part "surfaces one kind of trust decision" (was
+  "secures one link").
+
+**Status:** `cd Report && latexmk` passes with no warnings; 7 pages.
+
+---
+
 ## 2026-12-10 — Report: Section 3 reorganized as "Workflow design that builds trust" (user)
 
 **Definitions:** none (Lean unchanged).

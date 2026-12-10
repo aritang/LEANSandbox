@@ -246,14 +246,15 @@ instead. Each case below forced an explicit modelling decision.
 \end{itemize}
 
 % =============================================================================================
-\section{Workflow design that builds trust}\label{sec:workflow}
+\section{Workflow design that surfaces the trust decisions}\label{sec:workflow}
 
 A Lean result can be trusted at two levels. The kernel checks the proof. Nothing checks the
 statement: a wrong definition gives a correct theorem about the wrong thing.
 
-The workflow is designed around that gap. Claude Code drafts the definitions and proofs, writes
-the tooling to my specification, and runs numerical experiments. I choose the models, review and
-approve, and design the workflow. Each part below secures one link.
+The workflow is designed so that each decision about trust is visible: what is trusted, on what
+grounds, and who decided. Claude Code drafts the definitions and proofs, writes the tooling to my
+specification, and runs numerical experiments. I choose the models, review and approve, and
+design the workflow. Each part below surfaces one kind of trust decision.
 
 \paragraph{1. Proofs: the kernel.} For the main theorem:
 \begin{plaincode}

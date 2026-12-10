@@ -303,11 +303,10 @@ across sessions, and an audit trail for anyone who checks the work later.
         ledger is the opposite: give the highest free slot that still beats FCFS's offer, and
         keep the lower ones free for later arrivals. Settling that one word turned the rule into
         four explicit cases, and that is the rule the note studies.
-  \item \textbf{Review cost sits in the definitions.} The revelation principle uses three files,
-        about 800 lines. To trust its statement, I need to read about 100 of them: the 20
-        definitions it rests on. Lean checks the rest. This is what makes proofs written by
-        Claude Code affordable. In hindsight I would mark approvals from the first day: the
-        \lean{FinDist} definitions among the 20 predate the rule and are not yet approved.
+  \item \textbf{Review cost sits in the definitions.} To approve the statement of the
+        revelation principle, I go over the 20 definitions it rests on, one by one. That takes a
+        caffeinated morning, so it is actual work. But it is the only part Lean cannot do for me,
+        and it is what makes proofs written by Claude Code affordable.
   \item \textbf{Start concrete, then generalize through a bridge.} Finite distributions with real
         weights kept the statements as readable as the textbook. The bridge to Mathlib's
         \lean{PMF} then gives the countable case without rewriting them. Starting from

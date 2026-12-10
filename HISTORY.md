@@ -5,6 +5,23 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: lesson 2 quotes the number of definitions to approve (user: "Just quote how many definitions I should go over one by one to approve. It takes a caffenated morning")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4, lesson 2 "Review cost sits in the definitions": approving the
+  statement of the revelation principle means going over its 20 definitions one by one, which
+  takes a caffeinated morning (actual work). It is the only part Lean cannot do, and it makes
+  proofs written by Claude Code affordable.
+- Removed: the line counts (800 and 100) and the hindsight sentence on `FinDist`.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: lesson 1 with one example explained (user: "resolving the ambiguities often surface important assumptions or question that mattered"; "Maybe just show one but explain clearly")
 
 **Definitions:** none (Lean unchanged).

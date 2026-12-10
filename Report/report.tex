@@ -198,52 +198,53 @@ better slots free.
 \end{itemize}
 
 % =============================================================================================
-\section{Two formalization choices}\label{sec:choices}
+% \section{Two formalization choices}\label{sec:choices}
 
-\subsection{Distributions: build my own, or use Mathlib's?}
+% \subsection{Distributions: build my own, or use Mathlib's?}
 
-Mathlib has probability mass functions, \lean{PMF}, with weights in \lean{ℝ≥0∞} and infinite
-sums. For finite games I built my own type instead:
-\begin{plaincode}
-structure FinDist (α : Type) [Fintype α] where
-  w : α → ℝ
-  nonneg : ∀ a : α, 0 ≤ w a
-  sum_one : ∑ a : α, w a = 1
-\end{plaincode}
-With \lean{FinDist}, an expected payoff is a finite sum of real numbers, and a proof about
-expectations is finite-sum algebra. The cost is that I had to prove the laws of point mass,
-mixture (\lean{bind}), image and independent product myself (28 declarations).
+% Mathlib has probability mass functions, \lean{PMF}, with weights in \lean{ℝ≥0∞} and infinite
+% sums. For finite games I built my own type instead:
+% \begin{plaincode}
+% structure FinDist (α : Type) [Fintype α] where
+%   w : α → ℝ
+%   nonneg : ∀ a : α, 0 ≤ w a
+%   sum_one : ∑ a : α, w a = 1
+% \end{plaincode}
+% With \lean{FinDist}, an expected payoff is a finite sum of real numbers, and a proof about
+% expectations is finite-sum algebra. The cost is that I had to prove the laws of point mass,
+% mixture (\lean{bind}), image and independent product myself (28 declarations).
 
-A second file then connects the two. The conversions \lean{FinDist.toPMF} and
-\lean{FinDist.ofPMF} are mutually inverse on finite sets, and they preserve point masses,
-mixtures, images and expectations. So every finite result is a special case of a countable one,
-and the note shows the two side by side (Figure~\ref{fig:columns}). The queue model has a
-countable state space and uses \lean{PMF} directly.
+% A second file then connects the two. The conversions \lean{FinDist.toPMF} and
+% \lean{FinDist.ofPMF} are mutually inverse on finite sets, and they preserve point masses,
+% mixtures, images and expectations. So every finite result is a special case of a countable one,
+% and the note shows the two side by side (Figure~\ref{fig:columns}). The queue model has a
+% countable state space and uses \lean{PMF} directly.
 
-\subsection{Junk values}
+% \subsection{Junk values}
 
-Lean functions are total, so an operation that is undefined on paper returns a default value
-instead. Each case below forced an explicit modelling decision.
-\begin{itemize}
-  \item \textbf{Infinite sums.} A series that does not converge sums to 0. So
-        \lean{PMF.E p g}, defined as \lean{∑' a, (p a).toReal * g a}, would silently be 0 for
-        a payoff with no expectation. On countable spaces I therefore take expectations only of
-        bounded payoffs (\lean{IsBoundedPayoff g}). This is a stated assumption, and a lemma
-        proves that the sum then converges.
-  \item \textbf{Suprema.} The supremum of an empty set of reals is 0. The designer's value in
-        information design is a supremum over equilibria, so its definition says what it means
-        when no equilibrium exists.
-  \item \textbf{Subtraction on $\mathbb{N}$.} $0 - 1 = 0$. FCFS relabels slot $k$ as $k - 1$,
-        so this relabelling sends both 0 and 1 to 0. That broke my first condition on service
-        rules, ``the relabelling is one-to-one''. The condition now asks only for one-to-one on
-        the slots that remain after a service.
-  \item \textbf{Limits.} A queue's long-run share of arrivals need not converge. Rather than
-        a limit that may not exist, the Lean model uses lower and upper shares ($\liminf$ and
-        $\limsup$), which always do. A best response is defined with them: its lower share must
-        be at least every alternative's upper share.
-\end{itemize}
+% Lean functions are total, so an operation that is undefined on paper returns a default value
+% instead. Each case below forced an explicit modelling decision.
+% \begin{itemize}
+%   \item \textbf{Infinite sums.} A series that does not converge sums to 0. So
+%         \lean{PMF.E p g}, defined as \lean{∑' a, (p a).toReal * g a}, would silently be 0 for
+%         a payoff with no expectation. On countable spaces I therefore take expectations only of
+%         bounded payoffs (\lean{IsBoundedPayoff g}). This is a stated assumption, and a lemma
+%         proves that the sum then converges.
+%   \item \textbf{Suprema.} The supremum of an empty set of reals is 0. The designer's value in
+%         information design is a supremum over equilibria, so its definition says what it means
+%         when no equilibrium exists.
+%   \item \textbf{Subtraction on $\mathbb{N}$.} $0 - 1 = 0$. FCFS relabels slot $k$ as $k - 1$,
+%         so this relabelling sends both 0 and 1 to 0. That broke my first condition on service
+%         rules, ``the relabelling is one-to-one''. The condition now asks only for one-to-one on
+%         the slots that remain after a service.
+%   \item \textbf{Limits.} A queue's long-run share of arrivals need not converge. Rather than
+%         a limit that may not exist, the Lean model uses lower and upper shares ($\liminf$ and
+%         $\limsup$), which always do. A best response is defined with them: its lower share must
+%         be at least every alternative's upper share.
+% \end{itemize}
 
-% =============================================================================================
+% % =============================================================================================
+
 \section{Workflow design that surfaces the trust decisions}\label{sec:workflow}
 
 Lean checks every proof, but it cannot check that a statement says what I mean: a wrong
@@ -297,15 +298,25 @@ across sessions, and an audit trail for anyone who checks the work later.
 
 \noindent\textbf{Lessons.}
 \begin{itemize}
-  \item \textbf{Review statements first.} Lean checks proofs, so that is where AI help is
-        safest. Definitions are where errors hide.
-  \item \textbf{Unreviewed output is a liability.} Early on, Claude Code wrote five files
-        that compiled, but I could not vouch for their definitions, so I deleted them.
-  \item \textbf{Lean's conventions are modelling questions.} Junk values, truncated subtraction
-        and limits that need not exist each exposed a choice that the paper version leaves
-        implicit.
-  \item \textbf{In hindsight}, I would mark approvals from the first day, keep drafts in the
-        repository, and build the whole library on every push.
+  \item \textbf{Formalizing found problems in the models, not in the proofs.} Every problem it
+        surfaced was in a definition or a statement, found while making it precise:
+        \begin{itemize}
+          \item FCFS failed my own condition on service rules ($0 - 1 = 0$);
+          \item my verbal ledger rule was ambiguous, and in one reading it was just FCFS;
+          \item an expected payoff on a countable space could silently be 0;
+          \item the note's notation $\mu(\cdot \mid t)$ hid which device and which strategies
+                were meant.
+        \end{itemize}
+  \item \textbf{Review cost sits in the definitions.} The revelation principle uses three files,
+        about 800 lines. To trust its statement, I need to read about 100 of them: the 20
+        definitions it rests on. Lean checks the rest. This is what makes proofs written by
+        Claude Code affordable. In hindsight I would mark approvals from the first day: the
+        \lean{FinDist} definitions among the 20 predate the rule and are not yet approved.
+  \item \textbf{Start concrete, then generalize through a bridge.} Finite distributions with real
+        weights kept the statements as readable as the textbook. The bridge to Mathlib's
+        \lean{PMF} then gives the countable case without rewriting them. Starting from
+        \lean{PMF} would have put \lean{ℝ≥0∞} conversions and summability conditions into every
+        finite statement.
 \end{itemize}
 
 \noindent\textbf{What is still open.}

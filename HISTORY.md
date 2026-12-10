@@ -5,6 +5,32 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Lessons rewritten (user: "Lessons are bad they don't tell anything")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4: the four generic lessons are replaced by three specific claims,
+  each with its evidence.
+  1. Formalizing found problems in the models, not in the proofs:
+     - FCFS failed the user's own condition on service rules (`0 - 1 = 0`);
+     - the verbal ledger rule was ambiguous, and in one reading it was just FCFS;
+     - an expected payoff on a countable space could silently be 0;
+     - the notation `μ(·|t)` hid the device and the strategies.
+  2. Review cost sits in the definitions: the revelation principle uses three files (787 lines),
+     and trusting its statement means reading the 20 definitions it rests on (about 100 lines).
+     Hindsight: mark approvals from the first day (the `FinDist` definitions are not yet
+     approved).
+  3. Start concrete, then generalize through a bridge (`FinDist` → `PMF`).
+- Dropped: "Review statements first", "Unreviewed output is a liability" (the five-files
+  episode), and "Lean's conventions are modelling questions", which repeated Section 2.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 6 pages.
+
+---
+
 ## 2026-12-10 — Report: "What is still open" moved to Section 4 (user)
 
 **Definitions:** none (Lean unchanged).

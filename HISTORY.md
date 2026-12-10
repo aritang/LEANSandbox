@@ -5,6 +5,20 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: "Next" as a \paragraph heading (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4: `\noindent\textbf{Next.}` became `\paragraph{Next.}`. All three
+  blocks of the section now use the same heading style.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: "Lessons" and "What is still open" as \paragraph headings (user)
 
 **Definitions:** none (Lean unchanged).

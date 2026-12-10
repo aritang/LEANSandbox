@@ -5,6 +5,22 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: "What is still open" moved to Section 4 (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`:
+  - "What is still open" (its three bullets unchanged) moved from the end of Section 3 into
+    Section 4, between the lessons and "Next".
+  - Section 4 now has three labelled blocks: Lessons, What is still open, Next.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: Section 3 parts 2 and 3 cut down (user: "every statement ... is marked ... AI are configured to write the lean code READABLE. DONE!"; "3 Natural Language against code")
 
 **Definitions:** none (Lean unchanged).

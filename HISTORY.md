@@ -5,6 +5,20 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: statement-first rule reworded (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 3, "Statement first": "Claude Code shows each statement, together
+  with an explanation of it in natural language" (was "with a one-line economic meaning").
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: Section 3 is "Workflow design that surfaces the trust decisions" (user)
 
 **Definitions:** none (Lean unchanged).

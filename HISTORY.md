@@ -5,6 +5,21 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: shorter note on the queue drafts (user: "too much detail. What should the professor know?")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Structure paragraph: the sentence with the draft counts (72 definitions,
+  14 proved, 15 with `sorry`) became "Most of the queue code is still in drafts awaiting my
+  review. The queue note shows them, but the repository holds only the approved part."
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: "Each problem gets a Lean library" (user)
 
 **Definitions:** none (Lean unchanged).

@@ -48,9 +48,8 @@
 \begin{document}
 \maketitle
 
-\noindent Repository: \url{https://github.com/aritang/LEANSandbox}. Notes (PDF):
-\path{LectureNote/out/main.pdf} (information economics, 21 pages) and
-\path{QueueCompetitionNote/out/main.pdf} (queue competition, 38 pages).
+\noindent Repository: \url{https://github.com/aritang/LEANSandbox}.
+%  Notes (PDF): \path{LectureNote/out/main.pdf} (information economics, 21 pages) and \path{QueueCompetitionNote/out/main.pdf} (queue competition, 38 pages).
 
 \section*{Summary}
 
@@ -77,7 +76,7 @@ generality'' results: a large class of strategies can be replaced by a small, st
   \item \textbf{Intuition.} In economics a result is worth what its reader understands of it.
         So the main text is a \LaTeX\ note, with the Lean code under each result.
   \item \textbf{Cost.} AI makes producing proofs cheap. My time to check the model formulation
-        and the Lean definitions is the scarce input, and the kernel cannot do that check for
+        and the Lean definitions is the scarce input, and Lean cannot do that check for
         me. So that is where my time goes, and the project is organized to make the check fast.
 \end{itemize}
 
@@ -86,8 +85,7 @@ economics) and \path{QueueCompetition/} (competing queues). Each library has a \
 that mirrors it file by file. \path{CLAUDE.md} holds the rules for Claude Code, and
 \path{HISTORY.md} logs every change together with the decision behind it.
 
-Most of the queue code is still in drafts awaiting my review. The queue note shows them, but the
-repository holds only the approved part.
+% Most of the queue code is still in drafts awaiting my review. The queue note shows them, but the repository holds only the approved part.
 \begin{plaincode}
 LEANSandbox/
 ├── CommHyp/                    Lean: information economics
@@ -248,23 +246,28 @@ instead. Each case below forced an explicit modelling decision.
 % =============================================================================================
 \section{Workflow design that surfaces the trust decisions}\label{sec:workflow}
 
-A Lean result can be trusted at two levels. The kernel checks the proof. Nothing checks the
-statement: a wrong definition gives a correct theorem about the wrong thing.
+Lean checks every proof, but it cannot check that a statement says what I mean: a wrong
+definition gives a correct theorem about the wrong thing.
 
-The workflow is designed so that each decision about trust is visible: what is trusted, on what
-grounds, and who decided. Claude Code drafts the definitions and proofs, writes the tooling to my
-specification, and runs numerical experiments. I choose the models, review and approve, and
-design the workflow. Each part below surfaces one kind of trust decision.
+The workflow is designed to make the decisions about trust visible: what is trusted, on what
+grounds, and who decided. Claude Code drafts the definitions and proofs and writes the tooling to
+my specification. I choose the models, review each definition and statement before approving it,
+and design the workflow. Each part below surfaces one kind of trust decision.
 
-\paragraph{1. Proofs: the kernel.} For the main theorem:
+\paragraph{1. Proofs: checking that nothing is left unproved.} Lean accepts a proof with a gap:
+\lean{sorry} stands for a step that has not been proved, and Lean only warns about it. A theorem
+whose own proof is complete can still use a lemma that contains a \lean{sorry}. The command
+\texttt{\#print axioms} settles both cases. It lists everything the theorem ultimately rests on, and
+an unproved step anywhere below the theorem shows up there as \lean{sorryAx}. For the main
+theorem:
 \begin{plaincode}
 #print axioms revelation_principle_iff
 'revelation_principle_iff' depends on axioms:
   [propext, Classical.choice, Quot.sound]
 \end{plaincode}
-These are the standard axioms, so there is no \lean{sorry} anywhere below the theorem. The same
-check finds drafts that depend on a \lean{sorry} deep down, not only those with \lean{sorry} in
-their own text.
+\noindent Only Lean's three standard axioms appear, so every step below the theorem is proved. The drafts
+are checked the same way: a draft that rests on a \lean{sorry} anywhere below it is marked as not
+proved, even if its own proof has none.
 
 \paragraph{2. Statements: my approval.} The rules in \path{CLAUDE.md} are read by Claude Code at
 the start of every session.
@@ -315,16 +318,14 @@ lecture notes.
   \label{fig:columns}
 \end{figure}
 
-\paragraph{4. The model: checks before proofs.} Formalizing tests the model itself.
+\paragraph{4. The model: tested by formalizing.} Formalizing tests the model itself, not only
+the proofs.
 \begin{itemize}
   \item My verbal ledger rule (``a free slot at or below FCFS's offer'') proved ambiguous once
         formalized: read with the lowest such slot, it is just FCFS. I then fixed it as four
         explicit cases.
-  \item Before proving anything about queues, a brute-force computation on an earlier version
-        of the model showed that the best response to FCFS is close to the ledger rule, but not
-        equal to it. So the note does not claim that the ledger is a best response.
-  \item Results proved only on paper rest on their proofs and on numerical checks. That is
-        weaker, and the note marks them.
+  \item Results proved only on paper rest on their proofs alone. That is weaker, and the note
+        marks them.
 \end{itemize}
 
 \paragraph{5. Decisions: the record.} Every change is logged in \path{HISTORY.md}, with the
@@ -344,7 +345,7 @@ across sessions, and an audit trail for anyone who checks the work later.
 \section{Lessons and next steps}\label{sec:lessons}
 
 \begin{itemize}
-  \item \textbf{Review statements first.} The kernel checks proofs, so that is where AI help is
+  \item \textbf{Review statements first.} Lean checks proofs, so that is where AI help is
         safest. Definitions are where errors hide.
   \item \textbf{Unreviewed output is a liability.} The five deleted files compiled, and they
         were still worthless to me.

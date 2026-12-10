@@ -5,6 +5,33 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: computations no longer mentioned; Section 3 part 1 rewritten (user: "JUST DON'T mention anything about the computation for now"; "Proofs: the kernel — even I don't know what it means")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`:
+  - Every mention of numerical computations is removed: "runs numerical experiments" in the
+    roles; the brute-force bullet and "numerical checks" in part 4, now titled "The model:
+    tested by formalizing".
+  - The word "kernel" is replaced by "Lean" (Summary, Section 3 opening, Lessons).
+  - Section 3 opening: "Lean checks every proof, but it cannot check that a statement says what
+    I mean". The roles now read "review each definition and statement before approving it".
+  - Part 1 is "Proofs: checking that nothing is left unproved". It explains `sorry` (an
+    unproved step that Lean only warns about), the case of a lemma with `sorry` below a
+    complete-looking theorem, and how `#print axioms` catches both (`sorryAx`).
+  - Fixed: `#print` rendered as `##print`.
+  - Included: the user's own edits (the line with the note PDFs and the sentence on the queue
+    drafts are commented out).
+- `QueueCompetitionNumerics/` (copies of the three brute-force scripts, made under the
+  approved option 1) is in the working tree, not committed, until the user decides.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 7 pages.
+
+---
+
 ## 2026-12-10 — Report: statement-first rule reworded (user)
 
 **Definitions:** none (Lean unchanged).

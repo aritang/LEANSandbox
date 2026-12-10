@@ -8,19 +8,19 @@ service. Each arriving customer joins the queue where its expected wait is short
 queue is paid its long-run share of arrivals. The main problem is the best response of one
 queue to a queue that serves first come, first served (FCFS).
 
-The primitives, the payoffs and the service rules follow slides 12--13 of \cite{QueueSlides}.
-FCFS and the ledger rule (Definitions~\ref{def:QueueCompetition-FCFS} and~\ref{def:QueueCompetition-ledger}), and the seminar's main case, the ledger rule against FCFS, come from the same seminar but are not on these two slides; Proposition~\ref{prop:QueueCompetition-slot-wait}, on that case, is our addition. How customers choose a queue (Assumption~\ref{ass:QueueCompetition-model} and Definition~\ref{def:QueueCompetition-joining-eq}) is not on them either, apart from the fair coin that breaks ties, and neither is the best-response problem (Definition~\ref{def:QueueCompetition-best-response}). Modelling choices that the slides leave open are stated as
-Assumptions~\ref{ass:QueueCompetition-model} and~\ref{ass:QueueCompetition-selection}. Smaller
-points where the note interprets the slides are marked \emph{our reading}.
+The model is based on \cite{QueueSlides}. Its main modelling choices are stated as
+Assumptions~\ref{ass:QueueCompetition-ties}, \ref{ass:QueueCompetition-idle},
+\ref{ass:QueueCompetition-model} and~\ref{ass:QueueCompetition-selection}.
 
 The model runs in continuous time: arrivals and services are Poisson processes
 (Definition~\ref{def:QueueCompetition-process}), and a queue's payoff is a limit as time goes to
 infinity (Definition~\ref{def:QueueCompetition-payoff}). Lean does not model event times (so these two definitions have no Lean block). It
 models the states of the queues at the successive events, which form a Markov chain
-(\S\ref{sec:QueueCompetition-chain}), and in Lean a queue's payoff is measured by its lower and upper arrival shares in this chain (Definition~\ref{def:QueueCompetition-share}). Proposition~\ref{prop:QueueCompetition-uniformization}, proved on paper and not in Lean, shows that both shares equal the payoff of Definition~\ref{def:QueueCompetition-payoff}, expressed as a share of arrivals, when the average along the chain of the probability that an arrival joins the queue converges almost surely to a number. The states form a countably infinite set (pairs of finite sets of occupied slots, Definition~\ref{def:QueueCompetition-state}), so distributions in Lean are Mathlib's probability mass functions $\mathrm{PMF}$. In the text, $\Dist(Y)$ (the slides' notation) and $\mathrm{PMF}(Y)$ both denote the set of probability distributions on a countable set $Y$.
+(\S\ref{sec:QueueCompetition-chain}), and in Lean a queue's payoff is measured by its lower and upper arrival shares in this chain (Definition~\ref{def:QueueCompetition-share}). Proposition~\ref{prop:QueueCompetition-uniformization}, proved on paper and not in Lean, shows that both shares equal the payoff of Definition~\ref{def:QueueCompetition-payoff}, expressed as a share of arrivals, when the average along the chain of the probability that an arrival joins the queue converges almost surely to a number. The states form a countably infinite set (pairs of finite sets of occupied slots, Definition~\ref{def:QueueCompetition-state}), so distributions in Lean are Mathlib's probability mass functions $\mathrm{PMF}$. In the text, $\mathrm{PMF}(Y)$ denotes the set of probability distributions on a countable set $Y$.
 
-\medskip\noindent\textbf{Status.} The Lean code of this section is the revised model, a draft
-awaiting approval. Blue boxes compile with complete proofs; a proof inside a definition is shown
+\medskip\noindent\textbf{Status.} The three Lean blocks of
+Definition~\ref{def:QueueCompetition-problem} are approved and in the repository (green). The
+rest of the Lean code of this section is a draft awaiting approval. Blue boxes compile with complete proofs; a proof inside a definition is shown
 as \texttt{by ⋯}. The three purple boxes after
 Proposition~\ref{prop:QueueCompetition-slot-wait} are explained there.
 
@@ -37,56 +37,140 @@ where
   \item $\lambda$ with $0 < \lambda < 2$ is the arrival rate. Each queue serves at rate $1$,
         so $\lambda < 2$ says that arrivals are below total capacity.
 \end{enumerate}
-How customers choose a queue is not a primitive: it is an equilibrium
-(Definition~\ref{def:QueueCompetition-joining-eq}). In Lean, the queues are the type
+In Lean, the queues are the type
 \texttt{Queue} (\texttt{Queue.A}, \texttt{Queue.B}, and \texttt{Queue.other q} for $-q$). The line \texttt{deriving DecidableEq, Inhabited} in the \texttt{Queue} block lets Lean decide whether two queues are equal and supplies a default queue, which tells Lean that \texttt{Queue} is nonempty (the fair coin of Definition~\ref{def:QueueCompetition-chain} needs this); it has no economic content. An
 environment is an element \texttt{P} of the type \texttt{QueueProblem} (written \texttt{P : QueueProblem}): its field \texttt{P.arrRate} is $\lambda$ (the name
 \texttt{λ} is reserved in Lean), and its fields \texttt{arrRate\_pos} and
 \texttt{arrRate\_lt\_two} are the bounds $0 < \lambda < 2$. The Lean file also declares that \texttt{Queue} is finite (the instance \texttt{Fintype Queue}, which lists \texttt{Queue.A} and \texttt{Queue.B}); the fair coin \texttt{PMF.uniformOfFintype Queue} of Definition~\ref{def:QueueCompetition-chain} needs it.
 \end{definition}
-\leandraft{Queue}{QueueCompetition/Problem.lean}
-\begin{leancodedraft}
+\leanref{Queue}{QueueCompetition/Problem.lean}
+\begin{leancodeapproved}
 inductive Queue : Type
   | A : Queue
   | B : Queue
   deriving DecidableEq, Inhabited
-\end{leancodedraft}
-\leandraft{Queue.other}{QueueCompetition/Problem.lean}
-\begin{leancodedraft}
+\end{leancodeapproved}
+\leanref{Queue.other}{QueueCompetition/Problem.lean}
+\begin{leancodeapproved}
 def Queue.other : Queue → Queue
   | Queue.A => Queue.B
   | Queue.B => Queue.A
-\end{leancodedraft}
-\leandraft{QueueProblem}{QueueCompetition/Problem.lean}
-\begin{leancodedraft}
+\end{leancodeapproved}
+\leanref{QueueProblem}{QueueCompetition/Problem.lean}
+\begin{leancodeapproved}
 structure QueueProblem : Type where
   arrRate : ℝ
   arrRate_pos : 0 < arrRate
   arrRate_lt_two : arrRate < 2
-\end{leancodedraft}
+\end{leancodeapproved}
 
 \begin{definition}[The random process]\label{def:QueueCompetition-process}
 \leavevmode
 \begin{enumerate}
-  \item \emph{Arrivals}: a Poisson process with rate $\lambda$.
-  \item \emph{Services}: at each queue, a Poisson process with rate $1$; the arrival process and the two service processes are independent. A
-        service event at an empty queue does nothing.
+  \item \emph{Arrivals}: customers arrive one at a time, at the times of a Poisson process with
+        rate $\lambda$. This is one stream for the whole system; each arriving customer then
+        joins one of the two queues.
+  \item \emph{Services}: each queue has service events at the times of its own Poisson process
+        with rate $1$. At a service event the queue serves one of its customers, who then
+        leaves (for a service event at an empty queue, see
+        Assumption~\ref{ass:QueueCompetition-idle}). The arrival process and the two service
+        processes are independent.
   \item \emph{Event stream}: the three processes merged, $\mathcal{E} = ((t_i,
         \kappa_i))_{i \ge 1}$, where $t_1 < t_2 < \cdots$ are the event times and
         $\kappa_i \in \{\mathrm{Arr}, \mathrm{Svc}_A, \mathrm{Svc}_B\}$ is the kind of the
         $i$-th event: an arrival, or a service event at $A$ or at $B$. Almost surely no two
         events occur at once.
-  \item \emph{Tie-breaks}: $\mathcal{U} = (U_n)_{n \ge 1}$, i.i.d.\ uniform on $\{A, B\}$ and
-        independent of $\mathcal{E}$ (our reading). The $n$-th arrival uses $U_n$ when it lets
-        a fair coin decide its queue (Definition~\ref{def:QueueCompetition-joining}).
 \end{enumerate}
-Write $\omega = (\mathcal{E}, \mathcal{U})$ for the realized events and tie-breaks.
 \end{definition}
 
+\begin{assumption}[Tie-breaks]\label{ass:QueueCompetition-ties}
+The tie-breaks $\mathcal{U} = (U_n)_{n \ge 1}$ are i.i.d.\ uniform on $\{A, B\}$ and
+independent of the event stream $\mathcal{E}$. The $n$-th arrival uses $U_n$ when it lets a fair
+coin decide its queue (Definition~\ref{def:QueueCompetition-joining}).
+\end{assumption}
+
+\begin{assumption}[Idle services are lost]\label{ass:QueueCompetition-idle}
+A service event at an empty queue is lost: nothing happens, and the queue cannot save it for a
+customer who arrives later. Service capacity is perishable.
+\end{assumption}
+
+\begin{definition}[Histories]\label{def:QueueCompetition-history}
+Number the customers $0, 1, 2, \ldots$ in order of arrival. An \emph{event record} is one of
+\begin{enumerate}
+  \item $(\mathrm{Arr}, q)$: an arrival that joined queue $q$;
+  \item $(\mathrm{Svc}_q, i)$: a service event at $q$ that served customer $i$;
+  \item $(\mathrm{Svc}_q, \varnothing)$: a service event at $q$ when $q$ was empty (it does
+        nothing, Assumption~\ref{ass:QueueCompetition-idle}).
+\end{enumerate}
+A \emph{history} $h$ is the finite list of the event records so far, newest first; the empty
+history $[\,]$ is the start. The set $\mathcal{H}$ of histories is countable. For a history $h$:
+\begin{itemize}
+  \item $a(h)$ is the number of arrivals in $h$, which is also the number of the next customer
+        to arrive;
+  \item $C_q(h)$ is the set of \emph{customers present} at $q$ after $h$: those who joined $q$
+        and have not been served. An arrival joining $q$ adds customer $a(h)$; $(\mathrm{Svc}_q, i)$ removes $i$;
+        other records leave $C_q$ unchanged.
+\end{itemize}
+Lists that no play can produce, such as serving a customer who is not present, are histories
+too. They never arise (Definition~\ref{def:QueueCompetition-history-arise}), and every statement
+is made on histories that can arise, just as the state space of Definition~\ref{def:QueueCompetition-state} contains states that
+never arise.
+\end{definition}
+\leandraft{EventRecord}{QueueCompetition/Problem.lean}
+\begin{leancodedraft}
+inductive EventRecord : Type
+  | arr : Queue → EventRecord
+  | svc : Queue → Option ℕ → EventRecord
+  deriving DecidableEq
+\end{leancodedraft}
+\leandraft{History}{QueueCompetition/Problem.lean}
+\begin{leancodedraft}
+abbrev History : Type := List EventRecord
+\end{leancodedraft}
+\leandraft{History.numArrivals}{QueueCompetition/Problem.lean}
+\begin{leancodedraft}
+def History.numArrivals : History → ℕ
+  | [] => 0
+  | EventRecord.arr _ :: h => History.numArrivals h + 1
+  | EventRecord.svc _ _ :: h => History.numArrivals h
+\end{leancodedraft}
+\leandraft{History.present}{QueueCompetition/Problem.lean}
+\begin{leancodedraft}
+def History.present : History → Queue → Finset ℕ
+  | [], _ => ∅
+  | EventRecord.arr q' :: h, q =>
+      if q' = q then insert (History.numArrivals h) (History.present h q)
+      else History.present h q
+  | EventRecord.svc q' (some i) :: h, q =>
+      if q' = q then Finset.erase (History.present h q) i else History.present h q
+  | EventRecord.svc _ none :: h, q => History.present h q
+\end{leancodedraft}
+
+\begin{definition}[States]\label{def:QueueCompetition-general-state}
+The general state of the system after a history $h$ is $h$ itself: everything that has happened
+so far. In general a queue may serve any customer present, that is any customer in $C_q(h)$, and
+its choice may depend on all of $h$; these are the history-dependent policies of
+\S\ref{sec:QueueCompetition-history}. A \emph{structured state} is a summary $z(h)$ of the
+history that can be updated event by event: the summary after the next event depends only on
+the current summary, on the event, and on the random draw it uses. If we consider a structured
+state, the queues and the customers act on the summary instead of the history: whom a queue
+serves, and which queue an arriving customer joins, depend on the history only through $z(h)$.
+\end{definition}
+\noindent The model of this section uses one structured state, the slot state of
+Definition~\ref{def:QueueCompetition-state}: given the service rules, the slot state after $h$
+is determined by $h$ (Definition~\ref{def:QueueCompetition-replay}), and the dynamics
+(Definition~\ref{def:QueueCompetition-dynamics}) update it event by event.
+Section~\ref{sec:QueueCompetition-reduction} shows when restricting the queues to it loses
+nothing.
+
 \begin{definition}[Slots and states]\label{def:QueueCompetition-state}
-Each queue has slots $\mathbb{N}_0 = \{0, 1, 2, \ldots\}$. Each customer at a queue occupies one
-slot, and no two customers share a slot. The state of queue $q$ is the set
-$S_q \subseteq \mathbb{N}_0$ of occupied slots, so $|S_q|$ is the number of customers at $q$. $S_q$ is finite, since finitely many customers have arrived by any time (the slides say only $S_q \subseteq \mathbb{N}_0$; finiteness is our reading). What a slot number means is up to the service rule
+The \emph{slot state} is the structured state kept by a queue that uses a service rule
+(Definition~\ref{def:QueueCompetition-rule}). The queue keeps neither its customers' identities
+nor its past. It has slots $\mathbb{N}_0 = \{0, 1, 2, \ldots\}$ and labels its customers present,
+$C_q$ (Definition~\ref{def:QueueCompetition-history}), by slots: each customer present occupies one slot, and no two customers share a
+slot, so the labelling $\ell_q : C_q \to \mathbb{N}_0$ is one-to-one. The state of queue $q$ is
+the set $S_q = \ell_q(C_q) \subseteq \mathbb{N}_0$ of occupied slots, so $|S_q| = |C_q|$ is the
+number of customers at $q$, and $S_q$ is finite. What a slot number means is up to the service rule
 (Definition~\ref{def:QueueCompetition-rule}); under FCFS (Definition~\ref{def:QueueCompetition-FCFS}), starting from an empty queue, it is the customer's place in line, slot $0$ being served next. The state is the pair $x = (S_A, S_B)$, and the \emph{state space} is the countable set
 \[
   \mathcal{X} = \{\, (S_A, S_B) : S_A, S_B \subseteq \mathbb{N}_0 \text{ finite} \,\}.
@@ -99,12 +183,12 @@ abbrev QueueState : Type := Queue → Finset ℕ
 \end{leancodedraft}
 
 \begin{definition}[Service rule]\label{def:QueueCompetition-rule}
-Slide 13 first notes that in general a queue may follow an arbitrary history-dependent policy in choosing whom to serve, and then restricts attention to simpler rules, the service rules defined here (general policies are treated in \S\ref{sec:QueueCompetition-history}). A \emph{service rule} for queue $q$ is three maps, each of which may depend on both queues'
+A \emph{service rule} for queue $q$ is three maps, each of which may depend on both queues'
 states:
 \begin{enumerate}
   \item \emph{Arrival placement} $\alpha_q(S_q, S_{-q}) \in \mathbb{N}_0 \setminus S_q$: the
         free slot where an arrival goes;
-  \item \emph{Service selection} $\sigma_q(S_q, S_{-q}) \in \Dist(S_q)$, for $S_q$ nonempty:
+  \item \emph{Service selection} $\sigma_q(S_q, S_{-q}) \in \mathrm{PMF}(S_q)$, for $S_q$ nonempty:
         which occupied slot is served next;
   \item \emph{Reassignment} $\rho_q(T, S_{-q}) : T \to \mathbb{N}_0$, for a set $T$ of
         slots: after a service, $T$ is the set of slots still occupied, and the customer in
@@ -115,8 +199,7 @@ $k \sim \sigma_q(S_q, S_{-q})$ is served. First the customer in slot $k$ leaves,
 $T = S_q \setminus \{k\}$ remain occupied. Then every remaining customer moves: the new state of
 $q$ is $\{\rho_q(T, S_{-q})(i) : i \in T\}$.
 
-Slide 13 writes the reassignment as $\rho_q(S_q, S_{-q})$, ``a slot reassignment after a
-completion'', without saying which slots it moves; item 3 is our reading. Two remaining
+Two remaining
 customers must never move to the same slot. So $\rho_q(T, S_{-q})$ must be one-to-one on $T$
 for every set $T = S_q \setminus \{k\}$ that a service can leave, that is, for every $k$ in the
 support of $\sigma_q(S_q, S_{-q})$. It need not be one-to-one on other sets. For example, FCFS
@@ -125,7 +208,7 @@ support of $\sigma_q(S_q, S_{-q})$. It need not be one-to-one on other sets. For
 and $1$ both to slot $0$. But FCFS serves the lowest slot, so slot $0$ is
 never left occupied, and on the sets a service does leave, $i \mapsto i - 1$ is one-to-one.
 Note also that $\rho_q$ sees only the slots that remain, not which slot was served: two services
-that leave the same set $T$ while the other queue is in the same state (say slot $1$ is served at $\{0,1,2\}$, and slot $3$ at $\{0,2,3\}$: both leave $T = \{0,2\}$) must move the remaining customers the same way. A more general reading would let $\rho_q$ depend on the served slot too, that is, on the state $S_q$ before the service as well as on $T$; the slides' notation $\rho_q(S_q, S_{-q})$ could even be read as seeing only that earlier state. FCFS and the ledger rule do not use the served slot, so they are service rules under every reading; but the reading fixes the set of service rules over which the best response (Definition~\ref{def:QueueCompetition-best-response}) is taken.
+that leave the same set $T$ while the other queue is in the same state (say slot $1$ is served at $\{0,1,2\}$, and slot $3$ at $\{0,2,3\}$: both leave $T = \{0,2\}$) must move the remaining customers the same way. FCFS and the ledger rule do not use the served slot, so this restriction does not exclude them. (More general policies, which may use the whole history, are defined in \S\ref{sec:QueueCompetition-history}.)
 
 A \emph{rule profile}
 $R = (R_A, R_B)$ assigns a service rule to each queue. In Lean, a service rule is the structure
@@ -153,18 +236,19 @@ structure ServiceRule : Type where
 Fix a rule profile $R$ and a joining strategy $\beta$: a map that tells an arrival in each state
 which queue to join, or ($\ast$) to let a fair coin decide
 (Definition~\ref{def:QueueCompetition-joining}). The state starts empty,
-$x = (\emptyset, \emptyset)$ (our reading: the slides give no initial state), and changes only at
+$x = (\emptyset, \emptyset)$, and changes only at
 events:
 \begin{enumerate}
-  \item \emph{The $n$-th arrival} (slide 13: ``arrival triggers arrival placement''). The customer joins
+  \item \emph{The $n$-th arrival.} The customer joins
         $q^* = \beta(x)$ if $\beta(x) \in \{A, B\}$, and $q^* = U_n$ if $\beta(x) = \ast$.
         Then $S_{q^*}$ becomes $S_{q^*} \cup \{\alpha_{q^*}(S_{q^*}, S_{-q^*})\}$.
-  \item \emph{A service at $q$} (slide 13: ``service triggers reassignment''; the selection $\sigma_q$ comes first). If $S_q = \emptyset$, nothing
-        happens. Otherwise draw a slot $k \sim \sigma_q(S_q, S_{-q})$. The customer in $k$
+  \item \emph{A service at $q$.} If $S_q = \emptyset$, nothing
+        happens. Otherwise draw a slot $k \sim \sigma_q(S_q, S_{-q})$, independently of the
+        events, the tie-breaks and the earlier draws. The customer in $k$
         leaves, so $T = S_q \setminus \{k\}$, and $S_q$ becomes the image of $T$ under
         $\rho_q(T, S_{-q})$.
 \end{enumerate}
-The slides' randomness $\omega = (\mathcal{E}, \mathcal{U})$ (Definition~\ref{def:QueueCompetition-process}) has no draws for the service selections, so when some $\sigma_q$ randomizes, $\omega$ alone does not determine the path. Our reading: the selection draws are independent of each other and of $\omega$. Let $N_q(t)$ be the number of arrivals
+Let $N_q(t)$ be the number of arrivals
 to queue $q$ up to and including time $t$.
 
 In Lean, \texttt{offer R q x} is the slot $\alpha_q(S_q, S_{-q})$ that queue $q$ offers in state
@@ -202,7 +286,7 @@ def serve (R : Queue → ServiceRule) (q : Queue) (x : QueueState) : PMF QueueSt
 
 \begin{definition}[Queue payoffs]\label{def:QueueCompetition-payoff}
 The payoff of queue $q$ is its \emph{asymptotic arrival rate}
-$\lim_{t \to \infty} \frac1t N_q(t)$ (slide 12), read as an almost sure limit (our reading).
+$\lim_{t \to \infty} \frac1t N_q(t)$, an almost sure limit.
 Equivalently, it is its \emph{asymptotic arrival share}
 $\frac1\lambda \lim_{t \to \infty} \frac1t N_q(t)$. The limit need not exist. So the note
 measures payoffs by the lower and upper shares of the chain at event times
@@ -237,7 +321,8 @@ finite set cannot hold every slot), and \texttt{Nat.find} returns the lowest suc
 \texttt{Finset.min' S h} is $\min S$, where \texttt{h} is the fact that \texttt{S} is nonempty.
 At an empty queue, \texttt{select} is the point mass at slot $0$ (\texttt{PMF.pure 0}) only
 because a Lean function needs a value for every input; this value is never used, since a service
-at an empty queue does nothing (\texttt{serve}, Definition~\ref{def:QueueCompetition-dynamics}).
+at an empty queue does nothing (Assumption~\ref{ass:QueueCompetition-idle}; in Lean, \texttt{serve},
+Definition~\ref{def:QueueCompetition-dynamics}).
 The fields \texttt{place\_free}, \texttt{select\_occupied} and \texttt{reassign\_injOn} are the
 proofs that FCFS meets the three conditions of Definition~\ref{def:QueueCompetition-rule}; here
 and below, \texttt{by ⋯} marks a proof that the note omits.
@@ -327,14 +412,14 @@ def ServiceRule.ledger : ServiceRule :=
         stays there until it is served.
   \item \emph{No idling.} A queue with at least one customer serves one of them at each of its
         service events. (The service rule builds this in: $\sigma_q(S_q, S_{-q}) \in
-        \Dist(S_q)$ whenever $S_q$ is nonempty.)
+        \mathrm{PMF}(S_q)$ whenever $S_q$ is nonempty.)
   \item \emph{Free preemption.} At each of its service events a queue may serve any of its
         customers, including one who arrived after the previous service event. (The service rule
         builds this in: $\sigma_q$ is applied to the current state at each service event. With
         exponential service times this is preemptive-resume service, and a customer whose
         service is interrupted loses nothing, because services are memoryless.)
   \item \emph{Fair tie-break.} A customer for whom both queues give the same expected wait
-        joins each queue with probability $\tfrac12$ (the tie-breaks $U_n$ of Definition~\ref{def:QueueCompetition-process}). This
+        joins each queue with probability $\tfrac12$ (the tie-breaks $U_n$ of Assumption~\ref{ass:QueueCompetition-ties}). This
         convention matters: an indifferent customer could otherwise join either queue, or mix in
         any proportion. A joining equilibrium must use the fair coin at every tie
         (Definition~\ref{def:QueueCompetition-joining-eq}), so the convention restricts which
@@ -350,9 +435,9 @@ A \emph{joining strategy} is a map $\beta : \mathcal{X} \to \{A, B, \ast\}$ on t
 $\mathcal{X}$ (Definition~\ref{def:QueueCompetition-state}). For each state
 $x = (S_A, S_B)$ it says what an arrival who finds the queues in state $x$ does: it joins $A$
 if $\beta(x) = A$, it joins $B$ if $\beta(x) = B$, and if $\beta(x) = \ast$ the $n$-th arrival
-joins $U_n$ (a fair coin decides). Every arrival uses the same $\beta$, and $\beta$ depends on the state only. This is our
-reading: a customer observes the state (Assumption~\ref{ass:QueueCompetition-model}, item 1),
-and we take it to condition on nothing else, and all customers to use the same strategy. For example,
+joins $U_n$ (a fair coin decides). Every arrival uses the same $\beta$, and $\beta$ depends on the state only: a customer
+observes the state (Assumption~\ref{ass:QueueCompetition-model}, item 1) and conditions on
+nothing else. For example,
 ``always join $A$'' and joining by slot comparison
 (Definition~\ref{def:QueueCompetition-slotJoin}) are joining strategies. In Lean
 (\texttt{JoiningStrategy}), the values $A$, $B$ and $\ast$ are \texttt{some Queue.A},
@@ -396,7 +481,7 @@ service event at which it is served ($\tau = \infty$ if it is never served). Eve
 rate $\lambda + 2$ whatever the state: arrivals at rate $\lambda$, and service events at rate
 $1$ at each queue, empty or not (Definition~\ref{def:QueueCompetition-process}). The times
 between events are independent of the event kinds (\S\ref{sec:QueueCompetition-chain}), of the
-tie-breaks (Definition~\ref{def:QueueCompetition-process}) and of the selection draws
+tie-breaks (Assumption~\ref{ass:QueueCompetition-ties}) and of the selection draws
 (Definition~\ref{def:QueueCompetition-dynamics}), and the kinds, tie-breaks and selection draws
 determine $\tau$. So $W_q(x) = \E[\tau] / (\lambda + 2)$, where
 $\E[\tau] = \sum_{n \ge 0} \Pr(\tau > n)$ is the sum of the probabilities that the customer is
@@ -606,7 +691,10 @@ of the kinds, $\frac{\lambda}{\lambda+2}$ for an arrival and $\frac{1}{\lambda+2
 event at each queue, as elements of $[0, \infty]$ (\texttt{ENNReal}, where Mathlib's
 \texttt{PMF} takes its values; \texttt{ENNReal.ofReal} converts a nonnegative real number), and
 \texttt{QueueProblem.eventLaw P} is the law with these weights (\texttt{PMF.ofFintype}; the
-omitted proof \texttt{by ⋯} checks that they sum to $1$). \texttt{QueueProblem.step P R β x} is
+omitted proof \texttt{by ⋯} checks that they sum to $1$). \texttt{PMF.ofFintype} needs a finite
+type, so the Lean file also declares that there are finitely many event kinds (the instance
+\texttt{Fintype QueueEvent}, which lists \texttt{arr}, \texttt{svc Queue.A} and
+\texttt{svc Queue.B}). \texttt{QueueProblem.step P R β x} is
 $K(x)$: it draws the kind of the event from \texttt{QueueProblem.eventLaw P} (\texttt{PMF.bind});
 at a service event at $q$ the next state is drawn from \texttt{serve R q x}; at an arrival a fair
 coin \texttt{u} is drawn from \texttt{PMF.uniformOfFintype Queue} (the uniform law on
@@ -747,7 +835,7 @@ alternative, judged by its upper share, does no better than $R_A$ judged by its 
 the shares have limits, lower and upper shares agree, and this says that $R_A$ maximizes $A$'s
 favorable share. A rule whose shares have no limit is still compared, by its upper share.
 (Taking $R_A' = R_A$ shows that a best response has
-$\overline{s}_A(R_A) = \underline{s}_A(R_A)$.) Here $R_A$ and the alternatives $R_A'$ range over the service rules of Definition~\ref{def:QueueCompetition-rule} only. Slide 13 notes that in general a queue may use an arbitrary history-dependent policy to select whom to serve, but focuses on these simpler rules; \S\ref{sec:QueueCompetition-history} defines such policies, and \S\ref{sec:QueueCompetition-reduction} studies in what sense the restriction loses nothing. In Lean, \texttt{vsFCFS r} is the profile in which $A$ uses the rule \texttt{r} and $B$ uses FCFS. \texttt{QueueProblem.favorableLowerShare P R} and \texttt{QueueProblem.favorableUpperShare P R} are the two suprema for any rule profile \texttt{R}, always for queue $A$; at \texttt{R = vsFCFS r}, with \texttt{r} for $R_A$, they are $\underline{s}_A(R_A)$ and $\overline{s}_A(R_A)$. The supremum is Lean's \texttt{sSup}; the supremum of the empty set of reals is $0$ in Lean, which gives the value $0$ when there is no joining equilibrium. \texttt{QueueProblem.IsBestResponseToFCFS P r} is the condition above, with \texttt{r'} for $R_A'$.
+$\overline{s}_A(R_A) = \underline{s}_A(R_A)$.) Here $R_A$ and the alternatives $R_A'$ range over the service rules of Definition~\ref{def:QueueCompetition-rule} only. \S\ref{sec:QueueCompetition-history} defines more general, history-dependent policies, and \S\ref{sec:QueueCompetition-reduction} studies in what sense the restriction loses nothing. In Lean, \texttt{vsFCFS r} is the profile in which $A$ uses the rule \texttt{r} and $B$ uses FCFS. \texttt{QueueProblem.favorableLowerShare P R} and \texttt{QueueProblem.favorableUpperShare P R} are the two suprema for any rule profile \texttt{R}, always for queue $A$; at \texttt{R = vsFCFS r}, with \texttt{r} for $R_A$, they are $\underline{s}_A(R_A)$ and $\overline{s}_A(R_A)$. The supremum is Lean's \texttt{sSup}; the supremum of the empty set of reals is $0$ in Lean, which gives the value $0$ when there is no joining equilibrium. \texttt{QueueProblem.IsBestResponseToFCFS P r} is the condition above, with \texttt{r'} for $R_A'$.
 \end{definition}
 \leandraft{vsFCFS}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -775,7 +863,7 @@ def QueueProblem.IsBestResponseToFCFS (P : QueueProblem) (r : ServiceRule) : Pro
 \end{leancodedraft}
 
 \begin{definition}[Equilibrium of the competition game]\label{def:QueueCompetition-equilibrium}
-Slides 12--13 define the service rules and the payoffs, but no game between the queues and no equilibrium; this definition is our reading. The players are
+The players are
 the two queues, a strategy of queue $q$ is a service rule $R_q$, and the payoff of $q$ is its
 arrival share. The arrival share need not exist (the share averages need not converge), so the condition below uses $q$'s lower and upper shares (Definition~\ref{def:QueueCompetition-share}), which always exist. A \emph{selection} assigns a joining strategy $\mathrm{sel}(R)$ to every rule
 profile $R$ (it selects among joining equilibria, and is not the service selection $\sigma_q$ of a rule), and $\mathrm{sel}(R)$ must be a joining equilibrium for $R$ whenever $R$ has one. A rule profile
@@ -841,7 +929,7 @@ def slotJoin (R : Queue → ServiceRule) : JoiningStrategy :=
 \end{leancodedraft}
 
 \begin{proposition}[Ledger against FCFS: the joining equilibrium]\label{prop:QueueCompetition-slot-wait}
-(Our addition; not on the slides.) Under $R^{LF}$, consider an arrival in a state $x$ that can
+Under $R^{LF}$, consider an arrival in a state $x$ that can
 arise under $R^{LF}$, and let later arrivals follow any joining strategy.
 \begin{enumerate}
   \item If it joins $A$ in slot $j$, it is served at or before the $(j+1)$-th service event at

@@ -15,6 +15,8 @@ The countable probability layer used here (`PMF.E`, bounded payoffs) is
 - Build the PDF with `cd QueueCompetitionNote && latexmk` (runs the sync tool first; LuaLaTeX;
   writes `out/main.pdf`).
 - Lean: `lake build QueueCompetition`.
+- The section "Current state" of `main.tex` is written by hand: update it when drafts are
+  approved, written into the repository, or proved, and when a modelling choice is settled.
 
 **Status legend.** ✅ written and formalized · 📝 written, not yet formalized · ✅📝 partly formalized · ⏳ planned (no file yet)
 
@@ -23,7 +25,8 @@ The countable probability layer used here (`PMF.E`, bounded payoffs) is
 ```
 QueueCompetitionNote/
 ├── CONTENTS.md          this file
-├── main.tex             title, contents, file map, \input of every written file
+├── main.tex             title, current state (drafts, what is proved, open question),
+│                         contents, file map, \input of every written file
 ├── latexmkrc            LuaLaTeX, out/; runs the shared sync tool first
 ├── generated/           file map and flags (GENERATED, do not edit)
 ├── Problem.tex      ✅📝 ↔ QueueCompetition/Problem.lean   slides 12–13
@@ -35,7 +38,7 @@ QueueCompetitionNote/
 │                         queue lengths are a function of the outcome record; regeneration at
 │                         (∅, ∅); FCFS keeps B's slots in a block
 ├── HistoryPolicy.tex 📝 ↔ QueueCompetition/HistoryPolicy.lean (planned; draft compiles)
-│                         slide 13's general design: histories, history-dependent policies and
+│                         the general design: history-dependent policies and
 │                         joining, history chain, waits, equilibrium, shares; slot rules as
 │                         history-dependent policies (replay)
 └── Reduction.tex    📝 ↔ QueueCompetition/Reduction.lean (planned; statements drafted)
@@ -51,15 +54,18 @@ blocks are filled from the scratchpad drafts, not by `sync_lean.py`.
 
 ## Entries
 
-The note shows the revised Lean of the model (draft, awaiting approval) in its "Lean (draft)"
-blocks. The repository's `QueueCompetition/Problem.lean` is still the earlier version (joining
-rule as a field `QueueProblem.join`, old ledger placement) and is not shown; it is replaced when
-the revision is approved.
+`QueueCompetition/Problem.lean` holds the approved part of the model (`Queue`, `Queue.other`,
+`QueueProblem`; user, 2026-12-10), shown by `\leanref`. The rest of the model is shown in
+"Lean (draft)" blocks and added to the file as it is approved.
 
 | File | Label | Entry | Lean declaration |
 |---|---|---|---|
-| Problem | `def:QueueCompetition-problem` | Queue competition environment ⟨Q, λ⟩ | draft: `Queue`, `Queue.other`, `QueueProblem` |
+| Problem | `def:QueueCompetition-problem` | Queue competition environment ⟨Q, λ⟩ | `Queue`, `Queue.other`, `QueueProblem` (approved) |
 | Problem | `def:QueueCompetition-process` | The random process | — (continuous time; Lean models the chain at event times) |
+| Problem | `ass:QueueCompetition-ties` | Tie-breaks (i.i.d. fair coins, independent of the events) | — |
+| Problem | `ass:QueueCompetition-idle` | Idle services are lost (service capacity is perishable) | — (in Lean: the empty-queue case of `serve`) |
+| Problem | `def:QueueCompetition-history` | Histories; customers present C_q(h) (moved from HistoryPolicy) | draft: `EventRecord`, `History`, `History.numArrivals`, `History.present` |
+| Problem | `def:QueueCompetition-general-state` | States: the history as the general state; structured states | — |
 | Problem | `def:QueueCompetition-state` | Slots and states | draft: `QueueState` |
 | Problem | `def:QueueCompetition-rule` | Service rule (α, σ, ρ) | draft: `ServiceRule` |
 | Problem | `def:QueueCompetition-dynamics` | Dynamics | draft: `offer`, `arriveAt`, `serveAt`, `serve` |
@@ -88,7 +94,6 @@ the revision is approved.
 | Conservation | `prop:QueueCompetition-regeneration` | Regeneration at (∅, ∅) | draft: `state_eq_empty_of_outcomeLength_eq_zero` |
 | Conservation | `prop:QueueCompetition-fcfs-range` | FCFS keeps B's slots in a block | draft: `fcfs_B_eq_range` |
 | Conservation | `prop:QueueCompetition-length-arrive`, `-length-serve`, `-map-pure`, `-length-serve-law`, `-length-step`, `-outcome-state` | Key helpers | draft: `stateLength_arriveAt`, `stateLength_serveAt`, `PMF.map_eq_pure_of_support`, `map_stateLength_serve`, `map_stateLength_step`, `map_snd_outcomeLaw` |
-| HistoryPolicy | `def:QueueCompetition-history` | Histories | draft: `EventRecord`, `History`, `History.numArrivals`, `History.present` |
 | HistoryPolicy | `def:QueueCompetition-policy` | History-dependent policy | draft: `HistoryPolicy` |
 | HistoryPolicy | `def:QueueCompetition-history-joining` | History-dependent joining strategy | draft: `HistoryJoiningStrategy` |
 | HistoryPolicy | `def:QueueCompetition-history-chain` | History chain and history law | draft: `historyServe`, `QueueProblem.historyStep`, `.historyLawFrom`, `.historyLaw` |

@@ -3,9 +3,10 @@
 \label{sec:QueueCompetition-history}
 \filemap{QueueCompetitionNote/HistoryPolicy.tex}{QueueCompetition/HistoryPolicy.lean}{}
 
-Slide 13 of \cite{QueueSlides} says that a queue ``may in general be an arbitrary
-history-dependent policy selecting who to serve'', and then restricts attention to the slot rules
-of Definition~\ref{def:QueueCompetition-rule}. This section sets up the general design. It gives
+Section~\ref{file:QueueCompetitionNote/Problem.tex} restricts each queue to a service rule
+(Definition~\ref{def:QueueCompetition-rule}), which sees only the current slots. In general a
+queue may use any history-dependent policy to choose whom to serve. This section sets up that
+general design. It gives
 the definitions needed to state the reduction theorem of
 Section~\ref{sec:QueueCompetition-reduction}. The customers, the payoffs and the equilibrium
 notions are those of Section~\ref{file:QueueCompetitionNote/Problem.tex}, with histories in
@@ -18,59 +19,9 @@ proofs (no \texttt{sorry}). The Lean file also contains two lemmas; they are sta
 Section~\ref{sec:QueueCompetition-reduction} (Lemma~\ref{lem:QueueCompetition-bijOn}), where
 they are used.
 
-\subsection{Histories}
-
-\begin{definition}[Histories]\label{def:QueueCompetition-history}
-Number the customers $0, 1, 2, \ldots$ in order of arrival. An \emph{event record} is one of
-\begin{enumerate}
-  \item $(\mathrm{Arr}, q)$: an arrival that joined queue $q$;
-  \item $(\mathrm{Svc}_q, i)$: a service event at $q$ that served customer $i$;
-  \item $(\mathrm{Svc}_q, \varnothing)$: a service event at $q$ when $q$ was empty (it does
-        nothing).
-\end{enumerate}
-A \emph{history} $h$ is the finite list of the event records so far, newest first; the empty
-history $[\,]$ is the start. The set $\mathcal{H}$ of histories is countable. For a history $h$:
-\begin{itemize}
-  \item $a(h)$ is the number of arrivals in $h$, which is also the number of the next customer
-        to arrive;
-  \item $C_q(h)$ is the set of customers present at $q$: those who joined $q$ and have not been
-        served. An arrival joining $q$ adds customer $a(h)$; $(\mathrm{Svc}_q, i)$ removes $i$;
-        other records leave $C_q$ unchanged.
-\end{itemize}
-Lists that no play can produce, such as serving a customer who is not present, are histories
-too. They never arise (Definition~\ref{def:QueueCompetition-history-arise}), and every statement
-is made on histories that can arise, just as \texttt{QueueState} contains states that never
-arise.
-\end{definition}
-\leandraft{EventRecord}{QueueCompetition/HistoryPolicy.lean}
-\begin{leancodedraft}
-inductive EventRecord : Type
-  | arr : Queue → EventRecord
-  | svc : Queue → Option ℕ → EventRecord
-  deriving DecidableEq
-\end{leancodedraft}
-\leandraft{History}{QueueCompetition/HistoryPolicy.lean}
-\begin{leancodedraft}
-abbrev History : Type := List EventRecord
-\end{leancodedraft}
-\leandraft{History.numArrivals}{QueueCompetition/HistoryPolicy.lean}
-\begin{leancodedraft}
-def History.numArrivals : History → ℕ
-  | [] => 0
-  | EventRecord.arr _ :: h => History.numArrivals h + 1
-  | EventRecord.svc _ _ :: h => History.numArrivals h
-\end{leancodedraft}
-\leandraft{History.present}{QueueCompetition/HistoryPolicy.lean}
-\begin{leancodedraft}
-def History.present : History → Queue → Finset ℕ
-  | [], _ => ∅
-  | EventRecord.arr q' :: h, q =>
-      if q' = q then insert (History.numArrivals h) (History.present h q)
-      else History.present h q
-  | EventRecord.svc q' (some i) :: h, q =>
-      if q' = q then Finset.erase (History.present h q) i else History.present h q
-  | EventRecord.svc _ none :: h, q => History.present h q
-\end{leancodedraft}
+Histories $h \in \mathcal{H}$ and the customers present $C_q(h)$ are defined in
+Section~\ref{file:QueueCompetitionNote/Problem.tex}
+(Definition~\ref{def:QueueCompetition-history}).
 
 \subsection{The design}
 

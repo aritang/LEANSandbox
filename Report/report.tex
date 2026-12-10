@@ -200,7 +200,7 @@ better slots free.
 \end{itemize}
 
 % =============================================================================================
-\section{Three formalization choices}\label{sec:choices}
+\section{Two formalization choices}\label{sec:choices}
 
 \subsection{Distributions: build my own, or use Mathlib's?}
 
@@ -237,42 +237,13 @@ instead. Each case below forced an explicit modelling decision.
         when no equilibrium exists.
   \item \textbf{Subtraction on $\mathbb{N}$.} $0 - 1 = 0$. FCFS relabels slot $k$ as $k - 1$,
         so this relabelling sends both 0 and 1 to 0. That broke my first condition on service
-        rules, ``the relabelling is one-to-one'' (Section~\ref{sec:fields}).
+        rules, ``the relabelling is one-to-one''. The condition now asks only for one-to-one on
+        the slots that remain after a service.
   \item \textbf{Limits.} A queue's long-run share of arrivals need not converge. Rather than
         a limit that may not exist, the Lean model uses lower and upper shares ($\liminf$ and
         $\limsup$), which always do. A best response is defined with them: its lower share must
         be at least every alternative's upper share.
 \end{itemize}
-
-\subsection{Proofs stored inside definitions}\label{sec:fields}
-
-A service rule is not just three functions. It is a structure that also carries the proofs that
-they make sense (draft, not yet approved):
-\begin{plaincode}
-structure ServiceRule : Type where
-  place : Finset ℕ → Finset ℕ → ℕ
-  place_free : ∀ (S S' : Finset ℕ), place S S' ∉ S
-  select : Finset ℕ → Finset ℕ → PMF ℕ
-  select_occupied : ∀ (S S' : Finset ℕ), Finset.Nonempty S →
-    ∀ k : ℕ, k ∈ PMF.support (select S S') → k ∈ S
-  reassign : Finset ℕ → Finset ℕ → ℕ → ℕ
-  reassign_injOn : ∀ (S S' : Finset ℕ), Finset.Nonempty S →
-    ∀ k : ℕ, k ∈ PMF.support (select S S') →
-      Set.InjOn (reassign (Finset.erase S k) S') (↑(Finset.erase S k) : Set ℕ)
-\end{plaincode}
-So every value of type \lean{ServiceRule} is a valid rule:
-\begin{itemize}
-  \item an arrival gets a free slot;
-  \item the queue serves an occupied slot;
-  \item no two waiting customers end up in the same slot.
-\end{itemize}
-Every theorem about service rules can use these facts without assuming them again.
-
-The price is that each concrete rule must supply the proofs, and that is where the modelling
-error surfaced. FCFS could not prove one-to-one relabelling on all of $\mathbb{N}$, because of
-$0 - 1 = 0$. The field now asks only for what is needed: one-to-one on the slots that remain
-after the served customer leaves. The ledger rule reuses FCFS's proofs and replaces only the
-placement: \lean{{ ServiceRule.fcfs with place := … }}.
 
 % =============================================================================================
 \section{Workflow and trust}\label{sec:workflow}

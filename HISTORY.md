@@ -5,6 +5,24 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Section 2.3 removed (user: "Proofs stored inside definitions — doesn't make sense at all")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`:
+  - Removed §2.3 "Proofs stored inside definitions" (the draft `ServiceRule` structure and its
+    explanation).
+  - Section 2 is now "Two formalization choices" (distributions; junk values).
+  - The ℕ-subtraction bullet no longer points to §2.3. It now says that the condition asks only
+    for one-to-one on the slots that remain after a service.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 7 pages.
+
+---
+
 ## 2026-12-10 — Report: Section 1 retitled (user)
 
 **Definitions:** none (Lean unchanged).

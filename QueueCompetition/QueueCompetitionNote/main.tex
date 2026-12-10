@@ -2,11 +2,12 @@
 % The style (environments, macros, Lean blocks) is shared with the information-economics note.
 \input{../../NoteTools/preamble}
 
-% --- Draft Lean (not in the repository yet, awaiting approval). Header \leandraft{name}{planned
+% --- Draft Lean (awaiting approval; library QueueCompetitionDrafts, in
+% QueueCompetition/QueueCompetitionDrafts/). Header \leandraft{name}{planned
 % file}; blue leancodedraft = compiles with complete proofs; purple leancodeplanned = statement
 % compiles, but its proof is `sorry` or uses a result whose proof is `sorry`; green
 % leancodeapproved = draft carrying the mark `-- APPROVED (user, date)`, not yet written. These blocks are
-% filled from the draft files by a separate script, not by sync_lean.py; once approved and
+% filled from the draft files by NoteTools/fill_drafts.py, not by sync_lean.py; once approved and
 % written, each becomes a \leanref + leancode block. Keep the section "Current state" below up
 % to date when drafts are approved, written or proved.
 \newtcolorbox{leanboxdraft}{colback=blue!4, colframe=blue!50!black, boxrule=0.6pt, arc=1pt,
@@ -36,33 +37,36 @@ file map after the contents lists these Lean files; the map of all files, writte
 is \nolinkurl{QueueCompetition/QueueCompetitionNote/CONTENTS.md}. Each formalized entry is followed by its Lean
 declaration: definitions in full, theorems as statements (proofs omitted).
 
-\medskip\noindent Lean blocks are of two kinds. Lean code in the repository is copied into the
-note by \nolinkurl{NoteTools/sync_lean.py}, which also writes the file map and the flags,
-so these always match the code; a block is green once its declaration is approved. Lean code
-that is drafted but not approved yet, and so not in the repository, is shown under ``Lean
-(draft)'': in a blue box if it compiles with complete proofs, in a purple box if the statement
-compiles but its proof is \texttt{sorry} or uses a result whose proof is \texttt{sorry}, and in
-a green box once it is approved but not yet written into the repository. The file map and the
-flags count only code in the repository.
+\medskip\noindent Lean blocks are of two kinds. Lean code of the library
+\texttt{QueueCompetitionLean} is copied into the note by \nolinkurl{NoteTools/sync_lean.py},
+which also writes the file map and the flags, so these always match the code; a block is green
+once its declaration is approved. Lean code that is drafted but not approved yet lives in the
+separate library \texttt{QueueCompetitionDrafts} (\path{QueueCompetition/QueueCompetitionDrafts/}),
+which the approved library never imports. It is copied into the note by
+\nolinkurl{NoteTools/fill_drafts.py} and shown under ``Lean (draft)'': in a blue box if it
+compiles with complete proofs, in a purple box if the statement compiles but its proof is
+\texttt{sorry} or uses a result whose proof is \texttt{sorry}, and in a green box once it is
+approved but not yet moved into the library. The file map and the flags count only code in the
+library.
 
 \medskip\noindent The state space is countable, so distributions are Mathlib's probability mass
 functions \texttt{PMF}. The countable layer used here (the expectation \texttt{PMF.E} and
 bounded payoffs) belongs to the information-economics library \texttt{CommHypLean}, file
 \path{CommHyp/CommHypLean/Countable/Distribution.lean}, and is described in its note \cite{InfoEconNote}.
 
-% --- Current state: update when drafts are approved, written into the repository, or proved. --
+% --- Current state: update when drafts are approved, moved into the library, or proved. -------
 \section*{Current state (10 December 2026)}
 \addcontentsline{toc}{part}{Current state}
 
-\noindent\textbf{Repository.} Of the four Lean files that this note mirrors, only
-\path{QueueCompetition/QueueCompetitionLean/Problem.lean} exists in the repository. It holds the three approved
+\noindent\textbf{Library.} Of the four Lean files that this note mirrors, only
+\path{QueueCompetition/QueueCompetitionLean/Problem.lean} exists in the library. It holds the three approved
 declarations \texttt{Queue}, \texttt{Queue.other} and \texttt{QueueProblem}, the Lean blocks of
 Definition~\ref{def:QueueCompetition-problem} (green). The rest of the model is added to it as it
 is approved. So the file map counts one formalized entry, and the flags list none.
 
 \medskip\noindent\textbf{Drafts.} Every other Lean block of this note is a draft, not approved
-yet. The draft files are kept outside the repository until approved, and they compile together
-with the approved code. A result counts as proved if neither its proof nor any result it uses
+yet. The draft files form a separate library, \texttt{QueueCompetitionDrafts}, which the approved
+one never imports; they compile with \texttt{lake build QueueCompetitionDrafts}. A result counts as proved if neither its proof nor any result it uses
 contains \texttt{sorry}.
 
 \medskip\noindent

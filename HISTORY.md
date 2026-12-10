@@ -5,6 +5,87 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: final-pass fixes (user: "fix the inconsistency — summary is correct"; "cite the exact script (like auto pull, not an AI pull)"; "YES fix the overclaim"; "Reference it")
+
+**Definitions:** none (see the two entries below for Lean).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`:
+  - §1.2 is titled "(model in Lean; theorem stated, proof to be revised)", and the reduction
+    bullet reads "(stated in Lean with `sorry`; proof to be revised)", as in the Summary.
+    Conservation: "(proved in Lean; drafts awaiting my review)".
+  - Section 3, part 3 names `NoteTools/sync_lean.py`: on every build it copies each declaration
+    *the note refers to* (was "every Lean declaration") from the Lean source. It says that this
+    is an automatic copy by the script, not by AI, that the drafts are copied by
+    `NoteTools/fill_drafts.py`, and that the script lists unmentioned declarations.
+  - Figure 1 is now referenced in §1.1.
+  - Both figures re-extracted from the rebuilt note. Figure 2's `FinDist.map` box is green; the
+    caption is updated ("Green boxes are approved declarations; grey is a quote from Mathlib").
+  - The file tree lists `QueueCompetitionDrafts/`.
+- Not changed (user): the author placeholder (later), part 1 of Section 3.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 6 pages.
+
+---
+
+## 2026-12-10 — `FinDist` approved (user: "APPROVE all the FinDist")
+
+**Definitions:** unchanged; approval marks added (comment lines only).
+
+**Propositions:** unchanged; approval marks added.
+
+**Misc:**
+- `CommHyp/CommHypLean/FinDist.lean`: the mark `-- APPROVED (user, 2026-12-10)` sits above
+  every declaration (the structure `FinDist`; `pure`, `bind`, `map`, `E`, `pi`, `prod`; the six
+  notations; the monad laws; `pi_update_bind` and its helpers) and above the file's first
+  `variable` line. That is 29 marks. With this, all 20 definitions behind the statement of
+  `revelation_principle_iff` are approved.
+- `NoteTools/sync_lean.py`: a notation keeps its own approval mark and is still shown in the box
+  of the definition above it (the copy steps over the mark).
+- `CommHyp/CommHypNote/FinDist.tex`: its 8 Lean boxes are green; content unchanged.
+
+**Status:** `lake build` passes. `sync_lean.py --check` is OK for both notes, and the note builds
+with no warnings.
+
+---
+
+## 2026-12-10 — Queue drafts in the repository, as a separate library (user: "put the drafts in the repository (main)")
+
+**Definitions:** none approved or changed. The drafts, unapproved, are now in the repository
+apart from the library: `QueueCompetition/QueueCompetitionDrafts/` holds `Problem.lean` (was
+the scratchpad `phase1/Base_v3.lean`), `Conservation.lean`, `HistoryPolicy.lean` and
+`Reduction.lean`.
+
+**Propositions:** none changed. In the drafts: 14 declarations use `sorry` and 15 depend on one
+(`#print axioms`), as the note says.
+
+**Misc:**
+- New library `QueueCompetitionDrafts`:
+  - `srcDir = "QueueCompetition"`; root `QueueCompetition/QueueCompetitionDrafts.lean`, with a
+    module docstring saying what the drafts are.
+  - Not a default target: plain `lake build` still builds only approved code. Build it with
+    `lake build QueueCompetitionDrafts`; it compiles.
+  - The drafts import each other (`QueueCompetitionDrafts.Problem`, …). The library
+    `QueueCompetitionLean` never imports them.
+- New `NoteTools/fill_drafts.py`, moved from the session scratchpad. It fills the queue note's
+  draft boxes from the drafts and decides purple boxes by running `#print axioms` (via
+  `lake env lean`) on every draft name. `--check` reports OK: no box changed.
+- Queue note: every sentence that said the drafts are "outside the repository" or "not in the
+  repository yet" now names the library `QueueCompetitionDrafts`. Changed: `main.tex` (comments,
+  the paragraph on the kinds of Lean blocks, "Current state"), the Status paragraphs of
+  `Conservation.tex`, `HistoryPolicy.tex`, `Reduction.tex` and `Problem.tex` ("in the library"),
+  and `CONTENTS.md` (how to build and fill the drafts).
+- `README.md` (layout, NoteTools) and `CLAUDE.md` (Toolchain) describe the drafts library and
+  `fill_drafts.py`.
+- Committed on `main`.
+
+**Status:** `lake build` and `lake build QueueCompetitionDrafts` pass. `fill_drafts.py --check`
+is OK, `sync_lean.py --check` is OK, and the queue note builds with no warnings.
+
+---
+
 ## 2026-12-10 — Report: slides in the file tree (user: "add the slides line to the report tree")
 
 **Definitions:** none (Lean unchanged).

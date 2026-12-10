@@ -15,6 +15,7 @@ import Mathlib.Tactic.NormNum.Basic
 open Classical
 noncomputable section
 
+-- APPROVED (user, 2026-12-10)
 /-- `FinDist α` is a probability distribution on `α`: `w a` is the probability of `a`.
 
 `@[ext]`: two distributions with the same `w` are equal. -/
@@ -26,8 +27,10 @@ structure FinDist (α : Type) [Fintype α] where
 
 namespace FinDist
 
+-- APPROVED (user, 2026-12-10)
 variable {α β γ : Type} [Fintype α] [Fintype β] [Fintype γ]
 
+-- APPROVED (user, 2026-12-10)
 /-- `pure a` returns the point distribution at `a`. -/
 def pure (a : α) : FinDist α where
   w := fun (b : α) => if b = a then 1 else 0
@@ -36,6 +39,7 @@ def pure (a : α) : FinDist α where
     split_ifs <;> norm_num
   sum_one := by simp
 
+-- APPROVED (user, 2026-12-10)
 /-- `bind μ f`, for `μ : FinDist α` and `f : α → FinDist β`, returns the distribution of `b` when `a` is drawn from `μ` and then `b` from `f a`. -/
 def bind (μ : FinDist α) (f : α → FinDist β) : FinDist β where
   w := fun (b : β) => ∑ a : α, μ.w a * (f a).w b
@@ -52,27 +56,34 @@ def bind (μ : FinDist α) (f : α → FinDist β) : FinDist β where
     simp only [h]
     exact μ.sum_one
 
+-- APPROVED (user, 2026-12-10)
 /-- `μ >>= f`, for `μ : FinDist α` and `f : α → FinDist β`, is `bind μ f : FinDist β`. -/
 notation:55 μ:55 " >>= " f:56 => FinDist.bind μ f
 
+-- APPROVED (user, 2026-12-10)
 /-- `g ⊚ f`, for `f : α → FinDist β` and `g : β → FinDist γ`, is the function `α → FinDist γ` that sends `a` to `f a >>= g`. -/
 notation:60 g:61 " ⊚ " f:61 => fun a => FinDist.bind (f a) g
 
+-- APPROVED (user, 2026-12-10)
 /-- `map f μ`, for `f : α → β` and `μ : FinDist α`, returns the distribution of `f a` when `a` is drawn from `μ`. -/
 def map (f : α → β) (μ : FinDist α) : FinDist β :=
   FinDist.bind μ (fun (a : α) => FinDist.pure (f a))
 
+-- APPROVED (user, 2026-12-10)
 /-- `f <$> μ`, for `f : α → β` and `μ : FinDist α`, is `map f μ : FinDist β`. -/
 notation:100 f:101 " <$> " μ:100 => FinDist.map f μ
 
 
+-- APPROVED (user, 2026-12-10)
 /-- `E μ g` returns the expected value of `g : α → ℝ` under `μ`. -/
 def E (μ : FinDist α) (g : α → ℝ) : ℝ :=
   ∑ a : α, μ.w a * g a
 
+-- APPROVED (user, 2026-12-10)
 /-- `𝔼[g ; μ]`, for `g : α → ℝ` and `μ : FinDist α`, is `E μ g : ℝ`. -/
 notation "𝔼[" g " ; " μ "]" => FinDist.E μ g
 
+-- APPROVED (user, 2026-12-10)
 /-- `pi μ` returns the independent product of the distributions `μ i`, a distribution on profiles `∀ i, X i`. -/
 def pi
     {ι : Type} [Fintype ι] {X : ι → Type} [∀ i : ι, Fintype (X i)]
@@ -89,9 +100,11 @@ def pi
     simp only [h]
     exact Finset.prod_const_one
 
+-- APPROVED (user, 2026-12-10)
 /-- `⨂ μ`, for `μ : ∀ i, FinDist (X i)`, is `pi μ : FinDist (∀ i, X i)`. -/
 notation "⨂ " μ:max => FinDist.pi μ
 
+-- APPROVED (user, 2026-12-10)
 /-- `prod μ ν` returns the independent product of `μ` and `ν`, a distribution on pairs `α × β`. -/
 def prod (μ : FinDist α) (ν : FinDist β) : FinDist (α × β) where
   w := fun (p : α × β) => μ.w p.1 * ν.w p.2
@@ -104,6 +117,7 @@ def prod (μ : FinDist α) (ν : FinDist β) : FinDist (α × β) where
     simp only [h]
     exact μ.sum_one
 
+-- APPROVED (user, 2026-12-10)
 /-- `μ ⊗ ν`, for `μ : FinDist α` and `ν : FinDist β`, is `prod μ ν : FinDist (α × β)`. -/
 notation:70 μ:70 " ⊗ " ν:71 => FinDist.prod μ ν
 
@@ -115,6 +129,7 @@ notation:70 μ:70 " ⊗ " ν:71 => FinDist.prod μ ν
 
 
 
+-- APPROVED (user, 2026-12-10)
 /--
 `bind_assoc`
 
@@ -136,6 +151,7 @@ lemma bind_assoc
   rw [Finset.sum_comm]
   simp only [mul_assoc]
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `bind_comm`:
 - μ : FinDist α
 - ν : FinDist β
@@ -158,17 +174,20 @@ lemma bind_comm
   -- Step 4: reorder the products so the two sides match.
   simp only [mul_left_comm]
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `pure_bind`: for a point `a : α` and `f : α → FinDist β`, `pure a >>= f = f a`. -/
 lemma pure_bind (a : α) (f : α → FinDist β) : FinDist.pure a >>= f = f a := by
   -- Two distributions are equal if they give every point the same weight.
   ext b
   simp [FinDist.bind, FinDist.pure]
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `map_id'`: mapping `μ` by the identity function gives `μ`. -/
 lemma map_id' (μ : FinDist α) : (fun (a : α) => a) <$> μ = μ := by
   ext b
   simp [FinDist.map, FinDist.bind, FinDist.pure]
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `pi_pure`: the product of the point distributions at `x i` is the point distribution at `x`. -/
 lemma pi_pure
     {ι : Type} [Fintype ι] {X : ι → Type} [∀ i : ι, Fintype (X i)]
@@ -179,6 +198,7 @@ lemma pi_pure
   rw [Finset.prod_ite_zero]
   simp [funext_iff]
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `bind_map`:
 - f : α → β
 - μ : FinDist α
@@ -195,6 +215,7 @@ lemma bind_map
   simp only [FinDist.pure_bind]
   rfl
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `map_bind`:
 - f : β → γ
 - μ : FinDist α
@@ -214,6 +235,7 @@ lemma map_bind
   -- Step 3: both sides now agree by unfolding `map` (definitional equality).
   rfl
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `map_map`:
 - f : α → β
 - g : β → γ
@@ -233,6 +255,7 @@ lemma map_map
   -- Step 3: both sides are `μ >>= (fun a ↦ pure (g (f a)))` after unfolding `∘` and `map`.
   rfl
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `prod_bind`:
 - μ : FinDist α
 - ν : FinDist β
@@ -264,6 +287,7 @@ Notation used below, for a player `i`:
 - `(Equiv.piSplitAt i X).symm (x, r)` is the full profile with `x` for player `i` and `r` for everyone else ("`(x, s_{-i})`").
 -/
 
+-- APPROVED (user, 2026-12-10)
 /-- `_sum_pi_split` (bookkeeping): a sum over profiles `s` is a double sum over `x = s_i` and `r = s_{-i}`.
 
 ⊢ ∑ s, f s = ∑ x, ∑ r, f (x, r) -/
@@ -275,6 +299,7 @@ lemma _sum_pi_split
           f ((Equiv.piSplitAt i X).symm (x, r)) := by
   rw [← (Equiv.piSplitAt i X).symm.sum_comp, Fintype.sum_prod_type]
 
+-- APPROVED (user, 2026-12-10)
 /-- `_pi_weight_split` (bookkeeping): the weight of `(x, r)` under `⨂ μ` is `μ_i(x) * μ_{-i}(r)`.
 
 ⊢ (⨂ μ)(x, r) = μ_i(x) * ∏_{j ≠ i} μ_j(r_j) -/
@@ -289,6 +314,7 @@ lemma _pi_weight_split
   · simp
   · exact Finset.prod_congr rfl (fun j _ => by simp [j.2])
 
+-- APPROVED (user, 2026-12-10)
 /-- `_pi_update_weight_split` (bookkeeping): the weight of `(x, r)` under `⨂ (ν, μ_{-i})` is `ν(x) * μ_{-i}(r)`.
 
 ⊢ (⨂ (Function.update μ i ν))(x, r) = ν(x) * ∏_{j ≠ i} μ_j(r_j) -/
@@ -303,6 +329,7 @@ lemma _pi_update_weight_split
   · simp
   · exact Finset.prod_congr rfl (fun j _ => by rw [Function.update_of_ne j.2])
 
+-- APPROVED (user, 2026-12-10)
 /-- `_update_split` (bookkeeping): putting `x` in slot `i` of `(y, r)` gives `(x, r)`.
 
 ⊢ Function.update (y, r) i x = (x, r) -/
@@ -316,6 +343,7 @@ lemma _update_split
   · subst h; simp
   · simp [h]
 
+-- APPROVED (user, 2026-12-10)
 /-- `_sum_out` (algebra): summing out a variable drawn from a distribution `μ`.
 
 ⊢ ∑ a, ∑ b, μ(a) * g(b) = ∑ b, g(b) -/
@@ -324,6 +352,7 @@ lemma _sum_out (μ : FinDist α) (g : β → ℝ) :
   simp only [← Finset.mul_sum]
   rw [← Finset.sum_mul, μ.sum_one, one_mul]
 
+-- APPROVED (user, 2026-12-10)
 /-- lemma `pi_update_bind`:
 - μ : ∀ j, FinDist (X j) -- A mixed strategy profile
 - i : ι -- fix agent i

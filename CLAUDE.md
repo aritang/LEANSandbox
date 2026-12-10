@@ -37,5 +37,8 @@ Each problem has one folder with its Lean library and its note, mirrored file by
   `CommHyp/CommHypNote/` (build with `cd CommHyp/CommHypNote && latexmk`).
 - `QueueCompetition/`: library `QueueCompetitionLean` (`QueueCompetition/QueueCompetitionLean/`,
   `lake build QueueCompetitionLean`); note `QueueCompetition/QueueCompetitionNote/` (build with
-  `cd QueueCompetition/QueueCompetitionNote && latexmk`).
-- `NoteTools/`: the notes' shared preamble and `sync_lean.py`.
+  `cd QueueCompetition/QueueCompetitionNote && latexmk`). Drafts not yet approved live in the
+  separate library `QueueCompetitionDrafts` (`QueueCompetition/QueueCompetitionDrafts/`; not a
+  default target, `lake build QueueCompetitionDrafts`), never imported by `QueueCompetitionLean`;
+  `python3 NoteTools/fill_drafts.py` copies them into the note.
+- `NoteTools/`: the notes' shared preamble, `sync_lean.py` and `fill_drafts.py`.

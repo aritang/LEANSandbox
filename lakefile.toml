@@ -33,3 +33,9 @@ globs = ["CommHypLean.*"]
 name = "QueueCompetitionLean"
 srcDir = "QueueCompetition"
 globs = ["QueueCompetitionLean.*"]
+
+# Drafts awaiting approval: not a default target; `lake build QueueCompetitionDrafts`.
+[[lean_lib]]
+name = "QueueCompetitionDrafts"
+srcDir = "QueueCompetition"
+globs = ["QueueCompetitionDrafts.*"]

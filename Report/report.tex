@@ -97,6 +97,7 @@ LEANSandbox/
 │   └── CommHypSlides/              presentation slides
 ├── QueueCompetition/               competing queues
 │   ├── QueueCompetitionLean/       Lean library
+│   ├── QueueCompetitionDrafts/     Lean drafts awaiting approval
 │   └── QueueCompetitionNote/       LaTeX note mirroring QueueCompetitionLean/
 ├── NoteTools/                      shared by the two notes
 ├── CLAUDE.md                       rules for Claude Code
@@ -154,7 +155,8 @@ gains nothing. The converse is immediate.
 
 In Lean the work is the probability bookkeeping. The key lemma, \lean{FinDist.pi_update_bind},
 splits one player's draw off an independent product. The code is in
-\path{CommHyp/CommHypLean/Revelation.lean}, with commented proof steps.
+\path{CommHyp/CommHypLean/Revelation.lean}, with commented proof steps. Figure~\ref{fig:revelation}
+shows how the note presents the theorem.
 
 \begin{figure}[ht]
   \centering
@@ -164,7 +166,7 @@ splits one player's draw off an independent product. The code is in
   \label{fig:revelation}
 \end{figure}
 
-\subsection{Competing queues (model in Lean, theorem on paper)}
+\subsection{Competing queues (model in Lean; theorem stated, proof to be revised)}
 
 Two queues, $A$ and $B$, each serve at rate~1, and customers arrive at rate $\lambda < 2$. Each
 queue announces a \emph{service rule}. The rule says:
@@ -184,13 +186,13 @@ the other queue uses FCFS? The answer is not known. One candidate that has been 
 \emph{ledger rule}: it offers the worst free slot that still beats FCFS's offer, and keeps the
 better slots free.
 \begin{itemize}
-  \item \emph{Conservation} (proved in Lean). Whatever the rules, the queue lengths are a fixed
+  \item \emph{Conservation} (proved in Lean; drafts awaiting my review). Whatever the rules, the queue lengths are a fixed
         function of the record of events and joins. So when both queues are empty, the system
         has forgotten its past, and FCFS's slots always form a block.
   \item \emph{Ledger against FCFS} (on paper; Lean statement with \lean{sorry}). In
         equilibrium, customers compare the two offered slots. The waits at the two queues are
         ordered by first-order stochastic dominance.
-  \item \emph{Reduction to slot rules} (on paper; Lean statements with \lean{sorry}).
+  \item \emph{Reduction to slot rules} (stated in Lean with \lean{sorry}; proof to be revised).
         \begin{itemize}
           \item \emph{The theorem.} A history-dependent policy has the same outcome as some slot
                 rule, for every behaviour of the customers, if and only if it depends on the
@@ -268,18 +270,22 @@ Lean is either marked approved, with the comment \lean{-- APPROVED (user, date)}
 which means not yet approved. Claude Code is also configured (in \path{CLAUDE.md}) to write
 readable Lean: binder types written out, names in full, and commented proof steps.
 
-\paragraph{3. Natural language against code.} Each \LaTeX\ note file mirrors one Lean file. A
-script copies every Lean declaration into the note, under the result it formalizes, and colours
-it: green once approved, red if missing, orange if it contains \lean{sorry}. So the note cannot
-misquote the code, and reviewing means reading the mathematics with its Lean statement beside it
-(Figure~\ref{fig:columns}).
+\paragraph{3. Natural language against code.} Each \LaTeX\ note file mirrors one Lean file. On
+every build of a note, the Python script \path{NoteTools/sync_lean.py} copies each Lean
+declaration that the note refers to from the Lean source into the note, under the result it
+formalizes: definitions in full, theorems as statements. This is an automatic copy made by the
+script, not by AI (the queue note's drafts are copied the same way, by
+\path{NoteTools/fill_drafts.py}). The script colours each box: green once approved, red if
+missing, orange if it contains \lean{sorry}. It also lists the Lean declarations that the note
+does not mention. So the note cannot misquote the code, and reviewing means reading the
+mathematics with its Lean statement beside it (Figure~\ref{fig:columns}).
 
 \begin{figure}[ht]
   \centering
   \fbox{\includegraphics[width=0.88\linewidth, trim=40 30 40 499, clip]{figures/note-two-columns.pdf}}
-  \caption{Part I of the note (page 6). Left: finite distributions (\lean{FinDist.map}, not
-    yet approved). Right: Mathlib's \lean{PMF.map} and the bridge result
-    \lean{FinDist.toPMF_map} (approved).}
+  \caption{Part I of the note (page 6). Left: finite distributions (\lean{FinDist.map}).
+    Right: Mathlib's \lean{PMF.map} and the bridge result \lean{FinDist.toPMF_map}. Green boxes
+    are approved declarations; grey is a quote from Mathlib.}
   \label{fig:columns}
 \end{figure}
 

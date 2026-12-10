@@ -19,7 +19,7 @@ models the states of the queues at the successive events, which form a Markov ch
 (\S\ref{sec:QueueCompetition-chain}), and in Lean a queue's payoff is measured by its lower and upper arrival shares in this chain (Definition~\ref{def:QueueCompetition-share}). Proposition~\ref{prop:QueueCompetition-uniformization}, proved on paper and not in Lean, shows that both shares equal the payoff of Definition~\ref{def:QueueCompetition-payoff}, expressed as a share of arrivals, when the average along the chain of the probability that an arrival joins the queue converges almost surely to a number. The states form a countably infinite set (pairs of finite sets of occupied slots, Definition~\ref{def:QueueCompetition-state}), so distributions in Lean are Mathlib's probability mass functions $\mathrm{PMF}$. In the text, $\mathrm{PMF}(Y)$ denotes the set of probability distributions on a countable set $Y$.
 
 \medskip\noindent\textbf{Status.} The three Lean blocks of
-Definition~\ref{def:QueueCompetition-problem} are approved and in the repository (green). The
+Definition~\ref{def:QueueCompetition-problem} are approved and in the library (green). The
 rest of the Lean code of this section is a draft awaiting approval. Blue boxes compile with complete proofs; a proof inside a definition is shown
 as \texttt{by ⋯}. The three purple boxes after
 Proposition~\ref{prop:QueueCompetition-slot-wait} are explained there.

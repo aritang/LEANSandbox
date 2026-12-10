@@ -59,12 +59,17 @@ LEANSandbox/
 │   ├── QueueCompetitionLean.lean  # root of the QueueCompetitionLean library
 │   ├── QueueCompetitionLean/      # Lean, modules QueueCompetitionLean.*; imports CommHypLean's
 │   │   └── Problem.lean           #   countable layer (PMF.E)
+│   ├── QueueCompetitionDrafts.lean, QueueCompetitionDrafts/
+│   │                              # drafts awaiting approval: separate library, not a default
+│   │                              #   target (`lake build QueueCompetitionDrafts`); never imported
+│   │                              #   by QueueCompetitionLean
 │   └── QueueCompetitionNote/      # LaTeX note: Y.tex mirrors QueueCompetitionLean/Y.lean
 │       ├── CONTENTS.md, main.tex  #   build: cd QueueCompetition/QueueCompetitionNote && latexmk
 │       └── Problem.tex, Conservation.tex, HistoryPolicy.tex, Reduction.tex
 ├── NoteTools/               # shared by both notes
 │   ├── preamble.tex         #   environments, macros, `leancode` blocks
-│   └── sync_lean.py         #   copies Lean statements into a note, writes its file map and flags
+│   ├── sync_lean.py         #   copies Lean statements into a note, writes its file map and flags
+│   └── fill_drafts.py       #   copies the queue drafts into the queue note (blue/purple boxes)
 ├── reference/               # reference material (read-only sources)
 │   ├── ref-information_econ_lectures/
 │   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics (local only)

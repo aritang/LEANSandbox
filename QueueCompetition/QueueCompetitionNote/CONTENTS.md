@@ -14,9 +14,10 @@ The countable probability layer used here (`PMF.E`, bounded payoffs) is
   or any new note file (`--check` only reports, exit status 1 if anything is out of date).
 - Build the PDF with `cd QueueCompetition/QueueCompetitionNote && latexmk` (runs the sync tool first; LuaLaTeX;
   writes `out/main.pdf`).
-- Lean: `lake build QueueCompetitionLean`.
+- Lean: `lake build QueueCompetitionLean`. Drafts: `lake build QueueCompetitionDrafts`, then
+  `python3 NoteTools/fill_drafts.py` (`--check` only reports).
 - The section "Current state" of `main.tex` is written by hand: update it when drafts are
-  approved, written into the repository, or proved, and when a modelling choice is settled.
+  approved, moved into the library, or proved, and when a modelling choice is settled.
 
 **Status legend.** ✅ written and formalized · 📝 written, not yet formalized · ✅📝 partly formalized · ⏳ planned (no file yet)
 
@@ -50,7 +51,8 @@ QueueCompetition/QueueCompetitionNote/
 needed to state the main result, then the main result (note statement + Lean reference), then
 the key helper lemmas. Drafted Lean that is not approved yet is shown under "Lean (draft)" in a
 blue box (compiles, complete proofs) or a purple box (statement compiles, proof `sorry`); these
-blocks are filled from the scratchpad drafts, not by `sync_lean.py`.
+blocks are filled by `NoteTools/fill_drafts.py` from the drafts in
+`QueueCompetition/QueueCompetitionDrafts/` (library `QueueCompetitionDrafts`), not by `sync_lean.py`.
 
 ## Entries
 

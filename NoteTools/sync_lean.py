@@ -146,10 +146,12 @@ def extract(lines, kind, i):
     # Definitions: elide tactic proofs of side conditions (`... by` + deeper-indented lines
     # becomes `... by ⋯`), and drop full-line comments inside them.
     body = elide_proofs(body)
-    # Append notations declared right after (skipping their docstrings).
+    # Append notations declared right after (skipping their approval marks and docstrings).
     while j < len(lines):
         k = j
         while k < len(lines) and not lines[k].strip():
+            k += 1
+        if k < len(lines) and APPROVED_RE.match(lines[k]):
             k += 1
         if k < len(lines) and lines[k].startswith("/--"):
             while k < len(lines) and "-/" not in lines[k]:

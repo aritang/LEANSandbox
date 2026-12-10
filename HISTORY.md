@@ -5,6 +5,20 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: "Lessons" and "What is still open" as \paragraph headings (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4: `\noindent\textbf{Lessons.}` and
+  `\noindent\textbf{What is still open.}` became `\paragraph{...}`. "Next." is unchanged.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: "What is still open" and "Next" rewritten (user: "bullets are too vague"; the user's list of open items and next steps)
 
 **Definitions:** none (Lean unchanged).

@@ -5,6 +5,33 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report in LaTeX, with vector figures (user: "write the report in latex so I can compile it ... pure pdf imports")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- New `Report/report.tex`: the report of the previous entry, in LaTeX. It is now the source
+  of the report.
+  - Same LuaLaTeX and font set-up as the notes (DejaVu Sans Mono with a fallback for Lean's
+    Unicode). Lean code in green boxes.
+  - New: a short bibliography (Myerson 1982, Forges 1986, Kamenica, Root) and a placeholder
+    `\studentname` for the author.
+- New `Report/latexmkrc` (LuaLaTeX, `out/`, `report.tex`) and `Report/.gitignore` (`out/` is
+  ignored, except `out/report.pdf`, which is tracked). Build: `cd Report && latexmk`.
+- Figures are vector PDF: pages 13 and 5 of `LectureNote/out/main.pdf` were extracted with
+  Ghostscript to `Report/figures/note-revelation.pdf` and `note-two-columns.pdf`, then cropped
+  in LaTeX with `trim`/`clip`.
+  - Figure 1: Theorems 3.7–3.8 with their Lean statements.
+  - Figure 2: the point-mass row of Part I, both columns.
+- `README.md` links to `Report/out/report.pdf` and the source. Still in the repository:
+  `Report/REPORT.md` and the PNG figures (deletion awaits the user's approval).
+
+**Status:** `cd Report && latexmk` passes, with no warnings and no overfull boxes; 10 pages.
+
+---
+
 ## 2026-12-10 — Report rewritten from a grader's point of view (user: "imagine you're the math professor ... Edit it")
 
 **Definitions:** none (Lean unchanged).

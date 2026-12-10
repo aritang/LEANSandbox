@@ -1,7 +1,8 @@
 # LEANSandbox
 
-**Project report:** [Report/REPORT.md](Report/REPORT.md) explains how the project is organized
-and why. The notes: [LectureNote/out/main.pdf](LectureNote/out/main.pdf) (information
+**Project report:** [Report/out/report.pdf](Report/out/report.pdf) (source
+[Report/report.tex](Report/report.tex); build with `cd Report && latexmk`) explains what the
+project formalizes, how it is organized, and why. The notes: [LectureNote/out/main.pdf](LectureNote/out/main.pdf) (information
 economics) and [QueueCompetitionNote/out/main.pdf](QueueCompetitionNote/out/main.pdf) (queue
 competition).
 
@@ -34,7 +35,8 @@ LEANSandbox/
 ├── README.md
 ├── HISTORY.md               # change log: definitions, propositions, builds, misc
 ├── CLAUDE.md                # working rules for Claude (approval of every declaration)
-├── Report/                  # project report (REPORT.md) and its figures
+├── Report/                  # project report: report.tex (build: cd Report && latexmk,
+│                            #   LuaLaTeX, out/report.pdf); figures/ = pages of the notes
 ├── CommHyp.lean             # root of the CommHyp library: imports its files
 ├── CommHyp/                 # communication equilibrium and the revelation principle
 │   ├── FinDist.lean         #   finite distributions: pure, bind, map, E, pi, prod, monad laws

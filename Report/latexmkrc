@@ -1,0 +1,6 @@
+$pdf_mode = 4;                   # LuaLaTeX (needed for the Unicode Lean code)
+# Editors often call `latexmk -pdf` (e.g. VS Code LaTeX Workshop on save), which would run
+# pdfLaTeX. Point the pdfLaTeX command at LuaLaTeX so either mode works.
+$pdflatex = 'lualatex %O %S';
+$out_dir = 'out';
+@default_files = ('report.tex');

@@ -5,6 +5,21 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: "writes the tooling to my specification" made concrete (user: "I don't get it")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 3 opening: "Claude Code drafts the definitions and proofs. It also
+  wrote the script that copies the Lean code into the note (part 3 below); I decided what the
+  script should do." (was "... and writes the tooling to my specification").
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: computations no longer mentioned; Section 3 part 1 rewritten (user: "JUST DON'T mention anything about the computation for now"; "Proofs: the kernel — even I don't know what it means")
 
 **Definitions:** none (Lean unchanged).

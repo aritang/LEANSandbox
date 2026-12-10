@@ -250,9 +250,10 @@ Lean checks every proof, but it cannot check that a statement says what I mean: 
 definition gives a correct theorem about the wrong thing.
 
 The workflow is designed to make the decisions about trust visible: what is trusted, on what
-grounds, and who decided. Claude Code drafts the definitions and proofs and writes the tooling to
-my specification. I choose the models, review each definition and statement before approving it,
-and design the workflow. Each part below surfaces one kind of trust decision.
+grounds, and who decided. Claude Code drafts the definitions and proofs. It also wrote the script
+that copies the Lean code into the note (part 3 below); I decided what the script should do. I
+choose the models, review each definition and statement before approving it, and design the
+workflow. Each part below surfaces one kind of trust decision.
 
 \paragraph{1. Proofs: checking that nothing is left unproved.} Lean accepts a proof with a gap:
 \lean{sorry} stands for a step that has not been proved, and Lean only warns about it. A theorem

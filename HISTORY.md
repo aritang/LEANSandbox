@@ -5,6 +5,25 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Slides moved into the CommHyp folder (user: "yes move it to CommHyp/CommHypSlides. Built leftover is fine to keep")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Removed / renamed:**
+- `CommHypLEANSynced/` → `CommHyp/CommHypSlides/` (`git mv`). These are the Beamer slides "The
+  Revelation Principle in Lean 4" (MATH 36610, November 2026): `slide.tex`, `ariana.sty`,
+  `bibfiles/`, and `out/` with its build files, all kept as they were. `slide.tex` refers to no
+  file outside its folder, so the move does not affect its build; not rebuilt.
+
+**Misc:**
+- `README.md`: the slides are listed under `CommHyp/`.
+- `.vscode/settings.json`: the comment names the slides instead of the old folder.
+- `Report/report.tex` unchanged (its tree does not list the slides).
+
+---
+
 ## 2026-12-10 — One folder per problem: Lean library and note side by side; shared `NoteTools/`; root imports fixed (user: "rename CommHyp as CommHypLEAN ... move CommHypLEAN and CommHypNote into CommHyp. Same for QueueCompetition"; then "YES, GO (Lean spelling) and other recommendation")
 
 **Definitions:** none changed. Only `import` lines and module comments (`/-! … -/`) changed in

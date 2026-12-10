@@ -39,7 +39,7 @@ LEANSandbox/
 ├── CLAUDE.md                # working rules for Claude (approval of every declaration)
 ├── Report/                  # project report: report.tex (build: cd Report && latexmk,
 │                            #   LuaLaTeX, out/report.pdf); figures/ = pages of the notes
-├── CommHyp/                 # problem 1: information economics (Lean library + its note)
+├── CommHyp/                 # problem 1: information economics (Lean library, its note, slides)
 │   ├── CommHypLean.lean     #   root of the CommHypLean library: imports its files
 │   ├── CommHypLean/         #   Lean, modules CommHypLean.*
 │   │   ├── FinDist.lean     #     finite distributions: pure, bind, map, E, pi, prod, monad laws
@@ -48,12 +48,13 @@ LEANSandbox/
 │   │   ├── Revelation.lean  #     revelation principle (Myerson 1982, Forges 1986)
 │   │   ├── Information/     #     experiments
 │   │   └── InformationDesign/ #   the information design problem
-│   └── CommHypNote/         #   LaTeX note: CommHypNote/X/Y.tex mirrors CommHypLean/X/Y.lean
-│       ├── CONTENTS.md      #     map of all note files (written and planned) and their entries
-│       ├── main.tex         #     build: cd CommHyp/CommHypNote && latexmk (LuaLaTeX, out/main.pdf)
-│       ├── generated/       #     file map and flags (generated; do not edit)
-│       ├── transcript/      #     raw transcription of Lectures 1–9 (local only, not in the repository)
-│       └── FinDist.tex, Game.tex, Revelation.tex, Countable/, Decision/, Information/, ...
+│   ├── CommHypNote/         #   LaTeX note: CommHypNote/X/Y.tex mirrors CommHypLean/X/Y.lean
+│   │   ├── CONTENTS.md      #     map of all note files (written and planned) and their entries
+│   │   ├── main.tex         #     build: cd CommHyp/CommHypNote && latexmk (LuaLaTeX, out/main.pdf)
+│   │   ├── generated/       #     file map and flags (generated; do not edit)
+│   │   ├── transcript/      #     raw transcription of Lectures 1–9 (local only, not in the repository)
+│   │   └── FinDist.tex, Game.tex, Revelation.tex, Countable/, Decision/, Information/, ...
+│   └── CommHypSlides/       #   slides "The Revelation Principle in Lean 4" (slide.tex; build output in out/)
 ├── QueueCompetition/        # problem 2: competing queues (Lean library + its note)
 │   ├── QueueCompetitionLean.lean  # root of the QueueCompetitionLean library
 │   ├── QueueCompetitionLean/      # Lean, modules QueueCompetitionLean.*; imports CommHypLean's
@@ -75,7 +76,6 @@ LEANSandbox/
 │                            #   other Lean libraries, as git submodules (links to the
 │                            #   upstream repositories at a pinned commit; code not copied).
 │                            #   Fetch with `git submodule update --init`
-├── CommHypLEANSynced/       # slides (slide.tex; build output in out/)
 ├── .github/workflows/       # CI: build and release
 └── .lake/                   # build output and downloaded packages (generated, not tracked)
 ```

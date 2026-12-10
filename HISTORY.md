@@ -5,6 +5,36 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report rewritten from a grader's point of view (user: "imagine you're the math professor ... Edit it")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/REPORT.md` rewritten. It now leads with the mathematics:
+  - both results framed as "without loss of generality" reductions;
+  - the revelation principle stated in mathematical terms, with its Lean statement and the
+    idea of the proof;
+  - the queue model and its results, each marked with where it is proved.
+- New sections:
+  - formalization choices and what Lean forced (junk values, truncated subtraction in FCFS's
+    relabelling, liminf and limsup shares, continuous time, invariants as structure fields);
+  - who did what, with two episodes (the rewind; the ambiguity in the ledger rule);
+  - trust made concrete for `revelation_principle_iff`: the `#print axioms` output, and the 20
+    definitions (about 100 lines) that a reader must check. Not yet marked: the `FinDist`
+    definitions;
+  - a table of what can be checked in the repository, as opposed to drafts and paper;
+  - lessons.
+- Dropped: counts of lines and process statistics. Figures renumbered: Figure 1 is the
+  revelation principle, Figure 2 the two-column page.
+
+**Status:** the build command in the report
+(`lake build CommHyp.Revelation CommHyp.Countable.Distribution CommHyp.InformationDesign.Problem QueueCompetition`)
+passes.
+
+---
+
 ## 2026-12-10 — History rewritten: lecture notes removed from every commit (user: "remove their trace on github")
 
 **Definitions:** none (Lean unchanged).

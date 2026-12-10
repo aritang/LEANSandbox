@@ -5,6 +5,27 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: lesson 1 with one example explained (user: "resolving the ambiguities often surface important assumptions or question that mattered"; "Maybe just show one but explain clearly")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4, lesson 1:
+  - It now says that "resolving the ambiguities often surfaces important assumptions or questions
+    that matter".
+  - The four short examples are replaced by one, explained. The verbal ledger rule ("a free slot
+    at or below the slot that FCFS would give it") must name one slot in Lean. Read as the
+    lowest, it is FCFS; the ledger's idea is the highest free slot that still beats FCFS's
+    offer, which led to the four explicit cases.
+- Section 3, part 4: the ledger bullet is removed (it would repeat lesson 1) and replaced by a
+  pointer to Section 4. Part 4 is now prose without bullets.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: lesson 1 reframed as ambiguity in economic language (user: "isn't it just — LEAN is very good at identifying KEY ambiguity in language in economics?")
 
 **Definitions:** none (Lean unchanged).

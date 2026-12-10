@@ -280,14 +280,8 @@ misquote the code, and reviewing means reading the mathematics with its Lean sta
 \end{figure}
 
 \paragraph{4. The model: tested by formalizing.} Formalizing tests the model itself, not only
-the proofs.
-\begin{itemize}
-  \item My verbal ledger rule (``a free slot at or below FCFS's offer'') proved ambiguous once
-        formalized: read with the lowest such slot, it is just FCFS. I then fixed it as four
-        explicit cases.
-  \item Results proved only on paper rest on their proofs alone. That is weaker, and the note
-        marks them.
-\end{itemize}
+the proofs; Section~\ref{sec:lessons} gives an example. Results proved only on paper rest on
+their proofs alone. That is weaker, and the note marks them.
 
 \paragraph{5. Decisions: the record.} Every change is logged in \path{HISTORY.md}, with the
 decision behind it. Together with the \path{CONTENTS.md} files, it is the project's memory
@@ -299,17 +293,16 @@ across sessions, and an audit trail for anyone who checks the work later.
 \noindent\textbf{Lessons.}
 \begin{itemize}
   \item \textbf{Lean is very good at exposing the key ambiguities in economic language.} A
-        phrase that reads fine on paper must become one precise definition, and each of these
-        left a question that mattered:
-        \begin{itemize}
-          \item ``a free slot at or below FCFS's offer'': which slot? In one reading, the ledger
-                rule is just FCFS;
-          \item ``the relabelling is one-to-one'': on which slots? On all of $\mathbb{N}$, FCFS
-                itself fails it, since $0 - 1 = 0$;
-          \item ``expected payoff'' on a countable space: what if it does not exist? Lean would
-                silently give 0, so bounded payoffs became an explicit assumption;
-          \item $\mu(\cdot \mid t)$: which device, and which strategies?
-        \end{itemize}
+        phrase that reads fine on paper must become one precise definition, and resolving the
+        ambiguities often surfaces important assumptions or questions that matter.
+
+        \emph{Example.} My first description of the ledger rule was ``place an arriving
+        customer in a free slot at or below the slot that FCFS would give it''. In Lean the rule
+        must name one slot, so the question is: which of these free slots? If it is the lowest,
+        the rule is just FCFS, since FCFS also gives the lowest free slot. The idea of the
+        ledger is the opposite: give the highest free slot that still beats FCFS's offer, and
+        keep the lower ones free for later arrivals. Settling that one word turned the rule into
+        four explicit cases, and that is the rule the note studies.
   \item \textbf{Review cost sits in the definitions.} The revelation principle uses three files,
         about 800 lines. To trust its statement, I need to read about 100 of them: the 20
         definitions it rests on. Lean checks the rest. This is what makes proofs written by

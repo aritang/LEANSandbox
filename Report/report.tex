@@ -255,20 +255,8 @@ that copies the Lean code into the note (part 3 below); I decided what the scrip
 choose the models, review each definition and statement before approving it, and design the
 workflow. Each part below surfaces one kind of trust decision.
 
-\paragraph{1. Proofs: checking that nothing is left unproved.} Lean accepts a proof with a gap:
-\lean{sorry} stands for a step that has not been proved, and Lean only warns about it. A theorem
-whose own proof is complete can still use a lemma that contains a \lean{sorry}. The command
-\texttt{\#print axioms} settles both cases. It lists everything the theorem ultimately rests on, and
-an unproved step anywhere below the theorem shows up there as \lean{sorryAx}. For the main
-theorem:
-\begin{plaincode}
-#print axioms revelation_principle_iff
-'revelation_principle_iff' depends on axioms:
-  [propext, Classical.choice, Quot.sound]
-\end{plaincode}
-\noindent Only Lean's three standard axioms appear, so every step below the theorem is proved. The drafts
-are checked the same way: a draft that rests on a \lean{sorry} anywhere below it is marked as not
-proved, even if its own proof has none.
+\paragraph{1. Proofs: nothing left unproved.} \texttt{\#print axioms} shows that the main theorem
+rests only on Lean's three standard axioms, with no \lean{sorry} anywhere below it.
 
 \paragraph{2. Statements: my approval.} The rules in \path{CLAUDE.md} are read by Claude Code at
 the start of every session.

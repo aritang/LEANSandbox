@@ -5,6 +5,22 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Section 3 part 1 cut to one line (user: "Just make it one line ... it's standard")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`: part 1 is now "Proofs: nothing left unproved. `#print axioms` shows that
+  the main theorem rests only on Lean's three standard axioms, with no `sorry` anywhere below
+  it." Removed: the explanation of `sorry` and `sorryAx`, the code block with the output, and the
+  sentence on the drafts.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: "writes the tooling to my specification" made concrete (user: "I don't get it")
 
 **Definitions:** none (Lean unchanged).

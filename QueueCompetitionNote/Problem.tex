@@ -4,25 +4,25 @@
 
 Two queues compete for arriving customers. Each queue announces a \emph{service rule}: where an
 arrival is placed, whom the queue serves next, and how the waiting customers move after a
-service. Each arriving customer joins the queue where its expected wait is shorter. It takes
-into account how the announced rules, and the choices of later customers, will treat it. A
+service. Each arriving customer joins the queue where its expected wait is shorter. Its wait depends on the announced rules and on where later customers go (a later customer may be placed ahead of it), and it takes both into account. A
 queue is paid its long-run share of arrivals. The main problem is the best response of one
 queue to a queue that serves first come, first served (FCFS).
 
 The primitives, the payoffs and the service rules follow slides 12--13 of \cite{QueueSlides}.
-FCFS, the ledger rule and the problem of the ledger against FCFS come from the same seminar;
-they are not on these two slides. Modelling choices that the slides leave open are stated as
+FCFS and the ledger rule (Definitions~\ref{def:QueueCompetition-FCFS} and~\ref{def:QueueCompetition-ledger}), and the seminar's main case, the ledger rule against FCFS, come from the same seminar but are not on these two slides; Proposition~\ref{prop:QueueCompetition-slot-wait}, on that case, is our addition. How customers choose a queue (Assumption~\ref{ass:QueueCompetition-model} and Definition~\ref{def:QueueCompetition-joining-eq}) is not on them either, apart from the fair coin that breaks ties, and neither is the best-response problem (Definition~\ref{def:QueueCompetition-best-response}). Modelling choices that the slides leave open are stated as
 Assumptions~\ref{ass:QueueCompetition-model} and~\ref{ass:QueueCompetition-selection}. Smaller
 points where the note interprets the slides are marked \emph{our reading}.
 
 The model runs in continuous time: arrivals and services are Poisson processes
 (Definition~\ref{def:QueueCompetition-process}), and a queue's payoff is a limit as time goes to
-infinity (Definition~\ref{def:QueueCompetition-payoff}). Lean does not model event times. It
+infinity (Definition~\ref{def:QueueCompetition-payoff}). Lean does not model event times (so these two definitions have no Lean block). It
 models the states of the queues at the successive events, which form a Markov chain
-(\S\ref{sec:QueueCompetition-chain}), and
-Proposition~\ref{prop:QueueCompetition-uniformization} shows that this chain gives the same
-payoffs. The states form a countably infinite set (pairs of finite sets of occupied slots), so
-distributions in Lean are Mathlib's probability mass functions $\mathrm{PMF}$.
+(\S\ref{sec:QueueCompetition-chain}), and in Lean a queue's payoff is measured by its lower and upper arrival shares in this chain (Definition~\ref{def:QueueCompetition-share}). Proposition~\ref{prop:QueueCompetition-uniformization}, proved on paper and not in Lean, shows that both shares equal the payoff of Definition~\ref{def:QueueCompetition-payoff}, expressed as a share of arrivals, when the average along the chain of the probability that an arrival joins the queue converges almost surely to a number. The states form a countably infinite set (pairs of finite sets of occupied slots, Definition~\ref{def:QueueCompetition-state}), so distributions in Lean are Mathlib's probability mass functions $\mathrm{PMF}$. In the text, $\Dist(Y)$ (the slides' notation) and $\mathrm{PMF}(Y)$ both denote the set of probability distributions on a countable set $Y$.
+
+\medskip\noindent\textbf{Status.} The Lean code of this section is the revised model, a draft
+awaiting approval. Blue boxes compile with complete proofs; a proof inside a definition is shown
+as \texttt{by ⋯}. The three purple boxes after
+Proposition~\ref{prop:QueueCompetition-slot-wait} are explained there.
 
 \subsection{Primitives}
 
@@ -39,10 +39,10 @@ where
 \end{enumerate}
 How customers choose a queue is not a primitive: it is an equilibrium
 (Definition~\ref{def:QueueCompetition-joining-eq}). In Lean, the queues are the type
-\texttt{Queue} (\texttt{Queue.A}, \texttt{Queue.B}, and \texttt{Queue.other q} for $-q$). An
-environment is a \texttt{QueueProblem P}: its field \texttt{P.arrRate} is $\lambda$ (the name
+\texttt{Queue} (\texttt{Queue.A}, \texttt{Queue.B}, and \texttt{Queue.other q} for $-q$). The line \texttt{deriving DecidableEq, Inhabited} in the \texttt{Queue} block lets Lean decide whether two queues are equal and supplies a default queue, which tells Lean that \texttt{Queue} is nonempty (the fair coin of Definition~\ref{def:QueueCompetition-chain} needs this); it has no economic content. An
+environment is an element \texttt{P} of the type \texttt{QueueProblem} (written \texttt{P : QueueProblem}): its field \texttt{P.arrRate} is $\lambda$ (the name
 \texttt{λ} is reserved in Lean), and its fields \texttt{arrRate\_pos} and
-\texttt{arrRate\_lt\_two} are the bounds $0 < \lambda < 2$.
+\texttt{arrRate\_lt\_two} are the bounds $0 < \lambda < 2$. The Lean file also declares that \texttt{Queue} is finite (the instance \texttt{Fintype Queue}, which lists \texttt{Queue.A} and \texttt{Queue.B}); the fair coin \texttt{PMF.uniformOfFintype Queue} of Definition~\ref{def:QueueCompetition-chain} needs it.
 \end{definition}
 \leandraft{Queue}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -69,7 +69,7 @@ structure QueueProblem : Type where
 \leavevmode
 \begin{enumerate}
   \item \emph{Arrivals}: a Poisson process with rate $\lambda$.
-  \item \emph{Services}: at each queue, an independent Poisson process with rate $1$. A
+  \item \emph{Services}: at each queue, a Poisson process with rate $1$; the arrival process and the two service processes are independent. A
         service event at an empty queue does nothing.
   \item \emph{Event stream}: the three processes merged, $\mathcal{E} = ((t_i,
         \kappa_i))_{i \ge 1}$, where $t_1 < t_2 < \cdots$ are the event times and
@@ -86,16 +86,12 @@ Write $\omega = (\mathcal{E}, \mathcal{U})$ for the realized events and tie-brea
 \begin{definition}[Slots and states]\label{def:QueueCompetition-state}
 Each queue has slots $\mathbb{N}_0 = \{0, 1, 2, \ldots\}$. Each customer at a queue occupies one
 slot, and no two customers share a slot. The state of queue $q$ is the set
-$S_q \subseteq \mathbb{N}_0$ of occupied slots, so $|S_q|$ is the number of customers at $q$. It
-is finite, since finitely many customers have arrived by any time (our reading: the slides say
-$S_q \subseteq \mathbb{N}_0$). What a slot number means is up to the service rule
-(Definition~\ref{def:QueueCompetition-rule}); under FCFS it is the customer's place in line,
-slot $0$ being served next. The state is the pair $x = (S_A, S_B)$, and the \emph{state space} is the countable set
+$S_q \subseteq \mathbb{N}_0$ of occupied slots, so $|S_q|$ is the number of customers at $q$. $S_q$ is finite, since finitely many customers have arrived by any time (the slides say only $S_q \subseteq \mathbb{N}_0$; finiteness is our reading). What a slot number means is up to the service rule
+(Definition~\ref{def:QueueCompetition-rule}); under FCFS (Definition~\ref{def:QueueCompetition-FCFS}), starting from an empty queue, it is the customer's place in line, slot $0$ being served next. The state is the pair $x = (S_A, S_B)$, and the \emph{state space} is the countable set
 \[
   \mathcal{X} = \{\, (S_A, S_B) : S_A, S_B \subseteq \mathbb{N}_0 \text{ finite} \,\}.
 \]
-In Lean, $\mathcal{X}$ is the type \texttt{QueueState}, that is \texttt{Queue → Finset ℕ}, and
-$S_q$ is \texttt{x q}.
+In Lean, $\mathcal{X}$ is the type \texttt{QueueState}, that is \texttt{Queue → Finset ℕ}: a state \texttt{x} is a function that gives each queue \texttt{q} its set of occupied slots \texttt{x q}, which is $S_q$. \texttt{Finset ℕ} is the type of finite sets of natural numbers, so the finiteness of $S_q$ is built into the type, and Lean's \texttt{ℕ} starts at $0$, so it is $\mathbb{N}_0$.
 \end{definition}
 \leandraft{QueueState}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -103,7 +99,7 @@ abbrev QueueState : Type := Queue → Finset ℕ
 \end{leancodedraft}
 
 \begin{definition}[Service rule]\label{def:QueueCompetition-rule}
-A \emph{service rule} for queue $q$ is three maps, each of which may depend on both queues'
+Slide 13 first notes that in general a queue may follow an arbitrary history-dependent policy in choosing whom to serve, and then restricts attention to simpler rules, the service rules defined here (general policies are treated in \S\ref{sec:QueueCompetition-history}). A \emph{service rule} for queue $q$ is three maps, each of which may depend on both queues'
 states:
 \begin{enumerate}
   \item \emph{Arrival placement} $\alpha_q(S_q, S_{-q}) \in \mathbb{N}_0 \setminus S_q$: the
@@ -129,9 +125,7 @@ support of $\sigma_q(S_q, S_{-q})$. It need not be one-to-one on other sets. For
 and $1$ both to slot $0$. But FCFS serves the lowest slot, so slot $0$ is
 never left occupied, and on the sets a service does leave, $i \mapsto i - 1$ is one-to-one.
 Note also that $\rho_q$ sees only the slots that remain, not which slot was served: two services
-that leave the same set $T$ (say $\{0,1,2\}$ minus $1$, and $\{0,2,3\}$ minus $3$) must move the
-remaining customers the same way. A more general reading would let $\rho_q$ depend on the served
-slot too.
+that leave the same set $T$ while the other queue is in the same state (say slot $1$ is served at $\{0,1,2\}$, and slot $3$ at $\{0,2,3\}$: both leave $T = \{0,2\}$) must move the remaining customers the same way. A more general reading would let $\rho_q$ depend on the served slot too, that is, on the state $S_q$ before the service as well as on $T$; the slides' notation $\rho_q(S_q, S_{-q})$ could even be read as seeing only that earlier state. FCFS and the ledger rule do not use the served slot, so they are service rules under every reading; but the reading fixes the set of service rules over which the best response (Definition~\ref{def:QueueCompetition-best-response}) is taken.
 
 A \emph{rule profile}
 $R = (R_A, R_B)$ assigns a service rule to each queue. In Lean, a service rule is the structure
@@ -139,9 +133,7 @@ $R = (R_A, R_B)$ assigns a service rule to each queue. In Lean, a service rule i
 $\alpha_q$, $\sigma_q$, $\rho_q$. Each map takes the queue's own slots first (for
 \texttt{reassign}, the slots $T$ left after the service) and the other queue's state second. The
 conditions above are the fields \texttt{place\_free} (the offered slot is free),
-\texttt{select\_occupied} (only occupied slots are served) and \texttt{reassign\_injOn}
-(reassignment is one-to-one on every set a service can leave). A rule profile is
-\texttt{R : Queue → ServiceRule}.
+\texttt{select\_occupied} (when $S_q$ is nonempty, every slot of positive probability, that is, every slot in \texttt{PMF.support}, is occupied) and \texttt{reassign\_injOn} (for every such slot $k$, with $T = S_q \setminus \{k\}$, written \texttt{Finset.erase S k}, the map \texttt{reassign T S'}, that is $\rho_q(T, S_{-q})$, is one-to-one on $T$, written \texttt{Set.InjOn}; the arrow \texttt{↑} only converts $T$ from \texttt{Finset ℕ}, Lean's type of finite sets, to \texttt{Set ℕ}, the type of sets that \texttt{Set.InjOn} takes). In the block, \texttt{S} is $S_q$ and \texttt{S'} is $S_{-q}$. Two types are wider than in items 2 and 3, with no economic effect: \texttt{select} gives a distribution on all slots (\texttt{PMF ℕ}), constrained by \texttt{select\_occupied} only when $S_q$ is nonempty (at an empty queue it is never used), and \texttt{reassign T S'} is a map on all slots, of which only the values on $T$ are used. A \texttt{ServiceRule} does not name its queue: a rule profile is \texttt{R : Queue → ServiceRule}, and $R_q$ is \texttt{R q}.
 \end{definition}
 \leandraft{ServiceRule}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -164,24 +156,22 @@ which queue to join, or ($\ast$) to let a fair coin decide
 $x = (\emptyset, \emptyset)$ (our reading: the slides give no initial state), and changes only at
 events:
 \begin{enumerate}
-  \item \emph{The $n$-th arrival} (it triggers arrival placement). The customer joins
+  \item \emph{The $n$-th arrival} (slide 13: ``arrival triggers arrival placement''). The customer joins
         $q^* = \beta(x)$ if $\beta(x) \in \{A, B\}$, and $q^* = U_n$ if $\beta(x) = \ast$.
         Then $S_{q^*}$ becomes $S_{q^*} \cup \{\alpha_{q^*}(S_{q^*}, S_{-q^*})\}$.
-  \item \emph{A service at $q$} (it triggers reassignment). If $S_q = \emptyset$, nothing
+  \item \emph{A service at $q$} (slide 13: ``service triggers reassignment''; the selection $\sigma_q$ comes first). If $S_q = \emptyset$, nothing
         happens. Otherwise draw a slot $k \sim \sigma_q(S_q, S_{-q})$. The customer in $k$
         leaves, so $T = S_q \setminus \{k\}$, and $S_q$ becomes the image of $T$ under
         $\rho_q(T, S_{-q})$.
 \end{enumerate}
-The selection draws are independent of each other and of $\omega$ (our reading: $\omega$ alone
-does not determine the path when $\sigma_q$ randomizes). Let $N_q(t)$ be the number of arrivals
+The slides' randomness $\omega = (\mathcal{E}, \mathcal{U})$ (Definition~\ref{def:QueueCompetition-process}) has no draws for the service selections, so when some $\sigma_q$ randomizes, $\omega$ alone does not determine the path. Our reading: the selection draws are independent of each other and of $\omega$. Let $N_q(t)$ be the number of arrivals
 to queue $q$ up to and including time $t$.
 
 In Lean, \texttt{offer R q x} is the slot $\alpha_q(S_q, S_{-q})$ that queue $q$ offers in state
 $x$; \texttt{arriveAt R q x} is the state after an arrival joins $q$; \texttt{serveAt R q x k} is
 the state after the customer in slot $k$ of $q$ is served; and \texttt{serve R q x} is the law
 of the state after a service event at $q$ (the point mass at $x$ if $q$ is empty). Which queue an
-arrival joins is not part of these maps: it enters through the joining strategy in the transition
-kernel (Definition~\ref{def:QueueCompetition-chain}).
+arrival joins is not part of these maps: it enters through the joining strategy in the transition kernel (Definition~\ref{def:QueueCompetition-chain}). The counts $N_q(t)$ have no Lean counterpart, since Lean has no event times. The blocks below use these Lean operations: \texttt{Function.update x q S} is the state $x$ with the set of queue $q$ replaced by $S$; \texttt{insert a S} is $S \cup \{a\}$; \texttt{Finset.erase S k} is $S \setminus \{k\}$; \texttt{Finset.image f T} is $\{f(i) : i \in T\}$; \texttt{fun (k : ℕ) => e} is the map $k \mapsto e$; \texttt{PMF.pure x} is the point mass $\delta_x$; and \texttt{PMF.map f μ} is the law of $f(k)$ when $k \sim \mu$. A comment \texttt{Short form:} on the last lines of a block restates its code in shorter notation. There \texttt{f <\$> μ} is \texttt{PMF.map f μ}; and \texttt{μ >>= K}, used from Definition~\ref{def:QueueCompetition-wait} on, is \texttt{PMF.bind μ K}: draw $y \sim \mu$, then draw from $K(y)$.
 \end{definition}
 \leandraft{offer}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -216,9 +206,7 @@ $\lim_{t \to \infty} \frac1t N_q(t)$ (slide 12), read as an almost sure limit (o
 Equivalently, it is its \emph{asymptotic arrival share}
 $\frac1\lambda \lim_{t \to \infty} \frac1t N_q(t)$. The limit need not exist. So the note
 measures payoffs by the lower and upper shares of the chain at event times
-(Definition~\ref{def:QueueCompetition-share}), which always exist. When the average joining
-probability along the chain converges almost surely, the limit above exists and equals $\lambda$
-times the share (Proposition~\ref{prop:QueueCompetition-uniformization}).
+(Definition~\ref{def:QueueCompetition-share}), which always exist. When the average of the joining probabilities $j_q(X_k)$ along the chain (Definitions~\ref{def:QueueCompetition-joinProb} and~\ref{def:QueueCompetition-chain}) converges almost surely to a number $s$, the limit above is $\lambda s$ almost surely, and both shares equal $s$ (Proposition~\ref{prop:QueueCompetition-uniformization}).
 \end{definition}
 
 \subsection{FCFS and the ledger rule}
@@ -239,8 +227,20 @@ from the empty state, an FCFS queue with $k$ customers occupies exactly the slot
 $\{0, 1, \ldots, k-1\}$: an arrival takes slot $k$, the lowest free one, and a service removes
 slot $0$ and moves everyone down one slot
 (Proposition~\ref{prop:QueueCompetition-fcfs-range}). Hence an arrival is placed behind
-everyone, in slot $k$; services keep the order, so no later arrival is served before it. In
-Lean, the lowest free slot is \texttt{Nat.find} applied to the property ``not in $S$''.
+everyone, in slot $k$; services keep the order, so no later arrival is served before it.
+
+In the Lean block below, \texttt{S} is the queue's own state, and an argument written
+\texttt{\_} is one FCFS ignores: the other queue's state, and in \texttt{reassign} also the set
+$T$ (there \texttt{k} is the slot $i$ of a customer still waiting).
+\texttt{Infinite.exists\_notMem\_finset S} is the fact that some slot is not in \texttt{S} (a
+finite set cannot hold every slot), and \texttt{Nat.find} returns the lowest such slot.
+\texttt{Finset.min' S h} is $\min S$, where \texttt{h} is the fact that \texttt{S} is nonempty.
+At an empty queue, \texttt{select} is the point mass at slot $0$ (\texttt{PMF.pure 0}) only
+because a Lean function needs a value for every input; this value is never used, since a service
+at an empty queue does nothing (\texttt{serve}, Definition~\ref{def:QueueCompetition-dynamics}).
+The fields \texttt{place\_free}, \texttt{select\_occupied} and \texttt{reassign\_injOn} are the
+proofs that FCFS meets the three conditions of Definition~\ref{def:QueueCompetition-rule}; here
+and below, \texttt{by ⋯} marks a proof that the note omits.
 \end{definition}
 \leandraft{ServiceRule.fcfs}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -264,8 +264,8 @@ $j \le k_B$, let
 \[
   j^* = \max\{\, j \in \mathbb{N}_0 \setminus S_A : j \le k_B \,\}
 \]
-be the ledger's \emph{worst matching slot}: the latest free slot at $A$ that is no later than
-the slot $B$ offers. The \emph{ledger rule} for queue $A$ places an arrival as follows.
+be the ledger's \emph{worst matching slot}: the highest free slot of $A$ that beats or matches
+$B$'s slot (the worst such slot for the customer, since a higher slot is served later). The \emph{ledger rule} for queue $A$ places an arrival as follows.
 \begin{enumerate}
   \item $j^* < k_B$: offer $j^*$, which beats $B$'s slot.
   \item $j^* = k_B$, and $k_B$ is $A$'s best (lowest) free slot, that is, the slots
@@ -285,12 +285,19 @@ and 4 say that otherwise $A$ offers its lowest free slot, which is then $k_B$ or
     \min(\mathbb{N}_0 \setminus S_A) & \text{otherwise.}
   \end{cases}
 \]
-Its selection and reassignment are those of FCFS. In case 3 the arrival gets the largest free
-$l < k_B$, as in case 1: the latest slot that still beats $B$'s. (The smallest would make the
-rule FCFS placement, since whenever some free slot is below $k_B$, so is the lowest free slot.)
-In Lean, \texttt{Finset.range (Finset.card S') \textbackslash\ S} is the set of $A$'s free slots
-below $k_B$, and the placement is its largest element if it is nonempty, and the lowest free
-slot otherwise.
+As the ledger serves and reassigns like FCFS, it differs from FCFS only in the first line of
+the formula: of its free slots that beat $B$'s, it offers the highest, and keeps the lower ones
+free for later arrivals. With the lowest in place of the highest, the ledger would be FCFS,
+since whenever some free slot is below $k_B$, so is the lowest free slot.
+
+In the Lean block below, \texttt{S} is $S_A$ and \texttt{S'} is $S_B$, so
+\texttt{Finset.card S'} is $k_B$ and \texttt{Finset.range (Finset.card S')} is
+$\{0, \ldots, k_B - 1\}$; removing \texttt{S} from it (\texttt{\textbackslash}) leaves $A$'s
+free slots below $k_B$. If this set is nonempty (\texttt{h} is that fact, which
+\texttt{Finset.max'} needs), the placement is its largest element; otherwise it is the lowest
+free slot, as in FCFS. The form \texttt{\{ ServiceRule.fcfs with \ldots\ \}} builds the ledger
+from FCFS by replacing only \texttt{place} and its proof \texttt{place\_free}; \texttt{select},
+\texttt{reassign} and their proofs are those of FCFS.
 \end{definition}
 \leandraft{ServiceRule.ledger}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -327,9 +334,13 @@ def ServiceRule.ledger : ServiceRule :=
         exponential service times this is preemptive-resume service, and a customer whose
         service is interrupted loses nothing, because services are memoryless.)
   \item \emph{Fair tie-break.} A customer for whom both queues give the same expected wait
-        joins each queue with probability $\tfrac12$ (the slides' tie-breaks $U_n$). This
-        convention matters: at a tie it fixes where the customer goes, so it shapes the joining
-        equilibria (Definition~\ref{def:QueueCompetition-joining-eq}) and the queues' shares
+        joins each queue with probability $\tfrac12$ (the tie-breaks $U_n$ of Definition~\ref{def:QueueCompetition-process}). This
+        convention matters: an indifferent customer could otherwise join either queue, or mix in
+        any proportion. A joining equilibrium must use the fair coin at every tie
+        (Definition~\ref{def:QueueCompetition-joining-eq}), so the convention restricts which
+        joining strategies are equilibria, and through them the queues' shares; for the ledger
+        against FCFS, the uniqueness of the joining equilibrium at the states that can arise
+        (Definition~\ref{def:QueueCompetition-reachable}) rests on it
         (Proposition~\ref{prop:QueueCompetition-slot-wait}).
 \end{enumerate}
 \end{assumption}
@@ -339,9 +350,9 @@ A \emph{joining strategy} is a map $\beta : \mathcal{X} \to \{A, B, \ast\}$ on t
 $\mathcal{X}$ (Definition~\ref{def:QueueCompetition-state}). For each state
 $x = (S_A, S_B)$ it says what an arrival who finds the queues in state $x$ does: it joins $A$
 if $\beta(x) = A$, it joins $B$ if $\beta(x) = B$, and if $\beta(x) = \ast$ the $n$-th arrival
-joins $U_n$ (a fair coin decides). Every arrival uses the same $\beta$, and $\beta$ depends on
-the state only (our reading: customers observe the state,
-Assumption~\ref{ass:QueueCompetition-model}, and condition on nothing else). For example,
+joins $U_n$ (a fair coin decides). Every arrival uses the same $\beta$, and $\beta$ depends on the state only. This is our
+reading: a customer observes the state (Assumption~\ref{ass:QueueCompetition-model}, item 1),
+and we take it to condition on nothing else, and all customers to use the same strategy. For example,
 ``always join $A$'' and joining by slot comparison
 (Definition~\ref{def:QueueCompetition-slotJoin}) are joining strategies. In Lean
 (\texttt{JoiningStrategy}), the values $A$, $B$ and $\ast$ are \texttt{some Queue.A},
@@ -380,26 +391,53 @@ inductive CanArise (R : Queue → ServiceRule) : QueueState → Prop
 Fix a rule profile $R$ and a joining strategy $\beta$. For a state $x$ and a queue $q$, let
 $W_q(x)$ be the expected time from the arrival of a customer in state $x$ to its own service
 event, if it joins $q$ (and is placed in slot $\alpha_q(S_q, S_{-q})$) while every later
-arrival follows $\beta$. Events occur at rate $\lambda + 2$ whatever the state, so
-$W_q(x) = \E[\tau] / (\lambda + 2)$, where $\tau$ is the number of events, in the chain at
-event times (\S\ref{sec:QueueCompetition-chain}), until the customer is served, and
+arrival follows $\beta$. Let $\tau$ be the number of events after the customer's arrival, up to and including the
+service event at which it is served ($\tau = \infty$ if it is never served). Events occur at
+rate $\lambda + 2$ whatever the state: arrivals at rate $\lambda$, and service events at rate
+$1$ at each queue, empty or not (Definition~\ref{def:QueueCompetition-process}). The times
+between events are independent of the event kinds (\S\ref{sec:QueueCompetition-chain}), of the
+tie-breaks (Definition~\ref{def:QueueCompetition-process}) and of the selection draws
+(Definition~\ref{def:QueueCompetition-dynamics}), and the kinds, tie-breaks and selection draws
+determine $\tau$. So $W_q(x) = \E[\tau] / (\lambda + 2)$, where
 $\E[\tau] = \sum_{n \ge 0} \Pr(\tau > n)$ is the sum of the probabilities that the customer is
-still waiting after $n$ events. The value lies in $[1, \infty]$: the customer needs at least
-one service event, and the value is $\infty$ when $\E[\tau] = \infty$, in particular when the
-customer may never be served. Equivalently,
-$W_q(x)$ is the expected number of service events at $q$ until the customer is served (by
-Wald's identity; each queue serves at rate $1$).
+still waiting after $n$ events. Equivalently, $W_q(x)$ is the expected number of service events at $q$ until the customer is
+served (by Wald's identity; each queue serves at rate $1$). So the value lies in $[1, \infty]$:
+the customer needs at least one service event at $q$. It is $\infty$ when
+$\E[\tau] = \infty$, in particular when, with positive probability, the customer is never
+served.
 
-The chain at event times records only the states, so Lean follows the customer with a
-\emph{tagged chain} on pairs $(y, t)$: $y$ is the state, and the tag $t$ is the customer's
-current slot $j$ at $q$ (\texttt{some j}), or \texttt{none} once it has been served, which is
-absorbing. \texttt{serveTagged} is one service event at $q$ with the tag (the customer is served
-if its slot is drawn, and is otherwise moved by $\rho_q$), \texttt{QueueProblem.taggedStep} is
-one event, and \texttt{QueueProblem.taggedLaw} is the law after $n$ events, starting from the
-state after the arrival with the tag at the offered slot. Then
-$W_q(x) = \frac{1}{\lambda+2} \sum_{n \ge 0} \Pr(\text{tag after $n$ events} \neq
-\texttt{none})$ (\texttt{QueueProblem.expectedWait}, a value in $[0, \infty]$, Lean's
-\texttt{ENNReal}).
+The chain at event times (\S\ref{sec:QueueCompetition-chain}) records only the states of the
+queues, not where the customer is. So Lean follows the customer with a \emph{tagged chain},
+which moves on pairs of a state $y$ and a \emph{tag}: the tag is \texttt{some j} while the
+customer waits in slot $j$ of $q$, and \texttt{none} once it has been served; a pair with tag
+\texttt{none} never changes. Lean has no event times, so it takes
+$W_q(x) = \frac{1}{\lambda+2} \sum_{n \ge 0} \Pr(\tau > n)$, with $\Pr(\tau > n)$ computed in
+this chain, as the definition of $W_q(x)$.
+
+In Lean, \texttt{serveTagged R q j y} is the law of the pair after a service event at $q$ in
+state $y = (S_A, S_B)$, with the customer in slot $j$: a slot $k \sim \sigma_q(S_q, S_{-q})$ is
+drawn, the state becomes \texttt{serveAt R q y k}, and the tag becomes \texttt{none} if $k = j$,
+and otherwise \texttt{some j'}, where $j' = \rho_q(S_q \setminus \{k\}, S_{-q})(j)$ is the
+customer's new slot (if $q$ is empty, nothing happens, as in \texttt{serve}).
+\texttt{QueueProblem.taggedStep P R β q z} is the law of the pair after one more event, from the
+pair \texttt{z}. The kind of the event is drawn from \texttt{QueueProblem.eventLaw P}, the law on
+the event kinds \texttt{QueueEvent}: an arrival (\texttt{arr}) with probability
+$\frac{\lambda}{\lambda+2}$, and a service at $q'$ (\texttt{svc q'}) with probability
+$\frac{1}{\lambda+2}$ for each queue $q'$; \texttt{QueueEvent} and
+\texttt{QueueProblem.eventLaw} are shown with the transition kernel
+(Definition~\ref{def:QueueCompetition-chain}). A later arrival joins
+\texttt{Option.getD (β y) u}, which is $\beta(y)$ if $\beta(y) \neq \ast$ and otherwise the queue
+$u$ drawn by a fair coin (\texttt{PMF.uniformOfFintype Queue}); a service at $-q$ moves the state
+by \texttt{serve}; both keep the tag. A service at $q$ is \texttt{serveTagged}.
+\texttt{QueueProblem.taggedLaw P R β q x n} is the law $\nu_n$ of the pair after $n$ events; it
+starts from the point mass at (\texttt{arriveAt R q x}, \texttt{some (offer R q x)}), the state
+just after the customer joins $q$, with the tag at the slot that $q$ offers in state $x$.
+\texttt{QueueProblem.expectedWait} is the formula above: $\Pr(\tau > n)$ is the probability
+under $\nu_n$ (\texttt{PMF.toOuterMeasure}) of the set of pairs \texttt{z} whose tag
+\texttt{z.2} is not \texttt{none}, \texttt{∑'} is the sum over all $n$, and
+\texttt{ENNReal.ofReal} turns the real number $\lambda + 2$ into an \texttt{ENNReal}.
+\texttt{ENNReal} is Lean's type of numbers in $[0, \infty]$, so the value $\infty$ is
+allowed.
 \end{definition}
 \leandraft{serveTagged}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -458,15 +496,19 @@ with $W_A$ and $W_B$ computed under $\beta$ itself,
   \beta(x) = \begin{cases} A & \text{if } W_A(x) < W_B(x),\\ B & \text{if } W_B(x) < W_A(x),
   \\ \ast & \text{if } W_A(x) = W_B(x). \end{cases}
 \]
-This is a fixed point: a customer's wait at a queue depends on which later arrivals join that
-queue and are served before it. States that cannot arise under $R$ are left out: no customer
+This is a fixed-point condition: $\beta$ appears on both sides, because a customer's wait at a
+queue depends on which later arrivals join that queue and are served before it. States that cannot arise under $R$ are left out: no customer
 faces them, and the waits at states that can arise involve only states that can arise. Equal
 waits, including two infinite ones, are a tie, and the fair coin decides
 (Assumption~\ref{ass:QueueCompetition-model}, item 7). The note does not show that a joining
-equilibrium always exists, and there may be several. In Lean, \texttt{Queue.pickLower a b} is
+equilibrium always exists. There may be several: a joining equilibrium is not restricted at
+states that cannot arise, and in general the note does not rule out joining equilibria that
+differ at states that can arise (for the ledger against FCFS, all joining equilibria agree at
+the states that can arise, Proposition~\ref{prop:QueueCompetition-slot-wait}). In Lean, \texttt{Queue.pickLower a b} is
 \texttt{some Queue.A} if $a < b$, \texttt{some Queue.B} if $b < a$, and \texttt{none} if
-$a = b$, for values in any ordered type (here waits; in
-Definition~\ref{def:QueueCompetition-slotJoin}, slots); \texttt{QueueProblem.IsJoiningEq P R
+$a = b$, for values in any linearly ordered type \texttt{α} (here \texttt{α} is a type, not the placement
+$\alpha_q$; the values are the waits here, and the offered slots in
+Definition~\ref{def:QueueCompetition-slotJoin}); \texttt{QueueProblem.IsJoiningEq P R
 β} is the condition above.
 \end{definition}
 \leandraft{Queue.pickLower}{QueueCompetition/Problem.lean}
@@ -489,10 +531,14 @@ In the best-response problem of queue $A$
 (Definition~\ref{def:QueueCompetition-best-response}), when there are several joining
 equilibria, the one with the highest arrival share for $A$ is played. Formally, $A$'s payoff
 from a rule is the supremum, possibly not attained, of its shares over the joining equilibria;
-lower and upper shares (Definition~\ref{def:QueueCompetition-share}) give two such suprema, used
-as in Definition~\ref{def:QueueCompetition-best-response}. The payoff is $0$, the lowest
-possible share, if there is no joining equilibrium. The selection cannot send tied customers to
-$A$: they use the fair coin. The robust alternative would be the worst equilibrium for $A$.
+lower and upper shares (Definition~\ref{def:QueueCompetition-share}) give two such suprema,
+$A$'s favorable lower and upper shares. Definition~\ref{def:QueueCompetition-best-response}
+credits the rule it tests with the first and each alternative rule with the second (in Lean,
+\texttt{QueueProblem.favorableLowerShare} and \texttt{QueueProblem.favorableUpperShare}). Each
+is $0$, the lowest possible share, if there is no joining equilibrium. Favoring $A$ means choosing among the joining equilibria; it does not change what tied
+customers do, since every joining equilibrium uses the fair coin at a tie
+(Definition~\ref{def:QueueCompetition-joining-eq}). A robust alternative, not used in this note, would assume instead that the joining equilibrium
+worst for $A$ is played.
 \end{assumption}
 
 \subsection{The chain at event times}\label{sec:QueueCompetition-chain}
@@ -504,9 +550,18 @@ times, with
   \Pr(\kappa_i = \mathrm{Arr}) = \frac{\lambda}{\lambda + 2}, \qquad
   \Pr(\kappa_i = \mathrm{Svc}_A) = \Pr(\kappa_i = \mathrm{Svc}_B) = \frac{1}{\lambda + 2}.
 \]
-Because the event rate does not depend on the state, the states at event times form a Markov
-chain, and its transitions are finitely supported. Lean formalizes this chain through its
-transition kernel and the law of the state after each number of events
+The states $X_0, X_1, X_2, \ldots$, where $X_0 = (\emptyset, \emptyset)$ and $X_k$ is the state
+just after the $k$-th event, form a Markov chain: the next state is determined by the current
+state and by draws that are independent of the past (the kind of the next event, and the
+tie-break or the selection draw it uses). Because service events occur at rate $1$ at each queue
+even when it is empty (Definition~\ref{def:QueueCompetition-process}), the event rate
+$\lambda + 2$ does not depend on the state. So the event times are independent of this chain:
+$n$ events take expected time $n / (\lambda + 2)$, and by a large time $t$ about
+$(\lambda + 2)\, t$ events have occurred. This is how waits
+(Definition~\ref{def:QueueCompetition-wait}) and payoffs
+(Proposition~\ref{prop:QueueCompetition-uniformization}) are measured by counting events. The
+Lean model has no event times and no random variables $X_k$: it describes this chain by its
+transition kernel and by the law of $X_k$ for each $k$
 (Definition~\ref{def:QueueCompetition-chain}).
 
 \begin{definition}[Joining probability]\label{def:QueueCompetition-joinProb}
@@ -516,6 +571,9 @@ is
   j_q(x) = \begin{cases} 1 & \text{if } \beta(x) = q,\\ 0 & \text{if } \beta(x) = -q,\\
   \tfrac12 & \text{if } \beta(x) = \ast. \end{cases}
 \]
+In Lean, $j_q(x)$ is \texttt{joinProb β q x}. It enters the share averages
+(Definition~\ref{def:QueueCompetition-share}); the Lean transition kernel does not use it, and
+draws a fair coin instead (Definition~\ref{def:QueueCompetition-chain}).
 \end{definition}
 \leandraft{joinProb}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -535,13 +593,26 @@ service at $q$ (item 2). The \emph{transition kernel} is
   + \frac{1}{\lambda + 2} \sum_{q \in Q} \mathrm{serve}_q(x) \;\in\; \mathrm{PMF}(\mathcal{X}).
 \]
 The \emph{state law} $\mu_k \in \mathrm{PMF}(\mathcal{X})$ is the law of the state $X_k$ after
-$k$ events: $\mu_0 = \delta_{(\emptyset, \emptyset)}$ and $\mu_{k+1} = \mu_k \gg\!= K$. In
+$k$ events: $\mu_0 = \delta_{(\emptyset, \emptyset)}$ and $\mu_{k+1} = \mu_k \gg\!= K$. Here $\gg\!=$ is
+``bind'' (Mathlib's \texttt{PMF.bind}): draw $x$ from $\mu_k$, then the next state from $K(x)$,
+so that $\mu_{k+1}(y) = \sum_{x \in \mathcal{X}} \mu_k(x)\, K(x)(y)$. In
 $K$, an arrival with $\beta(x) = \ast$ draws its queue by a fresh fair coin, independent of
-everything before; this gives the same law as the tie-break $U_n$ of the $n$-th arrival. In
-Lean, \texttt{QueueEvent} is the kind of an event, \texttt{QueueProblem.eventWeight} and
-\texttt{QueueProblem.eventLaw} give its law, \texttt{QueueProblem.step P R β} is $K$ (the coin
-is \texttt{PMF.uniformOfFintype Queue}, used only when $\beta(x)$ is \texttt{none}), and
-\texttt{QueueProblem.stateLaw P R β k} is $\mu_k$.
+everything before; so the states at event times have the same law as under the dynamics of
+Definition~\ref{def:QueueCompetition-dynamics}, where the $n$-th arrival uses the tie-break
+$U_n$: $U_n$ too is a fair coin, independent of everything before that arrival. In Lean, $\mathrm{arr}(x, q)$ is \texttt{arriveAt R q x} and $\mathrm{serve}_q(x)$ is
+\texttt{serve R q x}. \texttt{QueueEvent} is the kind of an event: \texttt{arr} ($\mathrm{Arr}$)
+or \texttt{svc q} ($\mathrm{Svc}_q$). \texttt{QueueProblem.eventWeight P} gives the probabilities
+of the kinds, $\frac{\lambda}{\lambda+2}$ for an arrival and $\frac{1}{\lambda+2}$ for a service
+event at each queue, as elements of $[0, \infty]$ (\texttt{ENNReal}, where Mathlib's
+\texttt{PMF} takes its values; \texttt{ENNReal.ofReal} converts a nonnegative real number), and
+\texttt{QueueProblem.eventLaw P} is the law with these weights (\texttt{PMF.ofFintype}; the
+omitted proof \texttt{by ⋯} checks that they sum to $1$). \texttt{QueueProblem.step P R β x} is
+$K(x)$: it draws the kind of the event from \texttt{QueueProblem.eventLaw P} (\texttt{PMF.bind});
+at a service event at $q$ the next state is drawn from \texttt{serve R q x}; at an arrival a fair
+coin \texttt{u} is drawn from \texttt{PMF.uniformOfFintype Queue} (the uniform law on
+$\{A, B\}$), and the arrival joins \texttt{Option.getD (β x) u}, which is $\beta(x)$ if
+$\beta(x)$ is a queue and \texttt{u} if $\beta(x) = \ast$ (\texttt{none}). So the arrival joins
+$q$ with probability $j_q(x)$, as in $K$. \texttt{QueueProblem.stateLaw P R β k} is $\mu_k$.
 \end{definition}
 \leandraft{QueueEvent}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -589,15 +660,24 @@ over the first $n$ events is
 \[
   a_n = \frac1n \sum_{k=0}^{n-1} \E_{\mu_k}\!\big[j_q\big] \;\in\; [0, 1].
 \]
-The \emph{lower share} of $q$ is $\underline{s}_q = \liminf_{n \to \infty} a_n$, the long-run
-share $q$ is sure to get, and its \emph{upper share} is
-$\overline{s}_q = \limsup_{n \to \infty} a_n$, the most it can get in the long run. Both always
-exist. If $a_n \to s$, then $\underline{s}_q = \overline{s}_q = s$, and $s$ is the
-\emph{arrival share} of $q$. It is a share of arrivals because each event is an arrival with
-probability $\frac{\lambda}{\lambda+2}$, whatever the state: $a_n$ is the expected number of
-arrivals that join $q$ in the first $n$ events divided by the expected number of arrivals. In
-Lean these are \texttt{QueueProblem.shareAverage}, \texttt{.lowerShare} and
-\texttt{.upperShare}.
+The \emph{lower share} of $q$ is $\underline{s}_q = \liminf_{n \to \infty} a_n$ and its
+\emph{upper share} is $\overline{s}_q = \limsup_{n \to \infty} a_n$: for every $\varepsilon > 0$,
+eventually $\underline{s}_q - \varepsilon < a_n < \overline{s}_q + \varepsilon$, and these are the
+tightest such bounds. So the lower share is the long-run expected share $q$ can count on, and the
+upper share the most it can expect (these are statements about the expected shares $a_n$, not
+about the share realized on each path). Both always exist, since $a_n \in [0, 1]$. If $a_n \to s$, then $\underline{s}_q = \overline{s}_q = s$, and $s$ is the
+\emph{arrival share} of $q$. Although $a_n$ averages over all events, services included, it is a share of arrivals: each
+event is an arrival with probability $\frac{\lambda}{\lambda+2}$, whatever the state, so $a_n$ is
+the expected number of arrivals that join $q$ among the first $n$ events divided by the expected
+number of arrivals among them. In Lean, $a_n$ is \texttt{QueueProblem.shareAverage P R β q n}, in which $\E_{\mu_k}[j_q]$ is
+\texttt{PMF.E (QueueProblem.stateLaw P R β k) (joinProb β q)} (\texttt{PMF.E p g} is the
+expectation of $g$ under $p$, from the information-economics library \texttt{CommHyp}
+\cite{InfoEconNote}). At $n = 0$, where $a_n$ is not defined, the Lean value is $0$ (an empty
+sum), which does not affect the limits. The lower and upper shares are
+\texttt{QueueProblem.lowerShare P R β q} and \texttt{QueueProblem.upperShare P R β q}:
+\texttt{Filter.liminf} and \texttt{Filter.limsup} of $a_n$ as $n \to \infty$
+(\texttt{Filter.atTop}), which for a bounded sequence such as $(a_n)$ are the usual $\liminf$ and
+$\limsup$. The arrival share $s$ has no Lean name of its own.
 \end{definition}
 \leandraft{QueueProblem.shareAverage}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -622,7 +702,9 @@ def QueueProblem.upperShare (P : QueueProblem) (R : Queue → ServiceRule)
 \end{leancodedraft}
 
 \begin{proposition}[Uniformization]\label{prop:QueueCompetition-uniformization}
-Fix $R$, $\beta$ and a queue $q$. If $\frac1n \sum_{k=0}^{n-1} j_q(X_k) \to s$ almost surely,
+Fix $R$, $\beta$ and a queue $q$, and let $X_k$ be the state after $k$ events
+(Definition~\ref{def:QueueCompetition-chain}). If $\frac1n \sum_{k=0}^{n-1} j_q(X_k)$ converges
+almost surely to a constant $s$,
 then
 \begin{enumerate}
   \item $\frac1t N_q(t) \to \lambda s$ almost surely: the payoff of
@@ -632,8 +714,9 @@ then
         $\underline{s}_q = \overline{s}_q = s$ (Definition~\ref{def:QueueCompetition-share}).
 \end{enumerate}
 \end{proposition}
-\noindent This proposition is proved on paper only: the Lean model has no event times
-(\S\ref{sec:QueueCompetition-chain}).
+\noindent This proposition is proved on paper only. It cannot be stated in the Lean model, which
+has neither event times (so no counts $N_q(t)$) nor the states $X_k$ as random variables on one
+probability space, only their laws $\mu_k$ (Definition~\ref{def:QueueCompetition-chain}).
 \begin{proof}
 Let $D_k = 1$ if event $k+1$ is an arrival that joins $q$, and $D_k = 0$ otherwise. The kind of
 event $k+1$ and its tie-break are independent of the past, so
@@ -653,8 +736,8 @@ j_q(X_k)\big] \to s$.
 Let queue $B$ follow FCFS. For a service rule $R_A$ of queue $A$, $A$'s \emph{favorable lower
 share} and \emph{favorable upper share} are
 \[
-  \underline{s}_A(R_A) = \sup_\beta \underline{s}_A, \qquad
-  \overline{s}_A(R_A) = \sup_\beta \overline{s}_A,
+  \underline{s}_A(R_A) = \sup_\beta \underline{s}_A(R_A, \mathrm{FCFS}; \beta), \qquad
+  \overline{s}_A(R_A) = \sup_\beta \overline{s}_A(R_A, \mathrm{FCFS}; \beta),
 \]
 the suprema over the joining equilibria $\beta$ for $(R_A, \mathrm{FCFS})$ of $A$'s lower and
 upper shares, as in Assumption~\ref{ass:QueueCompetition-selection}, and $0$ if there is no
@@ -664,10 +747,7 @@ alternative, judged by its upper share, does no better than $R_A$ judged by its 
 the shares have limits, lower and upper shares agree, and this says that $R_A$ maximizes $A$'s
 favorable share. A rule whose shares have no limit is still compared, by its upper share.
 (Taking $R_A' = R_A$ shows that a best response has
-$\overline{s}_A(R_A) = \underline{s}_A(R_A)$.) In Lean, \texttt{vsFCFS r} is the profile in
-which $A$ uses $r$ and $B$ uses FCFS, and \texttt{QueueProblem.favorableLowerShare} and
-\texttt{.favorableUpperShare} are the two suprema; Lean's supremum of the empty set of reals is
-$0$, which gives the value $0$ when there is no joining equilibrium.
+$\overline{s}_A(R_A) = \underline{s}_A(R_A)$.) Here $R_A$ and the alternatives $R_A'$ range over the service rules of Definition~\ref{def:QueueCompetition-rule} only. Slide 13 notes that in general a queue may use an arbitrary history-dependent policy to select whom to serve, but focuses on these simpler rules; \S\ref{sec:QueueCompetition-history} defines such policies, and \S\ref{sec:QueueCompetition-reduction} studies in what sense the restriction loses nothing. In Lean, \texttt{vsFCFS r} is the profile in which $A$ uses the rule \texttt{r} and $B$ uses FCFS. \texttt{QueueProblem.favorableLowerShare P R} and \texttt{QueueProblem.favorableUpperShare P R} are the two suprema for any rule profile \texttt{R}, always for queue $A$; at \texttt{R = vsFCFS r}, with \texttt{r} for $R_A$, they are $\underline{s}_A(R_A)$ and $\overline{s}_A(R_A)$. The supremum is Lean's \texttt{sSup}; the supremum of the empty set of reals is $0$ in Lean, which gives the value $0$ when there is no joining equilibrium. \texttt{QueueProblem.IsBestResponseToFCFS P r} is the condition above, with \texttt{r'} for $R_A'$.
 \end{definition}
 \leandraft{vsFCFS}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -695,21 +775,20 @@ def QueueProblem.IsBestResponseToFCFS (P : QueueProblem) (r : ServiceRule) : Pro
 \end{leancodedraft}
 
 \begin{definition}[Equilibrium of the competition game]\label{def:QueueCompetition-equilibrium}
-The slides define the payoffs but not the game; this definition is our reading. The players are
+Slides 12--13 define the service rules and the payoffs, but no game between the queues and no equilibrium; this definition is our reading. The players are
 the two queues, a strategy of queue $q$ is a service rule $R_q$, and the payoff of $q$ is its
-arrival share. A \emph{selection} assigns a joining strategy $\mathrm{sel}(R)$ to every rule
-profile $R$, and it must be a joining equilibrium for $R$ whenever $R$ has one. A rule profile
+arrival share. The arrival share need not exist (the share averages need not converge), so the condition below uses $q$'s lower and upper shares (Definition~\ref{def:QueueCompetition-share}), which always exist. A \emph{selection} assigns a joining strategy $\mathrm{sel}(R)$ to every rule
+profile $R$ (it selects among joining equilibria, and is not the service selection $\sigma_q$ of a rule), and $\mathrm{sel}(R)$ must be a joining equilibrium for $R$ whenever $R$ has one. A rule profile
 $R$ is an \emph{equilibrium} for the selection if $\mathrm{sel}(R)$ is a joining equilibrium for
 $R$, and if, for every queue $q$ and every service rule $R_q'$ such that $(R_q', R_{-q})$ has a
 joining equilibrium, $q$'s upper share at $(R_q', R_{-q})$, under the selected joining
-strategy, is at most $q$'s lower share at $R$. If the shares have limits, this is the usual
-Nash condition; a deviation whose shares have no limit is still compared, by its upper share.
+strategy, is at most $q$'s lower share at $R$, under $\mathrm{sel}(R)$. If the shares have limits, this is the usual
+Nash condition; a deviation whose shares have no limit is still compared, by its upper share. (Taking $R_q' = R_q$ is allowed, since $R$ has the joining equilibrium $\mathrm{sel}(R)$; it shows that in an equilibrium each queue's lower and upper shares at $R$, under $\mathrm{sel}(R)$, are equal, so its arrival share exists.)
 Deviations to profiles with no joining equilibrium are not counted: there is no prediction
-there. The selection is left open: Assumption~\ref{ass:QueueCompetition-selection} favors queue
-$A$, so it fits the best-response problem but not a symmetric game. In Lean,
+there. The definition takes the selection as given and does not fix one. Assumption~\ref{ass:QueueCompetition-selection}, which favors queue $A$, suits $A$'s best-response problem but not this game: here either queue may deviate, and a selection that favors $A$ would treat the two queues differently. In Lean,
 \texttt{QueueProblem.IsJoiningSelection P sel} says that \texttt{sel} picks a joining
 equilibrium wherever one exists, and \texttt{QueueProblem.IsEquilibrium P sel R} is the
-definition above (\texttt{Function.update R q r} is the profile $(r, R_{-q})$).
+definition above (\texttt{Function.update R q r} is the deviation profile $(R_q', R_{-q})$, with \texttt{r} for $R_q'$).
 \end{definition}
 \leandraft{QueueProblem.IsJoiningSelection}{QueueCompetition/Problem.lean}
 \begin{leancodedraft}
@@ -732,11 +811,8 @@ def QueueProblem.IsEquilibrium (P : QueueProblem)
 
 \subsection{Ledger against FCFS}
 
-The seminar's main case is the rule profile $R^{LF}$ in which queue $A$ uses the ledger rule and
-queue $B$ uses FCFS (in Lean, \texttt{vsFCFS ServiceRule.ledger}). This subsection shows how
-customers join under $R^{LF}$. The ledger wins an arrival whenever it can: it offers a slot that
-beats $B$'s whenever it has a free one. Among the winning slots it offers the latest, which
-keeps its earlier free slots for later arrivals.
+This subsection studies the rule profile $R^{LF}$ in which queue $A$ uses the ledger rule and
+queue $B$ uses FCFS (in Lean, \texttt{vsFCFS ServiceRule.ledger}). It shows how customers join under $R^{LF}$; it does not compute $A$'s share. The note does not claim that the ledger is a best response to FCFS (Definition~\ref{def:QueueCompetition-best-response}): the best service rule against FCFS known so far, with shares computed numerically, is a variant of the ledger that differs from it only in case 3 (\S\ref{sec:QueueCompetition-reduction}, remark ``Scope and open questions''). Under $R^{LF}$, in every joining equilibrium, customers join the queue that offers the lower slot, with a fair coin at a tie (Proposition~\ref{prop:QueueCompetition-slot-wait} below). So the ledger wins an arrival whenever it can: whenever it has a free slot that beats $B$'s, it offers the latest such slot, which keeps its earlier free slots for later arrivals.
 
 \begin{definition}[Joining by slot comparison]\label{def:QueueCompetition-slotJoin}
 \emph{Joining by slot comparison} is the joining strategy that compares the slots the two
@@ -778,17 +854,10 @@ Hence, whatever the joining strategy, $W_A(x) < W_B(x)$ in cases 1 and 3 of
 Definition~\ref{def:QueueCompetition-ledger}, $W_A(x) = W_B(x)$ in case 2, and
 $W_A(x) > W_B(x)$ in case 4. So a joining strategy is a joining equilibrium for $R^{LF}$ if
 and only if it agrees with joining by slot comparison
-(Definition~\ref{def:QueueCompetition-slotJoin}) at every state that can arise under $R^{LF}$,
-so all joining equilibria agree at the states that can arise, and the selection
-(Assumption~\ref{ass:QueueCompetition-selection}) plays no role. In case 2 the customer is
-indifferent, and the fair coin (Assumption~\ref{ass:QueueCompetition-model}, item 7) chooses
-between equally good queues; this uniqueness rests on that convention. More strongly, in each case the waiting
+(Definition~\ref{def:QueueCompetition-slotJoin}) at every state that can arise under $R^{LF}$. In particular, joining by slot comparison is a joining equilibrium, and all joining equilibria agree at these states. The chain starts empty and visits only such states, so all joining equilibria give the same state laws and the same shares: the selection (Assumption~\ref{ass:QueueCompetition-selection}) plays no role. In case 2 the customer is indifferent, and the fair coin (Assumption~\ref{ass:QueueCompetition-model}, item 7) chooses between equally good queues. This uniqueness rests on that convention: in case 2 the waits are equal whatever the joining strategy, so if a tied customer could join either queue with any probability, every way of splitting the tied customers would be a joining equilibrium. More strongly, in each case the waiting
 times at $A$ and $B$ are ordered by first-order stochastic dominance, not only in expectation.
 \end{proposition}
-\noindent In Lean, item 2 is \texttt{fcfs\_expectedWait\_B}, and the comparison of the waits is
-\texttt{ledger\_pickLower\_expectedWait}. Both are stated; their proofs are not done yet
-(\texttt{sorry}, purple). The ``if and only if'' (\texttt{ledger\_isJoiningEq\_iff}) is proved
-from the second, so it is purple too.
+\noindent In Lean, \texttt{fcfs\_expectedWait\_B} is the formula $W_B(x) = k_B + 1$ of item 2, stated more generally: for every rule \texttt{r} of $A$ against FCFS (the profile \texttt{vsFCFS r}) and every state that can arise under that profile, not only for the ledger. \texttt{ledger\_pickLower\_expectedWait} is the comparison of the waits (the proposition's sentence beginning ``Hence''): at every state $x$ that can arise under $R^{LF}$, and for every joining strategy, \texttt{Queue.pickLower} applied to $W_A(x)$ and $W_B(x)$ gives the same choice as joining by slot comparison (\texttt{slotJoin}) at $x$. Both are stated; their proofs are not done yet (\texttt{sorry}, purple). The ``if and only if'' (\texttt{ledger\_isJoiningEq\_iff}) is proved from the second, so it is purple too. Item 1, the exact service counts in item 2, the claim that all joining equilibria give the same shares (so that the selection plays no role), and the stochastic dominance are not stated in Lean.
 \leandraft{fcfs_expectedWait_B}{QueueCompetition/Problem.lean}
 \begin{leancodeplanned}
 theorem fcfs_expectedWait_B (P : QueueProblem) (r : ServiceRule) (β : JoiningStrategy)
@@ -821,12 +890,12 @@ are $0, \ldots, k_B - 1$. None of this depends on where later arrivals go.
 
 The service events at each queue form a Poisson process with rate $1$, independent of the past.
 So the time from the arrival to the $m$-th service event is $\mathrm{Gamma}(m, 1)$, with mean
-$m$; it is strictly increasing in $m$ in first-order stochastic dominance. In cases 1 and 3 the
+$m$; it is strictly increasing in $m$ in first-order stochastic dominance. The chain at event times, which Lean uses, gives the same means: each event is a service at a given queue with probability $\frac{1}{\lambda+2}$, independently of the past, so the number of events up to and including the $m$-th service event there has mean $m(\lambda+2)$. Hence a customer served exactly at the $m$-th service event at its queue $q$ has $\E[\tau] = m(\lambda+2)$ and $W_q(x) = \E[\tau]/(\lambda+2) = m$, and one served by the $m$-th has $W_q(x) \le m$ (Definition~\ref{def:QueueCompetition-wait}). In cases 1 and 3 the
 offered slot is $l < k_B$. The customer is served by the $(l+1)$-th service at $A$, with
 $l + 1 \le k_B$, against exactly the $(k_B+1)$-th at $B$, so $W_A(x) \le l + 1 < k_B + 1$. In
 case 2 it is served exactly at the $(k_B+1)$-th service at either queue. In case 4 the offered
-slot $m > k_B$ has all lower slots occupied, so the customer is served exactly at the
-$(m+1)$-th service at $A$, and $m + 1 > k_B + 1$. These comparisons do not depend on the joining
+slot $p > k_B$ has all lower slots occupied, so the customer is served exactly at the
+$(p+1)$-th service at $A$, and $p + 1 > k_B + 1$. These comparisons do not depend on the joining
 strategy, so the equilibrium condition of Definition~\ref{def:QueueCompetition-joining-eq}
 determines $\beta(x)$ at every state that can arise, and it is slot comparison.
 

@@ -5,6 +5,36 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-09 — Queue note, model section: verified second round of clarity fixes
+
+**Definitions:** none in the repository (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- The audit of `QueueCompetitionNote/Problem.tex` resumed on the revised text: five section
+  merges and ten verifiers (one for necessity, one for accuracy, per section). 92 of the 214
+  findings were already resolved by the first round. 56 issues were kept and 11 disputed (none
+  dropped by both verifiers), 12 of them problems introduced by the first round.
+- Applied: 55 kept issues plus 7 disputed ones (accuracy checker's wording), and a short Status
+  paragraph. Highlights: the uniformization claim in the introduction corrected (it is
+  conditional); every Lean block's notation explained where it appears (`deriving`, the
+  `Fintype Queue` instance, `Function.update`, `Finset.erase`/`image`, `PMF.map`/`bind`,
+  `Option.getD`, `PMF.support`, `Set.InjOn`, `ENNReal`, `Filter.liminf`/`limsup`, `sSup`);
+  the tagged chain spelled out block by block; the wait defined without counting the customer
+  "in the chain"; bind notation defined; the ledger's "worst matching slot" and the remark on
+  the lowest slot corrected; slide attributions made explicit (slide 13's history-dependent
+  remark, "triggers"); the provenance of FCFS, the ledger, joining and the best-response problem
+  stated; "selection" disambiguated; equilibrium details (sel on both sides, own shares must
+  converge); what the Lean statements of the ledger proposition cover and what they do not.
+- Not applied: two cosmetic disputed edits; a new modelling assumption (customers observe nothing
+  but the state) and the question of a random almost sure payoff limit, left to the user.
+
+**Status:** queue note builds (37 pages, no undefined references, no overfull lines);
+`sync_lean.py --note QueueCompetitionNote --check` OK.
+
+---
+
 ## 2026-12-09 — Queue note, model section: context-free sentences removed; Lean blocks show the revised draft (user: "either show it, explain clearly its function, or just don't show it at all")
 
 **Definitions:** none in the repository. `QueueCompetitionNote/Problem.tex` now shows the revised

@@ -5,6 +5,20 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Section 1 retitled (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`: Section 1 is "The two economic problems being formalized" (was "What is
+  formalized").
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: shorter note on the queue drafts (user: "too much detail. What should the professor know?")
 
 **Definitions:** none (Lean unchanged).

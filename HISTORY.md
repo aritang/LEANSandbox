@@ -5,6 +5,20 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: slides in the file tree (user: "add the slides line to the report tree")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`: the file tree lists `CommHypSlides/` (presentation slides) under
+  `CommHyp/`, after `CommHypNote/`.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Slides moved into the CommHyp folder (user: "yes move it to CommHyp/CommHypSlides. Built leftover is fine to keep")
 
 **Definitions:** none (Lean unchanged).

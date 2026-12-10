@@ -5,6 +5,21 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: "Each problem gets a Lean library" (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, the Structure paragraph: "The project has two Lean libraries, ..." became
+  "Each problem gets a Lean library: `CommHyp/` ... and `QueueCompetition/` .... Each library
+  has a LaTeX note that mirrors it file by file."
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Markdown report and PNG figures deleted; build commands out of the report (user: "delete REPORT.md and the old PNG figures"; "Delete ... To check ... and the lake code")
 
 **Definitions:** none (Lean unchanged).

@@ -5,6 +5,33 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report cut to four sections; wording fixes (user: "section 1-5 are a little too verbose ... maximize 4 sections")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, the user's wording:
+  - "Claude Code" (was "An AI assistant (Claude Code)");
+  - reviewing each definition and statement "with the aim of approving all of them (not all are
+    approved yet)";
+  - "Two principles guide what I choose to focus my work on";
+  - "My time to check the model formulation and the Lean definitions is the scarce input".
+- Body cut from six sections to four:
+  1. What is formalized, with the table of what is proved where and the build command;
+  2. Formalization choices;
+  3. Workflow and trust (the old workflow and trust sections);
+  4. Lessons and next steps.
+- Dropped: the trust table, the reading-guide section, the build commands for the notes, and
+  the nested bullets of the setting. The status table is merged to six rows. The rules now say
+  that code written ahead of review (the information-design definitions) stays grey.
+- `Report/REPORT.md` no longer matches the LaTeX source (its deletion awaits the user).
+
+**Status:** `cd Report && latexmk` passes with no warnings; 7 pages (was 10).
+
+---
+
 ## 2026-12-10 — Report in LaTeX, with vector figures (user: "write the report in latex so I can compile it ... pure pdf imports")
 
 **Definitions:** none (Lean unchanged).

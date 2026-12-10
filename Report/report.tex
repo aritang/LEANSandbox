@@ -54,74 +54,57 @@
 \section*{Summary}
 
 I formalized two pieces of economic theory in Lean~4 with Mathlib. Both are ``without loss of
-generality'' results: they say that a large class of strategies can be replaced by a small,
-structured one.
-
+generality'' results: a large class of strategies can be replaced by a small, structured one.
 \begin{enumerate}
   \item \textbf{The revelation principle for communication equilibria}
-        \cite{Myerson1982, Forges1986}. Any equilibrium outcome achieved with any communication
-        device is also achieved by truthful play with a direct device. This is fully proved in
-        Lean, with no \lean{sorry}, together with the finite probability library it needs.
+        \cite{Myerson1982, Forges1986}: fully proved in Lean, with no \lean{sorry}.
   \item \textbf{A reduction theorem for competing queues}, from a seminar model
-        \cite{QueueSlides}. A queue's history-dependent service policy can be replaced by a
-        simple ``slot rule'' exactly when the policy uses only what its waiting customers can
-        carry. The model is formalized, and part of it is proved in Lean. The theorem itself is
-        proved on paper; its Lean statement compiles with \lean{sorry}.
+        \cite{QueueSlides}. The model is formalized and partly proved in Lean. The theorem is
+        proved on paper, and its Lean statement compiles with \lean{sorry}.
 \end{enumerate}
 
-\noindent An AI assistant (Claude Code) wrote most of the Lean proofs. My work was:
+\noindent Claude Code wrote most of the Lean proofs. My work is:
 \begin{itemize}
   \item choosing the mathematics and the model;
-  \item approving every definition and statement;
+  \item reviewing each definition and statement, with the aim of approving all of them (not
+        all are approved yet);
   \item designing a workflow in which that review is cheap.
 \end{itemize}
 
-\noindent Two principles guided the design:
+\noindent Two principles guide what I choose to focus my work on:
 \begin{itemize}
   \item \textbf{Intuition.} In economics a result is worth what its reader understands of it.
         So the main text is a \LaTeX\ note, with the Lean code under each result.
-  \item \textbf{Cost.} AI makes producing proofs cheap; my time to check them is the scarce
-        input. So I review what the kernel cannot check, namely definitions and statements,
-        and I organize the project so that this review is fast.
+  \item \textbf{Cost.} AI makes producing proofs cheap. My time to check the model formulation
+        and the Lean definitions is the scarce input, and the kernel cannot do that check for
+        me. So that is where my time goes, and the project is organized to make the check fast.
 \end{itemize}
 
-\noindent Section~\ref{sec:math} gives the mathematics, Section~\ref{sec:choices} the
-formalization choices (including what Lean forced me to decide), Section~\ref{sec:workflow} the
-workflow, Section~\ref{sec:trust} trust, Section~\ref{sec:status} what can be checked, and
-Section~\ref{sec:lessons} lessons.
-
 % =============================================================================================
-\section{The mathematics}\label{sec:math}
+\section{What is formalized}\label{sec:math}
 
 \subsection{The revelation principle (proved in Lean)}
 
-\paragraph{Setting.}
-\begin{itemize}
-  \item \emph{Players and types.} There are finitely many players $i$. Each has a finite type
-        set $T_i$ and a finite action set $A_i$.
-  \item \emph{Bayesian game.} A Bayesian game $G$ is a prior $p$ on type profiles
-        $t \in \prod_i T_i$, together with payoffs $u_i(a, t)$.
-  \item \emph{Device.} A communication device $d$ has finite message sets $M_i$ and signal sets
-        $R_i$. Given a message profile $m$, it draws a signal profile from
-        $d(m) \in \Delta(\prod_i R_i)$, so signals may be correlated.
-  \item \emph{Strategies.} A pure strategy of player $i$ is a report rule $T_i \to M_i$
-        together with an action rule $T_i \times M_i \times R_i \to A_i$. A mixed strategy is a
-        distribution over pure strategies, drawn independently across players.
-  \item \emph{Outcome.} Together these give $\mathrm{outcome}(d, \pi, t) \in
-        \Delta(\prod_i A_i)$, the law of the action profile when the types are $t$.
-  \item \emph{Equilibrium.} A profile $\pi$ is a \emph{communication equilibrium} of $G$ with
-        $d$ if no player can raise their expected payoff by switching to another mixed strategy.
-  \item \emph{Direct device and truthful play.} A device is \emph{direct} if $M_i = T_i$ and
-        $R_i = A_i$. \emph{Truthful} play reports the true type and plays the recommended
-        action.
-\end{itemize}
+Finitely many players $i$ have finite type sets $T_i$ and finite action sets $A_i$. A
+\emph{Bayesian game} $G$ is a prior $p$ on $\prod_i T_i$ together with payoffs $u_i(a, t)$. A
+\emph{device} $d$ has finite message sets $M_i$ and signal sets $R_i$. Given a message profile
+$m$, it draws a signal profile, possibly correlated, from $d(m) \in \Delta(\prod_i R_i)$.
 
-\paragraph{Theorem} (\lean{revelation_principle_iff}). Let
-$\mu : \prod_i T_i \to \Delta(\prod_i A_i)$. Then $\mu$ is the outcome of a communication
-equilibrium with some device if and only if there is a direct device $d'$ such that:
+A pure strategy of player $i$ is a report rule $T_i \to M_i$ together with an action rule
+$T_i \times M_i \times R_i \to A_i$. Mixed strategies are distributions over pure strategies,
+independent across players. $\mathrm{outcome}(d, \pi, t) \in \Delta(\prod_i A_i)$ is the
+resulting law of the action profile when the types are $t$. A profile $\pi$ is a
+\emph{communication equilibrium} if no player gains by switching to another mixed strategy.
+
+A device is \emph{direct} if $M_i = T_i$ and $R_i = A_i$. \emph{Truthful} play reports one's
+type and follows the recommendation.
+
+\paragraph{Theorem} (\lean{revelation_principle_iff}). A map
+$\mu : \prod_i T_i \to \Delta(\prod_i A_i)$ is the outcome of a communication equilibrium with
+some device if and only if there is a direct device $d'$ such that:
 \begin{itemize}
   \item truthful play is a communication equilibrium with $d'$, and
-  \item $\mathrm{outcome}(d', \mathrm{truthful}, t) = \mu(t)$ for every $t$.
+  \item its outcome is $\mu$.
 \end{itemize}
 
 \begin{leancode}
@@ -134,389 +117,262 @@ theorem revelation_principle_iff
           ∧ ∀ (t : ∀ j : ι, T j), outcome d' truthfulProfile t = μ t
 \end{leancode}
 
-\paragraph{Proof idea.}
-\begin{enumerate}
-  \item \emph{The canonical device.} Start from an equilibrium $\pi$ with device $d$. The
-        canonical direct device $d^*$ takes the reported types $t$ and draws the recommended
-        actions from $\mathrm{outcome}(d, \pi, t)$. In effect it runs the players' strategies
-        and the device on their behalf.
-  \item \emph{Truthful play.} Truthful play with $d^*$ gives the same outcome as $\pi$ with
-        $d$.
-  \item \emph{Deviations.} A deviation with $d^*$ misreports the type and then transforms the
-        recommendation. It has a copy with $d$: feed the misreported type to one's own
-        strategy, then apply the same transformation. So the deviation pays the same as a
-        deviation with $d$, and that one does not gain.
-  \item \emph{The converse} is immediate, since a direct device is a device.
-\end{enumerate}
-In Lean the economics takes a few lines; the work is in the probability bookkeeping. The key
-lemma, \lean{FinDist.pi_update_bind}, says that in an independent product, one player's draw can
-be split off and replaced.
+\noindent\emph{Proof idea.} Start from an equilibrium $\pi$ with device $d$. The canonical direct
+device $d^*$ draws its recommendations from $\mathrm{outcome}(d, \pi, t)$. Truthful play with
+$d^*$ reproduces the outcome.
+
+A deviation with $d^*$ misreports the type and then transforms the recommendation. It has a
+copy with $d$: feed the misreported type into one's own strategy under $d$. So the deviation
+gains nothing. The converse is immediate.
+
+In Lean the work is the probability bookkeeping. The key lemma, \lean{FinDist.pi_update_bind},
+splits one player's draw off an independent product. The code is in
+\path{CommHyp/Revelation.lean}, with commented proof steps.
 
 \begin{figure}[ht]
   \centering
-  \fbox{\includegraphics[width=0.92\linewidth, trim=40 180 40 198, clip]{figures/note-revelation.pdf}}
-  \caption{The revelation principle as the note presents it (page 13 of the information
-    economics note). Each theorem has a short proof in prose, followed by its Lean statement.
-    Green means I approved it.}
+  \fbox{\includegraphics[width=0.88\linewidth, trim=40 180 40 198, clip]{figures/note-revelation.pdf}}
+  \caption{The revelation principle in the note (page 13): each theorem has a short proof in
+    prose, followed by its Lean statement. Green means approved.}
   \label{fig:revelation}
 \end{figure}
 
-\subsection{Competing queues: reduction to slot rules (model in Lean, theorem on paper)}
+\subsection{Competing queues (model in Lean, theorem on paper)}
 
-\paragraph{Model.}
+Two queues, $A$ and $B$, each serve at rate~1, and customers arrive at rate $\lambda < 2$. Each
+queue announces a \emph{service rule}. The rule says:
 \begin{itemize}
-  \item \emph{Queues and arrivals.} Two queues, $A$ and $B$, each serve at rate~1. Customers
-        arrive at rate $\lambda < 2$.
-  \item \emph{Service rules.} Each queue announces a \emph{service rule}. The rule says:
-        \begin{itemize}
-          \item which \emph{slot} (a natural-number label) an arriving customer gets;
-          \item whom to serve next;
-          \item how the labels of the customers still waiting change after a service.
-        \end{itemize}
-        First come, first served (FCFS) uses the slots $0, \ldots, k-1$ and serves slot~0.
-  \item \emph{Customers.} An arriving customer sees both queues and joins the one with the
-        shorter expected wait. That wait depends on where later customers go, so the customers'
-        choices form an equilibrium among themselves.
-  \item \emph{Payoff.} A queue's payoff is its long-run share of arrivals.
-  \item \emph{The question.} The seminar asks for the best response to FCFS. A candidate is the
-        \emph{ledger rule}: offer an arriving customer the worst free slot that still beats
-        FCFS's offer, and keep the better slots free for later arrivals.
+  \item which \emph{slot} (a label in $\mathbb{N}$) an arriving customer gets;
+  \item whom to serve;
+  \item how the labels change after a service.
 \end{itemize}
+First come, first served (FCFS) uses the slots $0, \ldots, k-1$ and serves slot~0.
 
-\paragraph{Results.}
+An arriving customer sees both queues and joins the one with the shorter expected wait. That
+wait depends on later arrivals, so the customers' choices form an equilibrium. A queue's payoff
+is its long-run share of arrivals.
+
+The seminar asks for the best response to FCFS. The candidate is the \emph{ledger rule}: it
+offers the worst free slot that still beats FCFS's offer, and keeps the better slots free.
 \begin{itemize}
   \item \emph{Conservation} (proved in Lean). Whatever the rules, the queue lengths are a fixed
-        function of the record of events and joins. Two consequences:
+        function of the record of events and joins. So when both queues are empty, the system
+        has forgotten its past, and FCFS's slots always form a block.
+  \item \emph{Ledger against FCFS} (on paper; Lean statement with \lean{sorry}). In
+        equilibrium, customers compare the two offered slots. The waits at the two queues are
+        ordered by first-order stochastic dominance.
+  \item \emph{Reduction to slot rules} (on paper; Lean statements with \lean{sorry}).
         \begin{itemize}
-          \item when both queues are empty, every slot model has forgotten its past;
-          \item against FCFS, $B$'s slots always form a block $\{0, \ldots, k_B - 1\}$.
+          \item \emph{The theorem.} A history-dependent policy has the same outcome as some slot
+                rule, for every behaviour of the customers, if and only if it depends on the
+                history only through (roughly) the record of the current busy period.
+          \item \emph{The proof} encodes that record into the slot labels, using binary codes of
+                finite sets and Cantor pairing.
+          \item \emph{Sharpness.} Explicit policies outside the class show that the condition
+                cannot be dropped.
         \end{itemize}
-  \item \emph{Ledger against FCFS} (proved on paper; Lean statement with \lean{sorry}). In
-        equilibrium, customers simply compare the two offered slots. The waits at the two
-        queues are ordered by first-order stochastic dominance.
-  \item \emph{Reduction to slot rules} (proved on paper; Lean statements with \lean{sorry}). In
-        general a queue may use any history-dependent policy.
-        \begin{itemize}
-          \item \emph{The theorem.} Such a policy has the same outcome as some slot rule, for
-                every behaviour of the customers, if and only if it depends on the history only
-                through (roughly) the record of the current busy period. Such a policy is called
-                \emph{ticket-measurable}.
-          \item \emph{The construction.} It encodes that record into the slot labels
-                themselves, using binary codes of finite sets and Cantor pairing. This is the
-                ``ticket rule''.
-          \item \emph{Sharpness.} There are explicit policies outside the class that no slot
-                rule can copy.
-        \end{itemize}
+        It is like a revelation principle, but holds only on the class it characterizes.
 \end{itemize}
-So the reduction is ``like a revelation principle, but not exactly''. It shrinks the strategy
-space without loss, but only on a class that it characterizes.
+
+\subsection{What is proved where}
+
+\noindent
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.15\hsize}L >{\hsize=0.8\hsize}L >{\hsize=1.05\hsize}L@{}}
+  \toprule
+  \textbf{Result} & \textbf{Where} & \textbf{Status} \\
+  \midrule
+  Revelation principle (three forms), Bayesian games, finite distributions, the countable
+    bridge
+    & \path{CommHyp/}
+    & Proved, no \lean{sorry}. Approved, except the \lean{FinDist} definitions \\
+  The information design problem & \path{CommHyp/InformationDesign/}
+    & 9 definitions, written ahead of review \\
+  Queue model: the environment & \path{QueueCompetition/}
+    & 3 definitions, approved \\
+  Rest of the queue model; conservation; history-dependent policies
+    & Drafts, outside the repository & 72 definitions; 14 results proved in Lean \\
+  Ledger against FCFS; the reduction theorem and its lemmas
+    & Drafts, outside the repository & 15 Lean statements with \lean{sorry}; paper proofs \\
+  Uniformization; sharpness & Queue note
+    & Paper only; the numbers were checked exactly and by simulation \\
+  \bottomrule
+\end{tabularx}
+
+\medskip\noindent To check, from the repository root:
+\begin{plaincode}
+lake exe cache get
+lake build CommHyp.Revelation CommHyp.Countable.Distribution \
+           CommHyp.InformationDesign.Problem QueueCompetition
+\end{plaincode}
 
 % =============================================================================================
 \section{Formalization choices, and what Lean made me decide}\label{sec:choices}
 
-\paragraph{Distributions.} For finite sets I built my own \lean{FinDist}. Its weights are real
-numbers, nonnegative, and sum to~1. It comes with point mass, mixture (\lean{bind}), image,
-expectation and independent products, and I proved their laws by hand (28 declarations).
 \begin{itemize}
-  \item \emph{What this buys.} Expectations of signed payoffs are finite real sums, and the
-        statements read like the textbook.
-  \item \emph{Mathlib's alternative.} Mathlib's \lean{PMF} takes values in \lean{ℝ≥0∞} and
-        uses infinite sums.
-  \item \emph{The bridge.} A countable layer proves that the two conversions
-        \lean{FinDist ↔ PMF} are mutually inverse on finite sets. They also preserve point
-        masses, mixtures, images and expectations, so every finite result is a special case of
-        a countable one (Figure~\ref{fig:columns}).
-  \item \emph{The queue model}, whose state space is countable, uses \lean{PMF} directly.
-\end{itemize}
-
-\paragraph{Strategies and equilibrium.}
-\begin{itemize}
-  \item A mixed strategy is a distribution over pure strategies. A profile is their independent
-        product (\lean{FinDist.pi}).
-  \item An equilibrium is a \lean{Prop} that quantifies over all mixed deviations.
-  \item ``Outcome of some equilibrium with some device'' quantifies over the message and signal
-        \emph{types} (\lean{∃ (M R : ι → Type)}, with \lean{Fintype} instances).
-\end{itemize}
-
-\paragraph{Conventions that Lean brought into the open.} Each one became an explicit,
-documented choice.
-\begin{itemize}
-  \item \emph{Infinite sums.} Lean assigns 0 to a series that does not converge. So on
-        countable spaces I take expectations only of bounded payoffs, and this is a stated
-        assumption.
-  \item \emph{Suprema.} Lean defines the supremum of an empty set of reals to be 0. Two
-        quantities are suprema over equilibria: the designer's value in information design, and
-        a queue's favorable share. Their definitions say what happens when there is no
-        equilibrium.
-  \item \emph{Truncated subtraction.} FCFS relabels slot $k$ as $k - 1$, and in \lean{ℕ},
-        $0 - 1 = 0$. So FCFS failed my first condition on service rules, ``the relabelling is
-        one-to-one''. The correct condition is one-to-one on the slots that a service can leave
-        behind.
-  \item \emph{Limits that may not exist.} A queue's payoff is a long-run average that need not
-        converge. As an almost-sure limit, it might even be random.
+  \item \textbf{Distributions.} I built my own \lean{FinDist}: real weights, finite sums,
+        \lean{pure}, \lean{bind}, \lean{map}, \lean{E} and products, with their laws proved by
+        hand (28 declarations).
         \begin{itemize}
-          \item The Lean model therefore works with lower and upper shares ($\liminf$ and
-                $\limsup$).
+          \item \emph{Why not Mathlib's \lean{PMF}?} It takes values in \lean{ℝ≥0∞} and uses
+                infinite sums. With \lean{FinDist}, expectations of signed payoffs are finite
+                real sums.
+          \item \emph{The bridge.} A countable layer proves that \lean{FinDist ↔ PMF} are
+                mutually inverse on finite sets and preserve \lean{pure}, \lean{bind},
+                \lean{map} and \lean{E}. So finite results are special cases of countable ones
+                (Figure~\ref{fig:columns}).
+          \item The queue model uses \lean{PMF} directly.
+        \end{itemize}
+  \item \textbf{Strategies and equilibrium.}
+        \begin{itemize}
+          \item Mixed profiles are independent products (\lean{FinDist.pi}).
+          \item Equilibrium is a \lean{Prop} over all mixed deviations.
+          \item ``Some device'' quantifies over types: \lean{∃ (M R : ι → Type)}.
+        \end{itemize}
+  \item \textbf{Junk values.}
+        \begin{itemize}
+          \item A divergent series sums to 0 in Lean. So on countable spaces I take expectations
+                only of bounded payoffs, a stated assumption.
+          \item $\sup \emptyset = 0$. So the designer's value, and a queue's favorable share,
+                say explicitly what happens when there is no equilibrium.
+        \end{itemize}
+  \item \textbf{Truncated subtraction.} FCFS relabels $k \mapsto k - 1$, and in \lean{ℕ},
+        $0 - 1 = 0$. So FCFS failed my first condition on service rules, ``the relabelling is
+        one-to-one''. The right condition is one-to-one on the slots that a service can leave
+        behind.
+  \item \textbf{Limits.} A long-run share need not converge, and it may even be random.
+        \begin{itemize}
+          \item Lean uses lower and upper shares ($\liminf$, $\limsup$).
           \item A best response must beat every alternative's upper share with its own lower
                 share.
         \end{itemize}
-  \item \emph{Totality.} A service rule must name whom to serve even at an empty queue. That
-        value is never used, and the note says so.
+  \item \textbf{Continuous time.} Lean models the chain at event times. The equivalence
+        (uniformization) is proved on paper only.
+  \item \textbf{Invariants as fields.} A \lean{ServiceRule} carries proofs that the placement
+        is free, the served slot is occupied and the relabelling is one-to-one, so every rule
+        is valid by construction. The ledger is built as
+        \lean{{ ServiceRule.fcfs with place := … }}.
+  \item \textbf{Statements follow Lean.} The note restates the revelation principle binder by
+        binder. The notation $\mu(\cdot \mid t)$ became $\mathrm{outcome}(d, \pi, t)$, because
+        the old notation hid the device and the strategies.
 \end{itemize}
-
-\paragraph{Continuous time.} The queue model runs in continuous time, but the Lean model is the
-chain at event times. That the two agree (uniformization) is proved on paper only.
-
-\paragraph{Invariants inside the definitions.} A \lean{ServiceRule} carries proofs as fields:
-\begin{itemize}
-  \item the placement is a free slot;
-  \item the served slot is occupied;
-  \item the relabelling is one-to-one where it must be.
-\end{itemize}
-So every rule is valid by construction. The ledger is built from FCFS as
-\lean{{ ServiceRule.fcfs with place := … }}.
-
-\paragraph{Statements follow Lean.} I restated the revelation principle in the note binder by
-binder, as in Lean. The notation $\mu(\cdot \mid t)$ became $\mathrm{outcome}(d, \pi, t)$,
-because the old notation hid which device and which strategies are meant.
 
 % =============================================================================================
-\section{How I worked: an AI assistant under review}\label{sec:workflow}
+\section{Workflow and trust}\label{sec:workflow}
 
-\paragraph{The note leads.} The main text is a \LaTeX\ note.
+\paragraph{The note leads.}
 \begin{itemize}
-  \item \emph{Mirroring.} Each note file mirrors one Lean file:
-        \path{LectureNote/X/Y.tex} $\leftrightarrow$ \path{CommHyp/X/Y.lean}.
-  \item \emph{Lean boxes.} Under each formalized entry, the note shows the Lean declaration:
-        definitions in full, theorems as statements.
-  \item \emph{Generated, not typed.} A script, \path{LectureNote/tools/sync_lean.py}, runs on
-        every build. It copies these boxes from the source and writes a map of the Lean files.
-        It colours each box:
-        \begin{itemize}
-          \item \textbf{red} if the declaration is missing;
-          \item \textbf{orange} if it contains \lean{sorry};
-          \item \textbf{green} once I have approved it.
-        \end{itemize}
+  \item \emph{Mirroring.} Each \LaTeX\ note file mirrors one Lean file
+        (\path{LectureNote/X/Y.tex} $\leftrightarrow$ \path{CommHyp/X/Y.lean}).
+  \item \emph{Lean boxes.} A script (\path{LectureNote/tools/sync_lean.py}) runs on every
+        build. It copies each declaration into the note: definitions in full, theorems as
+        statements.
+  \item \emph{Colours.} The script colours each box: red if the declaration is missing, orange
+        if it contains \lean{sorry}, green once I have approved it.
+  \item \emph{Gaps.} It also lists the Lean declarations that the note does not mention.
 \end{itemize}
-So reviewing the project means reading one PDF, which cannot misquote the code.
-
-I began with \lean{leanblueprint} and replaced it with this note on 7 December. A blueprint is
-built to coordinate a formalization as a dependency graph. I wanted a linear text that I can
-read like lecture notes.
+So reviewing means reading one PDF, which cannot misquote the code. I replaced
+\lean{leanblueprint}, which organizes a formalization as a dependency graph, with this linear
+note, which reads like lecture notes.
 
 \begin{figure}[ht]
   \centering
-  \fbox{\includegraphics[width=0.92\linewidth, trim=40 87 40 470, clip]{figures/note-two-columns.pdf}}
-  \caption{Part I of the information economics note (page 5). Left: finite distributions
-    (\lean{FinDist.pure}, not yet marked approved). Right: the countable counterpart, Mathlib's own
-    \lean{PMF.pure}, and the bridge result \lean{FinDist.toPMF_pure}
-    (green, approved).}
+  \fbox{\includegraphics[width=0.88\linewidth, trim=40 87 40 470, clip]{figures/note-two-columns.pdf}}
+  \caption{Part I of the note (page 5). Left: finite distributions (\lean{FinDist.pure}, not
+    yet approved). Right: Mathlib's \lean{PMF.pure} and the bridge result
+    \lean{FinDist.toPMF_pure} (approved).}
   \label{fig:columns}
 \end{figure}
 
-\paragraph{The rules} are in \path{CLAUDE.md}, which the assistant reads at the start of each
-session.
+\paragraph{Rules for Claude Code} (\path{CLAUDE.md}, read at the start of every session).
 \begin{enumerate}
-  \item \emph{Nothing enters a Lean file without my approval.}
-        \begin{itemize}
-          \item The assistant first shows the exact statement, with one line on its economic
-                meaning.
-          \item It writes the declaration and its proof only after I approve.
-          \item It asks again if the proof needs a helper lemma or a change of statement.
-        \end{itemize}
-  \item \emph{Approval is visible.} An approved declaration carries
-        \lean{-- APPROVED (user, date)}, and its box turns green. The mark is removed if the
-        statement changes.
-  \item \emph{Explicit style.}
-        \begin{itemize}
-          \item Binder types are written out.
-          \item Functions are called by their full names (\lean{FinDist.bind μ f}).
-          \item Proofs carry \lean{-- Step n:} comments.
-          \item Every declaration has a docstring.
-        \end{itemize}
-        This is longer than idiomatic Lean, but I can read it.
-  \item \emph{No silent changes.} Nothing is deleted or renamed without approval. Every change
-        is logged in \path{HISTORY.md}, together with the decision behind it.
+  \item \emph{Statement first.} Claude Code shows each statement, with a one-line economic
+        meaning. It writes the declaration and its proof only after I approve, and it asks again
+        if the statement must change.
+  \item \emph{Approval is visible.} Approved declarations carry
+        \lean{-- APPROVED (user, date)} and turn green. Code written ahead of review, such as the
+        information-design definitions, stays grey.
+  \item \emph{Explicit style.} Binder types are written out, names are given in full, proofs
+        have \lean{-- Step n:} comments, and every declaration has a docstring.
+  \item \emph{Logging.} Every change is logged in \path{HISTORY.md}, with the decision behind it.
+        This log and the \path{CONTENTS.md} files are the project's memory across sessions.
 \end{enumerate}
-\path{HISTORY.md} and the \path{CONTENTS.md} of each note (the planned tree of files) are the
-project's memory, since the assistant starts each session without one. This is far more written
-down than my usual pencil-and-paper work, where the model lives in my head.
 
 \paragraph{Who did what.}
 \begin{itemize}
   \item \emph{Me:}
         \begin{itemize}
-          \item what to formalize and how to model it. Examples: customers observe both queues
-                and minimize their expected wait; how ties are broken; bounded payoffs on
-                countable spaces; the final form of the ledger rule;
-          \item every approval and rejection;
-          \item the workflow, the layout of the note, and the rules above.
+          \item what to formalize and how to model it (for example: customers observe both
+                queues; tie-breaking; bounded payoffs; the ledger rule);
+          \item reviews and approvals;
+          \item the workflow.
         \end{itemize}
-  \item \emph{The assistant:}
-        \begin{itemize}
-          \item drafts of definitions and proofs;
-          \item the tooling, built to my specification;
-          \item numerical experiments;
-          \item independent review passes over the note.
-        \end{itemize}
+  \item \emph{Claude Code:} drafts of definitions and proofs, the tooling to my
+        specification, numerical experiments, and independent review passes.
 \end{itemize}
-
-\noindent Two episodes show how the split worked.
+Two episodes:
 \begin{enumerate}
-  \item \emph{Unreviewed files.} Early on, the assistant wrote five files in one go (cheap talk,
-        persuasion and others). They compiled, but I could not vouch for the definitions. On
-        7 December I deleted them and restarted under the approval rule.
-  \item \emph{The ledger rule.} My verbal version (``place the arrival in a free slot at or below
-        FCFS's offer'') turned out to be ambiguous when formalized: which free slot? With the
-        lowest one, the rule is just FCFS. I then fixed the rule as four explicit cases.
+  \item Claude Code once wrote five files in one go. They compiled, but I could not vouch for
+        the definitions, so I deleted them and restarted under the approval rule.
+  \item My verbal ledger rule (``a free slot at or below FCFS's offer'') proved ambiguous once
+        formalized: read with the lowest such slot, it is just FCFS. I then fixed it as four
+        explicit cases.
 \end{enumerate}
+Before proving anything about queues, a brute-force computation, on an earlier version of the
+model, showed that the best response to FCFS is close to the ledger rule but not equal to it.
+So the note does not claim that the ledger is a best response.
 
-\paragraph{Cheap checks.}
-\begin{itemize}
-  \item \emph{Numbers before proofs.} Before proving anything about the queue model, a
-        brute-force computation tested an earlier version of the model. It worked on a truncated
-        Markov decision problem. It showed that the best response to FCFS is close to the ledger
-        rule, but not equal to it. The note makes no claim that the ledger is a best response.
-  \item \emph{Hidden \lean{sorry}.} \lean{#print axioms} finds the drafts that depend on a
-        \lean{sorry} anywhere below them, not only those with \lean{sorry} in their own text.
-\end{itemize}
-
-% =============================================================================================
-\section{Trust}\label{sec:trust}
-
-For a Lean result, trust splits in two:
-\begin{itemize}
-  \item \emph{The proof.} The kernel checks it.
-  \item \emph{The statement.} Nothing checks that it means what I intend. A wrong definition
-        yields a correct theorem about the wrong thing.
-\end{itemize}
-For the revelation principle, both halves can be made concrete.
-
-\paragraph{The proof.} Lean lists the axioms that a proof depends on:
+\paragraph{Trust.} The kernel checks proofs; nothing checks that a statement means what I
+intend. For the revelation principle both halves are concrete.
 \begin{plaincode}
 #print axioms revelation_principle_iff
 'revelation_principle_iff' depends on axioms:
   [propext, Classical.choice, Quot.sound]
 \end{plaincode}
-These are Lean's standard axioms, so no \lean{sorry} occurs anywhere below the theorem.
+These are the standard axioms, so there is no \lean{sorry} anywhere below the theorem.
 
-\paragraph{The statement.} To trust \lean{revelation_principle_iff}, a reader must check 20
-definitions, about 100 lines of code:
+The statement rests on 20 definitions, about 100 lines:
 \begin{itemize}
-  \item \emph{from} \lean{Game.lean}: \lean{BayesGame}, \lean{Device}, \lean{DirectDevice},
-        \lean{PureStrat} with its report and action rules, \lean{MixStrategyProfile},
-        \lean{play}, \lean{outcome}, \lean{payoff}, \lean{IsCommunicationEq},
-        \lean{IsCommunicationEqOutcome}, \lean{truthful}, \lean{truthfulProfile};
-  \item \emph{from} \lean{FinDist.lean}: \lean{FinDist}, with \lean{pure}, \lean{bind},
-        \lean{map}, \lean{E} and \lean{pi}.
+  \item the game, the device, the strategies, \lean{outcome}, \lean{payoff} and the equilibrium
+        notions in \path{Game.lean};
+  \item \lean{FinDist} with \lean{pure}, \lean{bind}, \lean{map}, \lean{E} and \lean{pi}.
 \end{itemize}
-The \path{Game.lean} definitions carry my approval mark. The \lean{FinDist} definitions predate
-the approval rule and are not marked yet. They are the open item in this chain.
+The \path{Game.lean} definitions are approved. The \lean{FinDist} ones predate the approval rule
+and are the open item.
 
-\medskip\noindent Across the project, different parts are trusted for different reasons:
+Outside Lean, trust is weaker. The prose is checked against the Lean statements by side-by-side
+reading, and the paper-only results rest on their proofs and on numerical checks.
 
-\medskip\noindent
-\begin{tabularx}{\linewidth}{@{}L L L@{}}
-  \toprule
-  \textbf{Object} & \textbf{Why I trust it} & \textbf{My cost} \\
-  \midrule
-  Lean proofs with no \lean{sorry} below them & Kernel check; \lean{#print axioms} & None \\
-  Definitions and statements & My review, recorded by the approval mark
-    & High: this is where my time goes \\
-  Lean boxes in the note & Generated from the code; \lean{sync_lean.py --check} & None \\
-  Prose of the note against the Lean statement & Side-by-side reading & Medium \\
-  Results proved on paper only & Proof, plus numerical checks where possible
-    & Medium, and weaker \\
-  Lean, Mathlib & Pinned versions; community review & None \\
-  \bottomrule
-\end{tabularx}
-
-\paragraph{Open questions.}
+Open questions:
 \begin{itemize}
-  \item \emph{Marks are only comments.} Nothing stops a statement from changing under its mark.
-        A check could store a fingerprint of each approved statement and flag any change.
-  \item \emph{Marks record no details.} A mark does not record \emph{what} I checked.
-  \item \emph{AI reviews are not verification.} Independent AI reviews catch real errors, but
-        they may share blind spots, so I do not count them as verification.
+  \item An approval mark is a comment. Nothing stops a statement from changing under it; a
+        stored fingerprint could flag that.
+  \item A mark does not record what I checked.
+  \item AI reviews catch real errors but may share blind spots, so I do not count them as
+        verification.
 \end{itemize}
 
 % =============================================================================================
-\section{Status: what can be checked}\label{sec:status}
-
-\noindent
-\begin{tabularx}{\linewidth}{@{}>{\hsize=1.05\hsize}L >{\hsize=0.95\hsize}L >{\hsize=1.0\hsize}L@{}}
-  \toprule
-  \textbf{Result} & \textbf{Where} & \textbf{Status} \\
-  \midrule
-  Finite distributions and their laws; the countable bridge
-    & \path{CommHyp/FinDist.lean}, \path{CommHyp/Countable/Distribution.lean}
-    & Proved, no \lean{sorry}. Bridge approved; \lean{FinDist} not yet marked \\
-  Bayesian games; the revelation principle (three forms)
-    & \path{CommHyp/Game.lean}, \path{CommHyp/Revelation.lean}
-    & Proved, no \lean{sorry}, approved \\
-  The information design problem
-    & \path{CommHyp/InformationDesign/Problem.lean}, \path{CommHyp/Information/Experiment.lean}
-    & 9 definitions drafted, not yet reviewed \\
-  Queue model: the environment & \path{QueueCompetition/Problem.lean}
-    & 3 definitions, approved \\
-  Rest of the queue model; conservation; history-dependent policies
-    & Drafts, not in the repository & 72 definitions; 14 results proved in Lean \\
-  Ledger against FCFS; the reduction theorem and its key lemmas
-    & Drafts, not in the repository & 15 statements with \lean{sorry}; proved on paper \\
-  Uniformization; sharpness & Queue note
-    & Paper only; the sharpness numbers were checked with exact fractions and by simulation \\
-  \bottomrule
-\end{tabularx}
-
-\medskip\noindent The queue drafts stay outside the repository until I approve them. The queue
-note shows them in blue (compiles, complete proofs) or purple (\lean{sorry}).
-
-\paragraph{To check.}
-From the repository root:
-\begin{plaincode}
-lake exe cache get
-lake build CommHyp.Revelation CommHyp.Countable.Distribution \
-           CommHyp.InformationDesign.Problem QueueCompetition
-cd LectureNote && latexmk            # information economics note
-cd QueueCompetitionNote && latexmk   # queue competition note
-\end{plaincode}
-
-\paragraph{Next.}
-\begin{itemize}
-  \item \emph{Information economics.} Review the information-design definitions. Then formalize
-        a robust version of Bayesian persuasion: the sender commits only to a ball of
-        experiments, and the receiver evaluates the worst case. The lecture notes
-        \cite{Kamenica} do not cover this, so it would be new.
-  \item \emph{Queues.} Review the model drafts, then prove the reduction theorem in Lean.
-\end{itemize}
-
-% =============================================================================================
-\section{Lessons}\label{sec:lessons}
+\section{Lessons and next steps}\label{sec:lessons}
 
 \begin{itemize}
-  \item \textbf{Review statements first.} Proofs are where AI help is safest, because the kernel
-        checks them. Definitions are where errors hide, so they get my time.
+  \item \textbf{Review statements first.} The kernel checks proofs, so that is where AI help is
+        safest. Definitions are where errors hide.
   \item \textbf{Unreviewed output is a liability.} The five deleted files compiled, and they
         were still worthless to me.
   \item \textbf{Lean's conventions are modelling questions.} Junk values, truncated subtraction
         and limits that need not exist each exposed a choice that the paper version leaves
-        implicit. Each is now a stated assumption.
-  \item \textbf{In hindsight}, I would:
-        \begin{itemize}
-          \item mark approvals from the first day (hence the \lean{FinDist} gap);
-          \item keep drafts in the repository, in a separate folder;
-          \item build the whole library on every push from the start. That would have caught an
-                import file that went stale.
-        \end{itemize}
+        implicit.
+  \item \textbf{In hindsight}, I would mark approvals from the first day, keep drafts in the
+        repository, and build the whole library on every push.
 \end{itemize}
 
-\section*{Reading guide}
+\noindent\textbf{Next.}
 \begin{itemize}
-  \item \textbf{The notes:} \path{LectureNote/out/main.pdf} (21 pages) and
-        \path{QueueCompetitionNote/out/main.pdf} (38 pages).
-  \item \textbf{The main theorem:} \path{CommHyp/Revelation.lean}. Its proof steps are
-        commented.
-  \item \textbf{Rules and record:} \path{CLAUDE.md} and \path{HISTORY.md}.
+  \item \emph{Information economics.} Review the information-design definitions, then prove a
+        robust version of Bayesian persuasion: the sender commits only to a ball of
+        experiments, and the receiver evaluates the worst case. This is not covered by the
+        lecture notes \cite{Kamenica}.
+  \item \emph{Queues.} Review the model drafts, then prove the reduction theorem in Lean.
 \end{itemize}
 
 \begin{thebibliography}{9}

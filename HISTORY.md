@@ -5,6 +5,29 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: pointer in part 4 deleted; typos fixed in the lessons (user: "yes delete it and fix the typos")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 3 part 4: "Section 4 gives an example" deleted (the example is
+  gone).
+- Section 4, the user's lesson text with typos fixed and the wording kept:
+  - "in lean" → "in Lean";
+  - "LEAN helps tremendously. And there are tones of nontrivial example I come along the way" →
+    "Lean helps tremendously, and I came across tons of nontrivial examples along the way";
+  - "I go over ... --- took a full caffeinated morning" → "I went over ... one by one. It took a
+    full caffeinated morning";
+  - "Eg finite distributions FinDist I implemented myself bridge to ... then gives" → "For
+    example, the finite distributions FinDist that I implemented myself are bridged to
+    Mathlib's PMF, which then gives the countable case".
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: citations removed; the user's own edits (user: "remove all the citations")
 
 **Definitions:** none (Lean unchanged).

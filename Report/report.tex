@@ -71,7 +71,7 @@ generality'' results: a large class of strategies can be replaced by a small, st
   \item designing a workflow in which that review is cheap.
 \end{itemize}
 
-\noindent Two principles guide what I choose to focus my work on:
+\noindent Two principles guide what I choose to focus my work on: 
 \begin{itemize}
   \item \textbf{Intuition.} In economics a result is worth what its reader understands of it.
         So the main text is a \LaTeX\ note, with the Lean code under each result.
@@ -281,7 +281,7 @@ misquote the code, and reviewing means reading the mathematics with its Lean sta
 \end{figure}
 
 \paragraph{4. The model: tested by formalizing.} Formalizing tests the model itself, not only
-the proofs; Section~\ref{sec:lessons} gives an example. Results proved only on paper rest on
+the proofs. Results proved only on paper rest on
 their proofs alone. That is weaker, and the note marks them.
 
 \paragraph{5. Decisions: the record.} Every change is logged in \path{HISTORY.md}, with the
@@ -293,11 +293,11 @@ across sessions, and an audit trail for anyone who checks the work later.
 
 \paragraph{Lessons.}
 \begin{itemize}
-  \item \textbf{Lean is very good at exposing the key ambiguities in economic language.} A phrase that reads fine on paper must become one precise definition when formalized in lean. Resolving the ambiguities often surfaces important assumptions or questions that matter.
+  \item \textbf{Lean is very good at exposing the key ambiguities in economic language.} A phrase that reads fine on paper must become one precise definition when formalized in Lean. Resolving the ambiguities often surfaces important assumptions or questions that matter.
   
-  Economists \textbf{love} to write ambiguously. LEAN helps tremendously. And there are tones of nontrivial example I come along the way.
-  \item \textbf{Review cost sits in the definitions.} To approve the statement of the revelation principle, I go over the 20 definitions it rests on one by one --- took a full caffeinated morning, so it is actual work.
-  \item It's helpful to \textbf{write my own small library, then generalize it by bridging to Mathlib.} Eg finite distributions \lean{FinDist} I implemented myself bridge to Mathlib's \lean{PMF} then gives the countable case.
+  Economists \textbf{love} to write ambiguously. Lean helps tremendously, and I came across tons of nontrivial examples along the way.
+  \item \textbf{Review cost sits in the definitions.} To approve the statement of the revelation principle, I went over the 20 definitions it rests on one by one. It took a full caffeinated morning, so it is actual work.
+  \item It's helpful to \textbf{write my own small library, then generalize it by bridging to Mathlib.} For example, the finite distributions \lean{FinDist} that I implemented myself are bridged to Mathlib's \lean{PMF}, which then gives the countable case.
 \end{itemize}
 \paragraph{Next.}
 \begin{itemize}

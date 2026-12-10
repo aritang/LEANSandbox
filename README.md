@@ -1,5 +1,10 @@
 # LEANSandbox
 
+**Project report:** [Report/REPORT.md](Report/REPORT.md) explains how the project is organized
+and why. The notes: [LectureNote/out/main.pdf](LectureNote/out/main.pdf) (information
+economics) and [QueueCompetitionNote/out/main.pdf](QueueCompetitionNote/out/main.pdf) (queue
+competition).
+
 ## Install from scratch (macOS)
 
 1. **Lean toolchain manager (`elan`).** It reads `lean-toolchain` and installs the matching Lean and Lake.
@@ -29,6 +34,7 @@ LEANSandbox/
 ├── README.md
 ├── HISTORY.md               # change log: definitions, propositions, builds, misc
 ├── CLAUDE.md                # working rules for Claude (approval of every declaration)
+├── Report/                  # project report (REPORT.md) and its figures
 ├── CommHyp.lean             # root of the CommHyp library: imports its files
 ├── CommHyp/                 # communication equilibrium and the revelation principle
 │   ├── FinDist.lean         #   finite distributions: pure, bind, map, E, pi, prod, monad laws
@@ -56,8 +62,12 @@ LEANSandbox/
 │   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics
 │   ├── ref-GameTheoryLectureNotes/
 │   │   └── *.pdf            #   game theory lecture notes
-│   └── ref-queueCompetition/
-│       └── queue1–2.jpeg    #   Joe Root, queue competition seminar, slides 12–13
+│   ├── ref-queueCompetition/
+│   │   └── queue1–2.jpeg    #   Joe Root, queue competition seminar, slides 12–13
+│   └── ref-matheconlib/, ref-matheconlib-pr450/, ref-econlib-lyng/
+│                            #   other Lean libraries, as git submodules (links to the
+│                            #   upstream repositories at a pinned commit; code not copied).
+│                            #   Fetch with `git submodule update --init`
 ├── CommHypLEANSynced/       # slides (slide.tex; build output in out/)
 ├── .github/workflows/       # CI: build and release
 └── .lake/                   # build output and downloaded packages (generated, not tracked)

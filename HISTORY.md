@@ -5,6 +5,37 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Project report for the Lean course; references as submodules; note PDFs tracked (user: "push EVERYTHING to Github (maybe not other people's library)")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- New `Report/REPORT.md` (with `Report/figures/`: two pages rendered from the lecture note):
+  a short report for the course "Formalization for the working mathematician" on how the
+  project is organized and why (two principles: intuition, cost of review). It covers the note
+  leading with generated Lean boxes, the approval workflow with the AI assistant, record
+  keeping, trust (work in progress), and effort and status. Draft for the user to revise.
+- `.gitmodules` added. The three reference clones (`reference/ref-matheconlib`,
+  `ref-matheconlib-pr450`, `ref-econlib-lyng`) were committed in `007187a` as bare git links
+  without URLs. They are now proper submodules: links to the upstream repositories at the
+  pinned commits, with no code copied.
+- `LectureNote/.gitignore`, `QueueCompetitionNote/.gitignore`: `out/` is still ignored except
+  `out/main.pdf`, so both PDFs are on GitHub.
+- `README.md`: link to the report and the two PDFs at the top; `Report/` and the submodules
+  added to the file layout.
+- Found, not fixed (awaiting the user): `CommHyp.lean` still imports the five files deleted on
+  2026-12-07 and lacks `Countable/Distribution`, `Information/Experiment`,
+  `InformationDesign/Problem`. So `lake build CommHyp` (and CI) fails, though every file builds
+  on its own. The queue drafts and `fill_drafts.py` exist only in a session scratchpad, not in
+  the repository.
+
+**Status:** each module of `CommHyp` and `QueueCompetition` builds on its own. Both notes build
+(21 and 38 pages); `sync_lean.py --check` OK for both.
+
+---
+
 ## 2026-12-10 — Queue note: slide-dependent sentences removed; tie-breaks a standalone assumption (user: "clean up the slide sentences")
 
 **Definitions:** none in the repository (Lean unchanged).

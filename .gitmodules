@@ -1,0 +1,10 @@
+[submodule "reference/ref-econlib-lyng"]
+	path = reference/ref-econlib-lyng
+	url = https://github.com/danlyng/Econlib.git
+[submodule "reference/ref-matheconlib"]
+	path = reference/ref-matheconlib
+	url = https://github.com/matheconlib/matheconlib.git
+[submodule "reference/ref-matheconlib-pr450"]
+	path = reference/ref-matheconlib-pr450
+	url = https://github.com/Arthur742Ramos/matheconlib.git
+	branch = finite-bayesian-persuasion

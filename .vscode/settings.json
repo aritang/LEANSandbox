@@ -1,4 +1,4 @@
 {
-  // LaTeX Workshop: LaTeX projects in this repo (LectureNote/, CommHypLEANSynced/) build into out/.
+  // LaTeX Workshop: LaTeX projects in this repo (CommHypNote/, CommHypLEANSynced/) build into out/.
   "latex-workshop.latex.outDir": "%DIR%/out"
 }

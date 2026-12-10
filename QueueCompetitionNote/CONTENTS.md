@@ -4,13 +4,13 @@
 `QueueCompetitionNote/Y.tex` ↔ `QueueCompetition/Y.lean`. Each formalized entry is followed by
 `\leanref{name}{file}` and a `leancode` block (definitions in full, theorems as statements).
 
-**Shared with `LectureNote/`.** The style (`LectureNote/preamble.tex`: environments, macros,
-`leancode` blocks, red/orange/green flags) and the sync tool (`LectureNote/tools/sync_lean.py`).
+**Shared with `CommHypNote/`.** The style (`CommHypNote/preamble.tex`: environments, macros,
+`leancode` blocks, red/orange/green flags) and the sync tool (`CommHypNote/tools/sync_lean.py`).
 The countable probability layer used here (`PMF.E`, bounded payoffs) is
 `CommHyp/Countable/Distribution.lean`, described in the information-economics note.
 
 **Keeping it in sync.**
-- Run `python3 LectureNote/tools/sync_lean.py --note QueueCompetitionNote` after any Lean change
+- Run `python3 CommHypNote/tools/sync_lean.py --note QueueCompetitionNote` after any Lean change
   or any new note file (`--check` only reports, exit status 1 if anything is out of date).
 - Build the PDF with `cd QueueCompetitionNote && latexmk` (runs the sync tool first; LuaLaTeX;
   writes `out/main.pdf`).

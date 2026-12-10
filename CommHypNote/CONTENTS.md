@@ -1,11 +1,11 @@
-# LectureNote — contents and file map
+# CommHypNote — contents and file map
 
 **Queue competition** has its own note, `QueueCompetitionNote/` (Lean library
 `QueueCompetition/`), with its own `CONTENTS.md`. It shares this note's `preamble.tex` and
 `tools/sync_lean.py` (run with `--note QueueCompetitionNote`).
 
 **Rule.** Every note file mirrors one Lean file:
-`LectureNote/X/Y.tex` ↔ `CommHyp/X/Y.lean`, with the same folders and file names.
+`CommHypNote/X/Y.tex` ↔ `CommHyp/X/Y.lean`, with the same folders and file names.
 Important definitions and theorems correspond one-to-one with Lean declarations. Each
 formalized entry is followed by `\leanref{name}{file}` and a `leancode` block. A definition's
 block shows the full definition; a theorem's block shows the statement, with the proof omitted.
@@ -25,11 +25,11 @@ The file map's "Formalized" column counts entries with at least one Lean referen
 resolves to a declaration without `sorry`.
 
 **Keeping it in sync.**
-- Run `python3 LectureNote/tools/sync_lean.py` after any Lean change or any new note file. It
+- Run `python3 CommHypNote/tools/sync_lean.py` after any Lean change or any new note file. It
   copies every `leancode` block from the Lean source, regenerates the file map, and it lists Lean declarations that are neither in the
   note nor in "Not in the note" below.
 - `--check` only reports. It exits with status 1 if anything is out of date.
-- Build the PDF with `cd LectureNote && latexmk`. This first runs `tools/sync_lean.py` (set in
+- Build the PDF with `cd CommHypNote && latexmk`. This first runs `tools/sync_lean.py` (set in
   `latexmkrc`), then LuaLaTeX, and writes `out/main.pdf`.
 
 **Two columns (Part I only, for now).** Part I has two columns (package `paracol`); Parts II and
@@ -54,7 +54,7 @@ spaces (ℝ, [0,1], ℝⁿ; Mathlib's `ProbabilityMeasure` and `Kernel`) are not
 ## Tree
 
 ```
-LectureNote/
+CommHypNote/
 ├── CONTENTS.md                  this file
 ├── main.tex                     title, contents, \input of every written file
 ├── preamble.tex                 environments, macros, leancode blocks

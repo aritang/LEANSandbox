@@ -2,7 +2,7 @@
 
 **Project report:** [Report/out/report.pdf](Report/out/report.pdf) (source
 [Report/report.tex](Report/report.tex); build with `cd Report && latexmk`) explains what the
-project formalizes, how it is organized, and why. The notes: [LectureNote/out/main.pdf](LectureNote/out/main.pdf) (information
+project formalizes, how it is organized, and why. The notes: [CommHypNote/out/main.pdf](CommHypNote/out/main.pdf) (information
 economics) and [QueueCompetitionNote/out/main.pdf](QueueCompetitionNote/out/main.pdf) (queue
 competition).
 
@@ -45,9 +45,9 @@ LEANSandbox/
 ├── QueueCompetition.lean    # root of the QueueCompetition library: imports its files
 ├── QueueCompetition/        # queue competition (two queues choose service rules; customers
 │   └── Problem.lean         #   join in equilibrium); imports CommHyp's countable layer (PMF.E)
-├── LectureNote/             # lecture note; LectureNote/X/Y.tex mirrors CommHyp/X/Y.lean
+├── CommHypNote/             # lecture note; CommHypNote/X/Y.tex mirrors CommHyp/X/Y.lean
 │   ├── CONTENTS.md          #   map of all note files (written and planned) and their entries
-│   ├── main.tex             #   build with `cd LectureNote && latexmk` (LuaLaTeX, out/main.pdf)
+│   ├── main.tex             #   build with `cd CommHypNote && latexmk` (LuaLaTeX, out/main.pdf)
 │   ├── preamble.tex         #   environments, macros, `leancode` blocks
 │   ├── tools/sync_lean.py   #   copies Lean statements into the note, writes the file map
 │   ├── generated/           #   file map (generated; do not edit)
@@ -57,7 +57,7 @@ LEANSandbox/
 │   └── Decision/, Information/, Communication/, Persuasion/
 ├── QueueCompetitionNote/    # note for QueueCompetition/; QueueCompetitionNote/Y.tex mirrors
 │   ├── CONTENTS.md          #   QueueCompetition/Y.lean; build with `cd QueueCompetitionNote && latexmk`
-│   ├── main.tex, latexmkrc  #   (uses LectureNote/preamble.tex and LectureNote/tools/sync_lean.py)
+│   ├── main.tex, latexmkrc  #   (uses CommHypNote/preamble.tex and CommHypNote/tools/sync_lean.py)
 │   ├── Problem.tex
 │   └── generated/           #   file map (generated; do not edit)
 ├── reference/               # reference material (read-only sources)

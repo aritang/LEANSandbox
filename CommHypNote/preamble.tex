@@ -130,9 +130,9 @@
 \usepackage{etoolbox}  % \ifblank
 % \src{L6}: the lecture an entry comes from (Kamenica's notes, reference/ref-information_econ_lectures).
 \newcommand{\src}{\textcolor{gray}}
-% \filemap{LectureNote path}{Lean path}{lectures}: header at the top of every topic file.
+% \filemap{CommHypNote path}{Lean path}{lectures}: header at the top of every topic file.
 % The Lean path is the file this .tex mirrors (it may not exist yet). It also sets the label
-% file:<LectureNote path>, which the generated file map links to. The third argument lists the
+% file:<CommHypNote path>, which the generated file map links to. The third argument lists the
 % lectures of Kamenica's notes the file draws on; leave it empty if there are none.
 \newcommand{\filemap}[3]{\label{file:#1}\par\noindent{\small
   \begin{tabular}{@{}ll@{}}

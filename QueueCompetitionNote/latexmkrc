@@ -6,9 +6,9 @@ $out_dir = 'out';
 @default_files = ('main.tex');   # topic files are \input by main.tex, not compiled alone
 
 # Before every build: copy the Lean declarations into the leancode blocks and regenerate the
-# file map, with the tool shared with LectureNote/ (pointed at this folder by --note).
+# file map, with the tool shared with CommHypNote/ (pointed at this folder by --note).
 use File::Basename;
 use Cwd 'abs_path';
 my $here = dirname(abs_path(__FILE__));
-system('python3', "$here/../LectureNote/tools/sync_lean.py", '--note', $here) == 0
+system('python3', "$here/../CommHypNote/tools/sync_lean.py", '--note', $here) == 0
   or warn "sync_lean.py reported errors (see above); building anyway\n";

@@ -5,6 +5,41 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — `LectureNote/` renamed `CommHypNote/` (user: "rename LectureNote as CommHypNote")
+
+**Definitions:** none (Lean unchanged; no Lean file mentioned the folder).
+
+**Propositions:** none.
+
+**Removed / renamed:**
+- `LectureNote/` → `CommHypNote/` (`git mv`, so git records it as a rename). The pair
+  `CommHyp/` ↔ `CommHypNote/` now matches `QueueCompetition/` ↔ `QueueCompetitionNote/`.
+  Ignored contents (`out/` build files, `transcript/`) moved with it.
+
+**Misc:**
+- References updated, 79 in all. Only the standalone name was replaced, so
+  `ref-GameTheoryLectureNotes` is unchanged.
+  - the note's own files: each `.tex` header comment and `\filemap` argument, the
+    `file:CommHypNote/...` labels and the `\ref`s to them, `main.tex`, `preamble.tex` comments,
+    `CONTENTS.md`;
+  - `CommHypNote/tools/sync_lean.py`: the default note folder `ROOT / "CommHypNote"`, the
+    docstring, the GENERATED headers;
+  - `QueueCompetitionNote/`: `latexmkrc` (path to the sync tool), `main.tex`
+    (`\input{../CommHypNote/preamble}`, text, bibliography), `CONTENTS.md`, `generated/`;
+  - `.gitignore` (`/CommHypNote/transcript/`, checked: the transcript is still ignored),
+    `.vscode/settings.json`, `README.md`, `Report/report.tex` (file tree, a comment).
+- Not changed: the older entries of this file, which keep the name the folder had at the time.
+- Outside the repository: the queue note's draft filler (`fill_drafts.py`, session scratchpad)
+  now imports the sync tool from `CommHypNote/tools/`; tested, no change to the note.
+- Committed with it, two edits of the user's own in `Report/report.tex`: the queue theorem "is
+  stated but to be revised and proved"; "The project files are organized as follows".
+
+**Status:** `sync_lean.py --check` OK for both notes; `cd CommHypNote && latexmk`,
+`cd QueueCompetitionNote && latexmk`, `cd Report && latexmk` pass with no undefined references
+or warnings.
+
+---
+
 ## 2026-12-10 — Report: pointer in part 4 deleted; typos fixed in the lessons (user: "yes delete it and fix the typos")
 
 **Definitions:** none (Lean unchanged).

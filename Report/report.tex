@@ -49,7 +49,7 @@
 \maketitle
 
 \noindent Repository: \url{https://github.com/aritang/LEANSandbox}.
-%  Notes (PDF): \path{LectureNote/out/main.pdf} (information economics, 21 pages) and \path{QueueCompetitionNote/out/main.pdf} (queue competition, 38 pages).
+%  Notes (PDF): \path{CommHypNote/out/main.pdf} (information economics, 21 pages) and \path{QueueCompetitionNote/out/main.pdf} (queue competition, 38 pages).
 
 \section*{Summary}
 
@@ -59,8 +59,7 @@ generality'' results: a large class of strategies can be replaced by a small, st
   \item \textbf{The revelation principle for communication equilibria}: fully proved in
         Lean, with no \lean{sorry}.
   \item \textbf{A reduction theorem for competing queues}. The model is
-        formalized and partly proved in Lean. The theorem is proved on paper, and its Lean
-        statement compiles with \lean{sorry}.
+        formalized and partly proved in Lean. The theorem is stated but to be revised and proved.
 \end{enumerate}
 
 \noindent Claude Code wrote most of the Lean proofs. My work is:
@@ -82,7 +81,7 @@ generality'' results: a large class of strategies can be replaced by a small, st
 
 % Most of the queue code is still in drafts awaiting my review. The queue note shows them, but the repository holds only the approved part.
 \subsection*{File structure of the project:}
-The github project repository is organized as follows:
+The project files are organized as follows:
 
 \begin{plaincode}
 LEANSandbox/
@@ -93,7 +92,7 @@ LEANSandbox/
 │   ├── Revelation.lean         the revelation principle
 │   ├── Information/            experiments
 │   └── InformationDesign/      the information design problem
-├── LectureNote/                LaTeX note mirroring CommHyp/
+├── CommHypNote/                LaTeX note mirroring CommHyp/
 ├── QueueCompetition/           Lean: competing queues
 ├── QueueCompetitionNote/       LaTeX note mirroring QueueCompetition/
 ├── CLAUDE.md                   rules for Claude Code

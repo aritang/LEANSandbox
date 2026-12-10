@@ -5,6 +5,20 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: lesson 3 retitled (user)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4: lesson 3 is "Write my own small library, then generalize it by
+  bridging to Mathlib" (was "Start concrete, then generalize through a bridge"). Body unchanged.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: lesson 2 quotes the number of definitions to approve (user: "Just quote how many definitions I should go over one by one to approve. It takes a caffenated morning")
 
 **Definitions:** none (Lean unchanged).

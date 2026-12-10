@@ -5,6 +5,26 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: lesson 1 reframed as ambiguity in economic language (user: "isn't it just — LEAN is very good at identifying KEY ambiguity in language in economics?")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4, lesson 1 is now "Lean is very good at exposing the key
+  ambiguities in economic language" (was "Formalizing found problems in the models, not in the
+  proofs"). "Exposing", not "identifying": making a definition precise forces the ambiguity
+  out. Each example is now the ambiguous phrase and the question it left open:
+  - the ledger rule's "a free slot at or below FCFS's offer";
+  - "the relabelling is one-to-one";
+  - "expected payoff" on a countable space;
+  - `μ(·|t)`.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: Lessons rewritten (user: "Lessons are bad they don't tell anything")
 
 **Definitions:** none (Lean unchanged).

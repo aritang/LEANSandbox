@@ -298,14 +298,17 @@ across sessions, and an audit trail for anyone who checks the work later.
 
 \noindent\textbf{Lessons.}
 \begin{itemize}
-  \item \textbf{Formalizing found problems in the models, not in the proofs.} Every problem it
-        surfaced was in a definition or a statement, found while making it precise:
+  \item \textbf{Lean is very good at exposing the key ambiguities in economic language.} A
+        phrase that reads fine on paper must become one precise definition, and each of these
+        left a question that mattered:
         \begin{itemize}
-          \item FCFS failed my own condition on service rules ($0 - 1 = 0$);
-          \item my verbal ledger rule was ambiguous, and in one reading it was just FCFS;
-          \item an expected payoff on a countable space could silently be 0;
-          \item the note's notation $\mu(\cdot \mid t)$ hid which device and which strategies
-                were meant.
+          \item ``a free slot at or below FCFS's offer'': which slot? In one reading, the ledger
+                rule is just FCFS;
+          \item ``the relabelling is one-to-one'': on which slots? On all of $\mathbb{N}$, FCFS
+                itself fails it, since $0 - 1 = 0$;
+          \item ``expected payoff'' on a countable space: what if it does not exist? Lean would
+                silently give 0, so bounded payoffs became an explicit assumption;
+          \item $\mu(\cdot \mid t)$: which device, and which strategies?
         \end{itemize}
   \item \textbf{Review cost sits in the definitions.} The revelation principle uses three files,
         about 800 lines. To trust its statement, I need to read about 100 of them: the 20

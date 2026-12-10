@@ -5,6 +5,35 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: "What is still open" and "Next" rewritten (user: "bullets are too vague"; the user's list of open items and next steps)
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 4:
+  - "What is still open" now has the user's two items.
+    1. Proofs I could not write myself: so far, the formalized results have proofs the user can
+       follow on paper. The test is a theorem beyond that, where the review of statements
+       carries more weight.
+    2. More effort on auditing statements: 20 definitions take a morning, and the queue drafts
+       hold more than three times as many.
+
+    Removed: the three bullets on approval marks (a mark is only a comment; it does not record
+    what was checked) and on AI reviews.
+  - "Next":
+    - Short term: finish the two formalizations (information economics, following Kamenica's
+      lectures, and the queue competition model).
+    - Long term: find economic problems that are good for Lean, glossed as "statements short
+      enough to audit, with proofs long enough that Lean's checking pays off".
+
+    Removed: the robust version of persuasion, and the queue steps.
+
+**Status:** `cd Report && latexmk` passes with no warnings.
+
+---
+
 ## 2026-12-10 — Report: lesson 3 retitled (user)
 
 **Definitions:** none (Lean unchanged).

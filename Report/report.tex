@@ -316,20 +316,21 @@ across sessions, and an audit trail for anyone who checks the work later.
 
 \noindent\textbf{What is still open.}
 \begin{itemize}
-  \item An approval mark is a comment. Nothing stops a statement from changing under it; a
-        stored fingerprint could flag that.
-  \item A mark does not record what I checked.
-  \item AI reviews catch real errors but may share blind spots, so I do not count them as
-        verification.
+  \item \textbf{Proofs I could not write myself.} So far, Claude Code has formalized results
+        whose proofs I can follow on paper. The real test is an economic theorem that I could
+        not have proved on my own. Then my review of the statements carries even more weight,
+        because I could not check the proof idea myself.
+  \item \textbf{More effort on auditing statements.} Approval is the main check, and it is only
+        as good as my reading. Twenty definitions take a morning, and the queue drafts hold more
+        than three times as many. They need the same care before they enter the library.
 \end{itemize}
 
 \noindent\textbf{Next.}
 \begin{itemize}
-  \item \emph{Information economics.} Review the information-design definitions, then prove a
-        robust version of Bayesian persuasion: the sender commits only to a ball of
-        experiments, and the receiver evaluates the worst case. This is not covered by the
-        lecture notes \cite{Kamenica}.
-  \item \emph{Queues.} Review the model drafts, then prove the reduction theorem in Lean.
+  \item \emph{Short term.} Finish the two formalizations: information economics, following
+        Kamenica's lectures \cite{Kamenica}, and the queue competition model.
+  \item \emph{Long term.} Find economic problems that are good for Lean: statements short enough
+        to audit, with proofs long enough that Lean's checking pays off.
 \end{itemize}
 
 \begin{thebibliography}{9}

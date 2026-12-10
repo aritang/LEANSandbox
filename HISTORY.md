@@ -5,6 +5,28 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — History rewritten: lecture notes removed from every commit (user: "remove their trace on github")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- Backup of the full old history: `~/LEANSandbox-history-backup-2026-12-10.bundle` (outside the
+  repository; restore with `git clone <bundle>`).
+- `git filter-branch` on `main` and `countable-distributions` removed
+  `reference/ref-information_econ_lectures/`, `reference/ref-GameTheoryLectureNotes/` and
+  `LectureNote/transcript/` from every commit. The files of the latest commit are unchanged, and
+  the local copies are kept.
+- Commits from 7 December on have new IDs (old → new): `4cd37d8` → `e7fe69d`, `13848ff` →
+  `2a43a89`, `43e9464` → `036419f`, `8ab168c` → `ef2e064`, `552c6f5` → `7e437b1`, `405c45f` →
+  `ac2f167`, `007187a` → `0fdfefc`, `3fb862c` → `a725ca5`, `827d262` → `73e27fc`. Earlier commits
+  (up to `89138e3`) are unchanged. Citations in this file updated.
+- `main` and `countable-distributions` force-pushed to GitHub. `main` still points to the
+  rewritten 7 December commit (`e7fe69d`).
+
+---
+
 ## 2026-12-10 — Lecture notes taken off GitHub (user: "ALL the lecture notes should not be online")
 
 **Definitions:** none (Lean unchanged).
@@ -19,9 +41,9 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 **Misc:**
 - `README.md`, `LectureNote/CONTENTS.md`, `Report/REPORT.md`: these are marked "local only".
-- Still online: the files remain in older commits (they entered in `4cd37d8`, which is also the
-  tip of `main`). Purging them needs a rewrite of the history and a force push, which awaits the
-  user's decision. Not touched: the seminar slide photos `reference/ref-queueCompetition/`.
+- Still online: the files remained in older commits (they entered in `4cd37d8`, then the tip of
+  `main`; `e7fe69d` after the rewrite of the next entry). Purged by that rewrite. Not touched:
+  the seminar slide photos `reference/ref-queueCompetition/`.
 
 **Status:** both notes build without the transcript; `sync_lean.py --check` OK.
 
@@ -40,7 +62,7 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
   leading with generated Lean boxes, the approval workflow with the AI assistant, record
   keeping, trust (work in progress), and effort and status. Draft for the user to revise.
 - `.gitmodules` added. The three reference clones (`reference/ref-matheconlib`,
-  `ref-matheconlib-pr450`, `ref-econlib-lyng`) were committed in `007187a` as bare git links
+  `ref-matheconlib-pr450`, `ref-econlib-lyng`) were committed in `0fdfefc` (`007187a` before the rewrite) as bare git links
   without URLs. They are now proper submodules: links to the upstream repositories at the
   pinned commits, with no code copied.
 - `LectureNote/.gitignore`, `QueueCompetitionNote/.gitignore`: `out/` is still ignored except

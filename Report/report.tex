@@ -258,45 +258,16 @@ workflow. Each part below surfaces one kind of trust decision.
 \paragraph{1. Proofs: nothing left unproved.} \texttt{\#print axioms} shows that the main theorem
 rests only on Lean's three standard axioms, with no \lean{sorry} anywhere below it.
 
-\paragraph{2. Statements: my approval.} The rules in \path{CLAUDE.md} are read by Claude Code at
-the start of every session.
-\begin{itemize}
-  \item \emph{Statement first.} Claude Code shows each statement, together with an explanation
-        of it in natural language. It writes the declaration and its proof only after I approve, and it asks again
-        if the statement must change.
-  \item \emph{Visible approval.} Approved declarations carry \lean{-- APPROVED (user, date)}.
-        Code written ahead of review, such as the information-design definitions, carries no
-        mark.
-  \item \emph{Readable code.} Binder types are written out, names are given in full, proofs have
-        \lean{-- Step n:} comments, and every declaration has a docstring.
-\end{itemize}
-This narrows what must be trusted. The statement of the revelation principle rests on 20
-definitions, about 100 lines:
-\begin{itemize}
-  \item the game, the device, the strategies, \lean{outcome}, \lean{payoff} and the equilibrium
-        notions in \path{Game.lean}, all approved;
-  \item \lean{FinDist} with \lean{pure}, \lean{bind}, \lean{map}, \lean{E} and \lean{pi}, which
-        predate the rule and are the open item.
-\end{itemize}
-The rule has teeth. Claude Code once wrote five files in one go. They compiled, but I could not
-vouch for the definitions, so I deleted them and restarted under the rule.
+\paragraph{2. Statements: my approval.} Every definition and theorem that Claude Code writes in
+Lean is either marked approved, with the comment \lean{-- APPROVED (user, date)}, or unmarked,
+which means not yet approved. Claude Code is also configured (in \path{CLAUDE.md}) to write
+readable Lean: binder types written out, names in full, and commented proof steps.
 
-\paragraph{3. Prose against code: the note.} Each \LaTeX\ note file mirrors one Lean file
-(\path{LectureNote/X/Y.tex} $\leftrightarrow$ \path{CommHyp/X/Y.lean}).
-
-A script, \path{LectureNote/tools/sync_lean.py}, runs on every build. It copies each declaration
-into the note, with definitions in full and theorems as statements. It colours each box:
-\begin{itemize}
-  \item red if the declaration is missing;
-  \item orange if it contains \lean{sorry};
-  \item green once I have approved it.
-\end{itemize}
-It also lists the Lean declarations that the note does not mention.
-
-So the note cannot misquote the code, and reviewing means reading one PDF, with the Lean
-statement under each result (Figure~\ref{fig:columns}). I replaced \lean{leanblueprint}, which
-organizes a formalization as a dependency graph, with this linear note, which reads like
-lecture notes.
+\paragraph{3. Natural language against code.} Each \LaTeX\ note file mirrors one Lean file. A
+script copies every Lean declaration into the note, under the result it formalizes, and colours
+it: green once approved, red if missing, orange if it contains \lean{sorry}. So the note cannot
+misquote the code, and reviewing means reading the mathematics with its Lean statement beside it
+(Figure~\ref{fig:columns}).
 
 \begin{figure}[ht]
   \centering
@@ -336,8 +307,8 @@ across sessions, and an audit trail for anyone who checks the work later.
 \begin{itemize}
   \item \textbf{Review statements first.} Lean checks proofs, so that is where AI help is
         safest. Definitions are where errors hide.
-  \item \textbf{Unreviewed output is a liability.} The five deleted files compiled, and they
-        were still worthless to me.
+  \item \textbf{Unreviewed output is a liability.} Early on, Claude Code wrote five files
+        that compiled, but I could not vouch for their definitions, so I deleted them.
   \item \textbf{Lean's conventions are modelling questions.} Junk values, truncated subtraction
         and limits that need not exist each exposed a choice that the paper version leaves
         implicit.

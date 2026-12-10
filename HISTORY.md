@@ -5,6 +5,32 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — Report: Section 3 parts 2 and 3 cut down (user: "every statement ... is marked ... AI are configured to write the lean code READABLE. DONE!"; "3 Natural Language against code")
+
+**Definitions:** none (Lean unchanged).
+
+**Propositions:** none.
+
+**Misc:**
+- `Report/report.tex`, Section 3:
+  - Part 2 "Statements: my approval" is now two sentences. Every definition and theorem that
+    Claude Code writes is either marked `-- APPROVED (user, date)` or unmarked (= not yet
+    approved). Claude Code is configured in `CLAUDE.md` to write readable Lean.
+    - Written as "unmarked", not "marked 'unapproved'": the repository has no explicit
+      "unapproved" label.
+    - Removed: the statement-first rule, the 20 definitions behind the main theorem, and the
+      episode of the five deleted files.
+  - Part 3 is "Natural language against code" (was "Prose against code: the note"), in three
+    sentences: mirroring; the script that copies and colours; the note cannot misquote the code
+    (Figure 2). Removed: the file-pattern example, the bullet list of colours, the list of
+    unmentioned declarations, the blueprint sentence.
+- Lessons: the bullet "Unreviewed output is a liability" now tells the five-files episode
+  itself, because part 2 no longer does.
+
+**Status:** `cd Report && latexmk` passes with no warnings; 6 pages.
+
+---
+
 ## 2026-12-10 — Report: Section 3 part 1 cut to one line (user: "Just make it one line ... it's standard")
 
 **Definitions:** none (Lean unchanged).

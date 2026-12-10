@@ -1,0 +1,116 @@
+% CommHyp/CommHypNote/FinDist.tex  <->  CommHyp/CommHypLean/FinDist.lean
+\section{Finite distributions}
+\filemap{CommHyp/CommHypNote/FinDist.tex}{CommHyp/CommHypLean/FinDist.lean}{}
+
+Throughout, $X$, $Y$, $Z$ are finite sets (Lean: types with a \texttt{Fintype} instance).
+
+\leanref{variables}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+variable {α β γ : Type} [Fintype α] [Fintype β] [Fintype γ]
+\end{leancode}
+\pair{FinDist-head}
+
+\begin{definition}[Finite distribution]\label{def:FinDist}
+A \emph{distribution} $\mu$ on a finite set $X$ is a weight $\mu(x) \ge 0$ for each $x \in X$,
+with $\sum_{x \in X} \mu(x) = 1$. We write $\Dist(X)$ for the set of distributions on $X$.
+\end{definition}
+\leanref{FinDist}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+structure FinDist (α : Type) [Fintype α] where
+  w : α → ℝ
+  nonneg : ∀ a : α, 0 ≤ w a
+  sum_one : ∑ a : α, w a = 1
+\end{leancode}
+\pair{FinDist}
+
+\begin{definition}[Point mass]\label{def:FinDist-pure}
+For $a \in X$, the point mass $\delta_a \in \Dist(X)$ puts weight $1$ on $a$ and $0$ elsewhere.
+\end{definition}
+\leanref{FinDist.pure}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+def pure (a : α) : FinDist α where
+  w := fun (b : α) => if b = a then 1 else 0
+  nonneg := fun (b : α) => by ⋯
+  sum_one := by simp
+\end{leancode}
+\pair{FinDist-pure}
+
+\begin{definition}[Mixture]\label{def:FinDist-bind}
+For $\mu \in \Dist(X)$ and $f : X \to \Dist(Y)$, the mixture $\mu \gg\!= f \in \Dist(Y)$ is the
+distribution of $y$ when $x \sim \mu$ and then $y \sim f(x)$:
+\[
+  (\mu \gg\!= f)(y) = \sum_{x \in X} \mu(x)\, f(x)(y).
+\]
+For $f : X \to \Dist(Y)$ and $g : Y \to \Dist(Z)$, $g \circledcirc f$ is the composite
+$x \mapsto f(x) \gg\!= g$.
+\end{definition}
+\leanref{FinDist.bind}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+def bind (μ : FinDist α) (f : α → FinDist β) : FinDist β where
+  w := fun (b : β) => ∑ a : α, μ.w a * (f a).w b
+  nonneg := fun (b : β) => by ⋯
+  sum_one := by ⋯
+
+notation:55 μ:55 " >>= " f:56 => FinDist.bind μ f
+
+notation:60 g:61 " ⊚ " f:61 => fun a => FinDist.bind (f a) g
+\end{leancode}
+\pair{FinDist-bind}
+
+\begin{definition}[Pushforward]\label{def:FinDist-map}
+For $f : X \to Y$ and $\mu \in \Dist(X)$, the pushforward $f_*\mu \in \Dist(Y)$ is the
+distribution of $f(x)$ when $x \sim \mu$: $f_*\mu = \mu \gg\!= (\delta \circ f)$.
+\end{definition}
+\leanref{FinDist.map}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+def map (f : α → β) (μ : FinDist α) : FinDist β :=
+  FinDist.bind μ (fun (a : α) => FinDist.pure (f a))
+
+notation:100 f:101 " <$> " μ:100 => FinDist.map f μ
+\end{leancode}
+\pair{FinDist-map}
+
+\begin{definition}[Expectation]\label{def:FinDist-E}
+For $\mu \in \Dist(X)$ and $g : X \to \R$, $\E_\mu[g] = \sum_{x \in X} \mu(x)\, g(x)$.
+\end{definition}
+\leanref{FinDist.E}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+def E (μ : FinDist α) (g : α → ℝ) : ℝ :=
+  ∑ a : α, μ.w a * g a
+
+notation "𝔼[" g " ; " μ "]" => FinDist.E μ g
+\end{leancode}
+\pair{FinDist-E}
+
+\begin{definition}[Independent product of a family]\label{def:FinDist-pi}
+For a finite index set $I$ and $\mu_i \in \Dist(X_i)$, the product
+$\bigotimes_i \mu_i \in \Dist(\prod_i X_i)$ is $(\bigotimes_i \mu_i)(s) = \prod_{i \in I} \mu_i(s_i)$.
+\end{definition}
+\leanref{FinDist.pi}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+def pi
+    {ι : Type} [Fintype ι] {X : ι → Type} [∀ i : ι, Fintype (X i)]
+    (μ : ∀ i : ι, FinDist (X i)) :
+    FinDist (∀ i : ι, X i) where
+  w := fun (s : ∀ i : ι, X i) => ∏ i : ι, (μ i).w (s i)
+  nonneg := fun (s : ∀ i : ι, X i) => by ⋯
+  sum_one := by ⋯
+
+notation "⨂ " μ:max => FinDist.pi μ
+\end{leancode}
+\pair{FinDist-pi}
+
+\begin{definition}[Independent product of two distributions]\label{def:FinDist-prod}
+For $\mu \in \Dist(X)$ and $\nu \in \Dist(Y)$, $(\mu \otimes \nu)(x,y) = \mu(x)\,\nu(y)$.
+\end{definition}
+\leanref{FinDist.prod}{CommHyp/CommHypLean/FinDist.lean}
+\begin{leancode}
+def prod (μ : FinDist α) (ν : FinDist β) : FinDist (α × β) where
+  w := fun (p : α × β) => μ.w p.1 * ν.w p.2
+  nonneg := fun (p : α × β) => mul_nonneg (μ.nonneg p.1) (ν.nonneg p.2)
+  sum_one := by ⋯
+
+notation:70 μ:70 " ⊗ " ν:71 => FinDist.prod μ ν
+\end{leancode}
+\pair{FinDist-prod}
+\pair{FinDist-end}

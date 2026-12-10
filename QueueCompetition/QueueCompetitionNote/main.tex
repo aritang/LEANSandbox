@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+% The style (environments, macros, Lean blocks) is shared with the information-economics note.
+\input{../../NoteTools/preamble}
+
+% --- Draft Lean (not in the repository yet, awaiting approval). Header \leandraft{name}{planned
+% file}; blue leancodedraft = compiles with complete proofs; purple leancodeplanned = statement
+% compiles, but its proof is `sorry` or uses a result whose proof is `sorry`; green
+% leancodeapproved = draft carrying the mark `-- APPROVED (user, date)`, not yet written. These blocks are
+% filled from the draft files by a separate script, not by sync_lean.py; once approved and
+% written, each becomes a \leanref + leancode block. Keep the section "Current state" below up
+% to date when drafts are approved, written or proved.
+\newtcolorbox{leanboxdraft}{colback=blue!4, colframe=blue!50!black, boxrule=0.6pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt}
+\newtcolorbox{leanboxplanned}{colback=violet!5, colframe=violet!60!black, boxrule=0.6pt,
+  arc=1pt, left=4pt, right=4pt, top=2pt, bottom=2pt, before skip=2pt, after skip=10pt}
+\newenvironment{leancodedraft}{\VerbatimEnvironment\begin{leanboxdraft}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxdraft}}
+\newenvironment{leancodeplanned}{\VerbatimEnvironment\begin{leanboxplanned}%
+  \begin{Verbatim}[fontsize=\small, breaklines, breakanywhere]}{\end{Verbatim}\end{leanboxplanned}}
+\newcommand{\leandraft}[2]{\par\noindent{\small\textsf{Lean (draft):} \texttt{\detokenize{#1}}
+  \hfill {\footnotesize\nolinkurl{#2}}}\par\nopagebreak}
+
+\title{Queue Competition in Lean\\[2pt]\large Lecture note with Lean correspondence}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent This note formalizes the queue competition model of \cite{QueueSlides}: two queues
+compete for arriving customers by announcing service rules, and each customer chooses the queue
+where it expects to wait less. Every file of this note mirrors one Lean file:
+\path{QueueCompetition/QueueCompetitionNote/Y.tex} $\leftrightarrow$ \path{QueueCompetition/QueueCompetitionLean/Y.lean}. The
+file map after the contents lists these Lean files; the map of all files, written and planned,
+is \nolinkurl{QueueCompetition/QueueCompetitionNote/CONTENTS.md}. Each formalized entry is followed by its Lean
+declaration: definitions in full, theorems as statements (proofs omitted).
+
+\medskip\noindent Lean blocks are of two kinds. Lean code in the repository is copied into the
+note by \nolinkurl{NoteTools/sync_lean.py}, which also writes the file map and the flags,
+so these always match the code; a block is green once its declaration is approved. Lean code
+that is drafted but not approved yet, and so not in the repository, is shown under ``Lean
+(draft)'': in a blue box if it compiles with complete proofs, in a purple box if the statement
+compiles but its proof is \texttt{sorry} or uses a result whose proof is \texttt{sorry}, and in
+a green box once it is approved but not yet written into the repository. The file map and the
+flags count only code in the repository.
+
+\medskip\noindent The state space is countable, so distributions are Mathlib's probability mass
+functions \texttt{PMF}. The countable layer used here (the expectation \texttt{PMF.E} and
+bounded payoffs) belongs to the information-economics library \texttt{CommHypLean}, file
+\path{CommHyp/CommHypLean/Countable/Distribution.lean}, and is described in its note \cite{InfoEconNote}.
+
+% --- Current state: update when drafts are approved, written into the repository, or proved. --
+\section*{Current state (10 December 2026)}
+\addcontentsline{toc}{part}{Current state}
+
+\noindent\textbf{Repository.} Of the four Lean files that this note mirrors, only
+\path{QueueCompetition/QueueCompetitionLean/Problem.lean} exists in the repository. It holds the three approved
+declarations \texttt{Queue}, \texttt{Queue.other} and \texttt{QueueProblem}, the Lean blocks of
+Definition~\ref{def:QueueCompetition-problem} (green). The rest of the model is added to it as it
+is approved. So the file map counts one formalized entry, and the flags list none.
+
+\medskip\noindent\textbf{Drafts.} Every other Lean block of this note is a draft, not approved
+yet. The draft files are kept outside the repository until approved, and they compile together
+with the approved code. A result counts as proved if neither its proof nor any result it uses
+contains \texttt{sorry}.
+
+\medskip\noindent
+\begin{tabular}{@{}llrrr@{}}
+\textsf{Lean file (draft), in \path{QueueCompetitionLean/}} & \textsf{Shown in} & \textsf{Definitions} & \textsf{Results proved}
+  & \textsf{Not proved yet} \\ \hline
+\texttt{Problem.lean} (rest) & \S\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}
+  & 36 & 0 & 3 \\
+\texttt{Conservation.lean} & \S\ref{file:QueueCompetition/QueueCompetitionNote/Conservation.tex}
+  & 9 & 10 & 0 \\
+\texttt{HistoryPolicy.lean}
+  & \S\ref{file:QueueCompetition/QueueCompetitionNote/HistoryPolicy.tex},
+    \S\ref{file:QueueCompetition/QueueCompetitionNote/Reduction.tex} & 18 & 2 & 0 \\
+\texttt{Reduction.lean} & \S\ref{file:QueueCompetition/QueueCompetitionNote/Reduction.tex}
+  & 9 & 2 & 12 \\ \hline
+Total & & 72 & 14 & 15 \\
+\end{tabular}
+
+\medskip\noindent The definitions and the proved results are the blue boxes; the results not
+proved yet are the purple boxes. Two of the three in \texttt{Problem.lean} have \texttt{sorry}
+proofs, and the third is proved from them. The draft of \texttt{Problem.lean} also has two
+instances, saying
+that there are finitely many queues and event kinds; they are described in
+Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}, without a box. The two results of
+\texttt{HistoryPolicy.lean} are shown with Lemma~\ref{lem:QueueCompetition-bijOn}, where they
+are used. One rename is proposed, after Definition~\ref{def:QueueCompetition-induced}.
+
+\medskip\noindent\textbf{What is proved.} In Lean: the conservation results of
+Section~\ref{file:QueueCompetition/QueueCompetitionNote/Conservation.tex} with their helpers, that customers and
+slots correspond (Lemma~\ref{lem:QueueCompetition-bijOn}), and two properties of the ticket rule
+(Definition~\ref{def:QueueCompetition-ticket}): its placement lies above every occupied slot,
+so it is free, and its reassignment is one-to-one. On paper, with Lean
+statements whose proofs are \texttt{sorry}: the reduction theorem
+(Theorem~\ref{thm:QueueCompetition-reduction}), its other key lemmas
+(Lemmas~\ref{lem:QueueCompetition-universality}--\ref{lem:QueueCompetition-lift}), the statement that the ticket
+state does not depend on the selection (Definition~\ref{def:QueueCompetition-ticket-state}), and
+the ledger against FCFS (Proposition~\ref{prop:QueueCompetition-slot-wait}). On paper only:
+uniformization (Proposition~\ref{prop:QueueCompetition-uniformization}), which cannot be stated
+in the Lean model, and, as proof sketches, what the tickets record
+(Proposition~\ref{prop:QueueCompetition-record}) and sharpness
+(Proposition~\ref{prop:QueueCompetition-sharpness}), whose numbers were also checked with exact
+fractions and by simulation.
+
+\medskip\noindent\textbf{Next.} First the review of the drafts, starting with the model
+(Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}), on which the other files build. Approved
+declarations go into the repository, and their blocks here become green. Then the Lean proofs
+of the 15 results not proved yet.
+
+\medskip\noindent\textbf{Open question.} The payoff (Definition~\ref{def:QueueCompetition-payoff})
+is an almost sure limit. If that limit is random, the payoff is not a number. The lower and upper
+shares, by which the note measures payoffs, are numbers in every case.
+
+% --- Front matter: contents and file map, each on its own page(s). ---------------------------
+\clearpage
+\tableofcontents
+\clearpage
+\input{generated/filemap}
+\input{generated/flags}
+\clearpage
+
+% ---------------------------------------------------------------------------------------------
+\singlecolumn{Problem}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\singlecolumn{Conservation}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\singlecolumn{HistoryPolicy}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\singlecolumn{Reduction}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\addcontentsline{toc}{part}{References}
+\begin{thebibliography}{9}
+\bibitem{QueueSlides} Joe Root, queue competition, seminar slides, slides 12--13
+  (``Primitives and payoffs'', ``Service rules''); photographs in
+  \texttt{reference/ref-queueCompetition}.
+\bibitem{InfoEconNote} \emph{Information Economics in Lean}, lecture note with Lean
+  correspondence, \path{CommHyp/CommHypNote/} in this repository.
+\end{thebibliography}
+
+\end{document}

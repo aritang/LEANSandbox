@@ -49,7 +49,7 @@
 \maketitle
 
 \noindent Repository: \url{https://github.com/aritang/LEANSandbox}.
-%  Notes (PDF): \path{CommHypNote/out/main.pdf} (information economics, 21 pages) and \path{QueueCompetitionNote/out/main.pdf} (queue competition, 38 pages).
+%  Notes (PDF): \path{CommHyp/CommHypNote/out/main.pdf} (information economics, 21 pages) and \path{QueueCompetition/QueueCompetitionNote/out/main.pdf} (queue competition, 38 pages).
 
 \section*{Summary}
 
@@ -85,22 +85,25 @@ The project files are organized as follows:
 
 \begin{plaincode}
 LEANSandbox/
-├── CommHyp/                    Lean: information economics
-│   ├── FinDist.lean            finite distributions
-│   ├── Countable/              countable distributions (Mathlib's PMF)
-│   ├── Game.lean               Bayesian games, communication equilibrium
-│   ├── Revelation.lean         the revelation principle
-│   ├── Information/            experiments
-│   └── InformationDesign/      the information design problem
-├── CommHypNote/                LaTeX note mirroring CommHyp/
-├── QueueCompetition/           Lean: competing queues
-├── QueueCompetitionNote/       LaTeX note mirroring QueueCompetition/
-├── CLAUDE.md                   rules for Claude Code
-└── HISTORY.md                  change log
+├── CommHyp/                        information economics
+│   ├── CommHypLean/                Lean library
+│   │   ├── FinDist.lean            finite distributions
+│   │   ├── Countable/              countable distributions (Mathlib's PMF)
+│   │   ├── Game.lean               Bayesian games, communication equilibrium
+│   │   ├── Revelation.lean         the revelation principle
+│   │   ├── Information/            experiments
+│   │   └── InformationDesign/      the information design problem
+│   └── CommHypNote/                LaTeX note mirroring CommHypLean/
+├── QueueCompetition/               competing queues
+│   ├── QueueCompetitionLean/       Lean library
+│   └── QueueCompetitionNote/       LaTeX note mirroring QueueCompetitionLean/
+├── NoteTools/                      shared by the two notes
+├── CLAUDE.md                       rules for Claude Code
+└── HISTORY.md                      change log
 \end{plaincode}
-Each problem gets a Lean library: \path{CommHyp/} (information
-economics) and \path{QueueCompetition/} (competing queues). Each library has a \LaTeX\ note
-that mirrors it file by file. \path{CLAUDE.md} holds the rules for Claude Code, and
+Each problem gets its own folder, \path{CommHyp/} (information economics) and
+\path{QueueCompetition/} (competing queues), with a Lean library and a \LaTeX\ note that mirrors
+it file by file. \path{CLAUDE.md} holds the rules for Claude Code, and
 \path{HISTORY.md} logs every change together with the decision behind it.
 
 % =============================================================================================
@@ -150,7 +153,7 @@ gains nothing. The converse is immediate.
 
 In Lean the work is the probability bookkeeping. The key lemma, \lean{FinDist.pi_update_bind},
 splits one player's draw off an independent product. The code is in
-\path{CommHyp/Revelation.lean}, with commented proof steps.
+\path{CommHyp/CommHypLean/Revelation.lean}, with commented proof steps.
 
 \begin{figure}[ht]
   \centering
@@ -272,10 +275,10 @@ misquote the code, and reviewing means reading the mathematics with its Lean sta
 
 \begin{figure}[ht]
   \centering
-  \fbox{\includegraphics[width=0.88\linewidth, trim=40 87 40 470, clip]{figures/note-two-columns.pdf}}
-  \caption{Part I of the note (page 5). Left: finite distributions (\lean{FinDist.pure}, not
-    yet approved). Right: Mathlib's \lean{PMF.pure} and the bridge result
-    \lean{FinDist.toPMF_pure} (approved).}
+  \fbox{\includegraphics[width=0.88\linewidth, trim=40 30 40 499, clip]{figures/note-two-columns.pdf}}
+  \caption{Part I of the note (page 6). Left: finite distributions (\lean{FinDist.map}, not
+    yet approved). Right: Mathlib's \lean{PMF.map} and the bridge result
+    \lean{FinDist.toPMF_map} (approved).}
   \label{fig:columns}
 \end{figure}
 

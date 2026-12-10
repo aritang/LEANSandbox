@@ -1,0 +1,192 @@
+% CommHyp/CommHypNote/Game.tex  <->  CommHyp/CommHypLean/Game.lean
+\section{Bayesian games, devices and communication equilibrium}
+\filemap{CommHyp/CommHypNote/Game.tex}{CommHyp/CommHypLean/Game.lean}{}
+
+Players $i \in N$ (finite) have finite type sets $T_i$ and action sets $A_i$. A communication
+device has finite message sets $M_i$ and signal sets $R_i$. Profiles are written
+$t = (t_i)_{i \in N}$, and so on.
+
+\leanref{variables}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+variable {ι : Type} [Fintype ι]
+variable {T A M R : ι → Type}
+variable [hT : ∀ i : ι, Fintype (T i)] [hA : ∀ i : ι, Fintype (A i)] [hM : ∀ i : ι, Fintype (M i)] [hR : ∀ i : ι, Fintype (R i)]
+\end{leancodeapproved}
+
+\begin{definition}[Bayesian game]\label{def:Game-BayesGame}
+A Bayesian game $G$ is a common prior $p \in \Dist(\prod_i T_i)$ on type profiles and payoffs
+$u_i(a, t)$ for each player $i$, action profile $a$ and type profile $t$.
+\end{definition}
+\leanref{BayesGame}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+structure BayesGame (T A : ι → Type) [∀ i : ι, Fintype (T i)] where
+  p : FinDist (∀ i : ι, T i)
+  u : ι → (∀ i : ι, A i) → (∀ i : ι, T i) → ℝ
+\end{leancodeapproved}
+
+\begin{definition}[Communication device]\label{def:Game-Device}
+A device $d$ maps each message profile $m$ to a distribution $q(\cdot \mid m)$ of signal
+profiles.
+\end{definition}
+\leanref{Device}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+structure Device (M R : ι → Type) [∀ i : ι, Fintype (R i)] where
+  q : (∀ i : ι, M i) → FinDist (∀ i : ι, R i)
+\end{leancodeapproved}
+
+\begin{definition}[Report rule]\label{def:Game-ReportRule}
+A report rule of player $i$ is a map $T_i \to M_i$.
+\end{definition}
+\leanref{ReportRule}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+abbrev ReportRule (T M : ι → Type) (i : ι) : Type :=
+  T i → M i
+\end{leancodeapproved}
+
+\begin{definition}[Action rule]\label{def:Game-ActionRule}
+An action rule of player $i$ is a map $T_i \times M_i \times R_i \to A_i$.
+\end{definition}
+\leanref{ActionRule}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+abbrev ActionRule (T A M R : ι → Type) (i : ι) : Type :=
+  T i → M i → R i → A i
+\end{leancodeapproved}
+
+\begin{definition}[Pure strategy]\label{def:Game-PureStrat}
+A pure strategy of player $i$ is a pair (report rule, action rule).
+\end{definition}
+\leanref{PureStrat}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+structure PureStrat (T A M R : ι → Type) (i : ι) : Type where
+  report : ReportRule T M i
+  act : ActionRule T A M R i
+\end{leancodeapproved}
+
+\begin{definition}[Mixed strategy profile]\label{def:Game-MixStrategyProfile}
+A mixed strategy profile $\pi$ assigns each player $i$ a distribution $\pi_i$ over $i$'s pure
+strategies.
+\end{definition}
+\leanref{MixStrategyProfile}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+abbrev MixStrategyProfile
+    (T A M R : ι → Type)
+    [∀ i : ι, Fintype (T i)] [∀ i : ι, Fintype (A i)] [∀ i : ι, Fintype (M i)]
+    [∀ i : ι, Fintype (R i)] :
+    Type :=
+  ∀ i : ι, FinDist (PureStrat T A M R i)
+\end{leancodeapproved}
+
+\begin{definition}[Play]\label{def:Game-play}
+Given types $t$ and pure strategies $s$, each player $i$ reports $m_i = s_i.\mathrm{report}(t_i)$;
+the device draws signals $r \sim q(\cdot \mid m)$; each player acts
+$a_i = s_i.\mathrm{act}(t_i, m_i, r_i)$. $\mathrm{play}(d, s, t)$ is the resulting distribution
+of action profiles.
+\end{definition}
+\leanref{play}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def play
+    (d : Device M R)
+    (s : ∀ i : ι, PureStrat T A M R i)
+    (t : ∀ i : ι, T i) :
+    FinDist (∀ i : ι, A i) :=
+  -- Step 1: each player `i` reports a message based on their own type.
+  let m : ∀ i : ι, M i := fun (i : ι) => (s i).report (t i)
+  -- Step 2: the device maps the message profile to a distribution of signal profiles.
+  let signals : FinDist (∀ i : ι, R i) := d.q m
+  -- Step 3: given a signal profile `r`, each player `i` acts on their own type, message and signal.
+  let respond : (∀ i : ι, R i) → (∀ i : ι, A i) :=
+    fun (r : ∀ i : ι, R i) (i : ι) => (s i).act (t i) (m i) (r i)
+  -- Result: pick `r` from `signals`, output the action profile `respond r`.
+  FinDist.map respond signals
+\end{leancodeapproved}
+
+\begin{definition}[Outcome]\label{def:Game-outcome}
+For a device $d$, a mixed profile $\pi$ and a type profile $t$, players draw pure strategies
+independently, $s \sim \bigotimes_i \pi_i$, then play. The outcome
+$\operatorname{outcome}(d, \pi, t) \in \Dist(\prod_i A_i)$ is the resulting distribution of
+action profiles.
+\end{definition}
+\leanref{outcome}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def outcome
+    (d : Device M R)
+    (π : MixStrategyProfile T A M R)
+    (t : ∀ i : ι, T i) :
+    FinDist (∀ i : ι, A i) :=
+  FinDist.bind (FinDist.pi π) (fun (s : ∀ i : ι, PureStrat T A M R i) => play d s t)
+\end{leancodeapproved}
+
+\begin{definition}[Payoff]\label{def:Game-payoff}
+Player $i$'s ex-ante payoff is
+$\E_{t \sim p}\, \E_{a \sim \mu(\cdot \mid t)}[u_i(a, t)]$.
+\end{definition}
+\leanref{payoff}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def payoff (G : BayesGame T A) (d : Device M R) (π : MixStrategyProfile T A M R) (i : ι) : ℝ :=
+  FinDist.E G.p
+    (fun (t : ∀ j : ι, T j) =>
+      FinDist.E (outcome d π t)
+        (fun (a : ∀ j : ι, A j) =>
+          G.u i a t))
+\end{leancodeapproved}
+
+\begin{definition}[Communication equilibrium]\label{def:Game-IsCommunicationEq}
+$\pi$ is a communication equilibrium of $G(d)$ ($G$ played with device $d$) if no player $i$
+gains by switching to another mixed strategy $\rho_i$.
+\end{definition}
+\leanref{IsCommunicationEq}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def IsCommunicationEq
+    (G : BayesGame T A)
+    (d : Device M R)
+    (π : MixStrategyProfile T A M R) :
+    Prop :=
+  ∀ (i : ι) (ρ : FinDist (PureStrat T A M R i)),
+    payoff G d (Function.update π i ρ) i ≤ payoff G d π i
+\end{leancodeapproved}
+
+\begin{definition}[Communication-equilibrium outcome]\label{def:Game-IsCommunicationEqOutcome}
+$\mu$ is a communication-equilibrium outcome of $G$ if some device $d$ (with some finite
+message and signal sets) and some communication equilibrium $\pi$ of $G(d)$ produce it.
+\end{definition}
+\leanref{IsCommunicationEqOutcome}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def IsCommunicationEqOutcome
+    (G : BayesGame T A)
+    (μ : (∀ j : ι, T j) → FinDist (∀ j : ι, A j)) :
+    Prop :=
+  ∃ (M R : ι → Type) (_ : ∀ i : ι, Fintype (M i)) (_ : ∀ i : ι, Fintype (R i))
+    (d : Device M R) (π : MixStrategyProfile T A M R),
+    IsCommunicationEq G d π ∧ ∀ (t : ∀ j : ι, T j), outcome d π t = μ t
+\end{leancodeapproved}
+
+\begin{definition}[Direct device]\label{def:Game-DirectDevice}
+A direct device has $M_i = T_i$ (players report types) and $R_i = A_i$ (the device recommends
+actions).
+\end{definition}
+\leanref{DirectDevice}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+abbrev DirectDevice (T A : ι → Type) [∀ i : ι, Fintype (A i)] : Type :=
+  Device T A
+\end{leancodeapproved}
+
+\begin{definition}[Truthful strategy]\label{def:Game-truthful}
+Under a direct device, the truthful strategy of player $i$ reports the true type and obeys the
+recommended action.
+\end{definition}
+\leanref{truthful}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def truthful (i : ι) : PureStrat T A T A i :=
+PureStrat.mk
+  (fun (t : T i) => t)                          -- report rule
+  (fun (_t : T i) (_m : T i) (a : A i) => a)    -- action rule
+\end{leancodeapproved}
+
+\begin{definition}[Truthful profile]\label{def:Game-truthfulProfile}
+The truthful profile has every player play the truthful strategy for sure.
+\end{definition}
+\leanref{truthfulProfile}{CommHyp/CommHypLean/Game.lean}
+\begin{leancodeapproved}
+def truthfulProfile : MixStrategyProfile T A T A :=
+  fun (i : ι) => FinDist.pure (truthful i)
+\end{leancodeapproved}

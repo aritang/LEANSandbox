@@ -1,0 +1,258 @@
+% CommHyp/CommHypNote/InformationDesign/Problem.tex  <->  CommHyp/CommHypLean/InformationDesign/Problem.lean
+\section{The information design problem}
+\filemap{CommHyp/CommHypNote/InformationDesign/Problem.tex}{CommHyp/CommHypLean/InformationDesign/Problem.lean}{Lectures 5--7}
+
+This section states information design once and gives its two equivalent formulations: by
+\emph{recommendations} (formulation A, \cite{BergemannMorris2016}) and by \emph{beliefs}
+(formulation B, \cite{KamenicaGentzkow2011}), linked by
+Proposition~\ref{prop:InformationDesign-obedience-posterior}. The later sections of this part
+develop the pieces: decision problems (\S\ref{file:CommHyp/CommHypNote/Decision/Problem.tex}),
+experiments and Bayes plausibility (\S\ref{file:CommHyp/CommHypNote/Information/Experiment.tex}),
+communication games (\S\ref{file:CommHyp/CommHypNote/Communication/Game.tex}), Bayesian persuasion
+(\S\ref{file:CommHyp/CommHypNote/Persuasion/Basic.tex}) and robustness
+(\S\ref{file:CommHyp/CommHypNote/Persuasion/Robust.tex}).
+\pair{InformationDesign-head}
+
+\subsection{Primitives and the designer's problem}
+
+Throughout, the players $N$ (Lean: \texttt{ι}), the states $\Omega$, the actions $A_i$ and the
+signals $S_i$ are finite sets.
+\leanref{variables}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+variable {ι Ω : Type} [Fintype ι] [Fintype Ω]
+variable {A S : ι → Type} [∀ i : ι, Fintype (A i)] [∀ i : ι, Fintype (S i)]
+\end{leancode}
+
+\begin{definition}[Information design problem]\label{def:InformationDesign-problem}
+An \emph{information design problem} is a tuple
+\[
+  P = \langle \Omega, \mu_0, N, (A_i)_{i \in N}, (u_i)_{i \in N}, v \rangle
+\]
+where
+\begin{enumerate}
+  \item $\Omega$ is a finite set of states and $\mu_0 \in \Dist(\Omega)$ is the prior;
+  \item $N$ is a finite set of players;
+  \item $A_i$ is the finite set of actions of player $i$; we write $A = \prod_{i \in N} A_i$;
+  \item $u_i : A \times \Omega \to \R$ is the payoff of player $i$;
+  \item $v : A \times \Omega \to \R$ is the payoff of the designer.
+\end{enumerate}
+The players have no information about the state other than what the designer provides. In
+Lean, $\Omega$, $N$ (\texttt{ι}) and $(A_i)_{i \in N}$ are the parameters of
+\texttt{InfoDesignProblem ι Ω A}, and $\mu_0$, $(u_i)_{i \in N}$, $v$ are its fields
+\texttt{P.μ₀}, \texttt{P.u}, \texttt{P.v}.
+\end{definition}
+\leanref{InfoDesignProblem}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+structure InfoDesignProblem (ι Ω : Type) (A : ι → Type) [Fintype Ω] where
+  μ₀ : FinDist Ω
+  u : ι → (∀ i : ι, A i) → Ω → ℝ
+  v : (∀ i : ι, A i) → Ω → ℝ
+\end{leancode}
+\pair{InformationDesign-problem}
+
+\begin{definition}[Information structure]\label{def:InformationDesign-structure}
+An \emph{information structure} is a pair $((S_i)_{i \in N}, \pi)$ where
+\begin{enumerate}
+  \item $S_i$ is a finite set, the signals that player $i$ can receive; we write
+        $S = \prod_{i \in N} S_i$;
+  \item $\pi : \Omega \to \Dist(S)$ is an experiment: $\pi(s \mid \omega)$ is the probability
+        of the signal profile $s$ in state $\omega$.
+\end{enumerate}
+\end{definition}
+\leanref{InfoStructure}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+abbrev InfoStructure (ι Ω : Type) [Fintype ι] (S : ι → Type) [∀ i : ι, Fintype (S i)] : Type :=
+  Experiment Ω (∀ i : ι, S i)
+\end{leancode}
+
+\begin{definition}[Induced game]\label{def:InformationDesign-game}
+Let $((S_i)_{i \in N}, \pi)$ be an information structure. In the \emph{induced game}
+$G(\pi)$, the state $\omega \sim \mu_0$ is drawn, then a signal profile $s \sim \pi(\omega)$;
+player $i$ observes $s_i$ only. A \emph{strategy} of player $i$ is a map
+$\sigma_i : S_i \to \Dist(A_i)$. Given a strategy profile $\sigma = (\sigma_i)_{i \in N}$, each
+player $i$ draws $a_i \sim \sigma_i(s_i)$, independently across players. The resulting
+distribution of action profiles in state $\omega$ is the \emph{action law}
+$\operatorname{actionLaw}(\pi, \sigma, \omega) = \sum_{s} \pi(s \mid \omega)\,
+\bigotimes_{j} \sigma_j(s_j) \in \Dist(A)$, so that $(\omega, s, a)$ has probability
+\[
+  \mu_0(\omega)\, \pi(s \mid \omega) \prod_{j \in N} \sigma_j(a_j \mid s_j).
+\]
+Player $i$'s expected payoff is
+\[
+  U_i(\sigma) = \sum_{\omega \in \Omega} \sum_{s \in S} \sum_{a \in A} \mu_0(\omega)\,
+  \pi(s \mid \omega) \prod_{j \in N} \sigma_j(a_j \mid s_j)\; u_i(a, \omega),
+\]
+and the designer's expected payoff $V(\pi, \sigma)$ is the same sum with $v$ in place of $u_i$.
+\end{definition}
+\leanref{InfoStrategy}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+abbrev InfoStrategy (S A : ι → Type) [∀ i : ι, Fintype (A i)] (i : ι) : Type :=
+  S i → FinDist (A i)
+\end{leancode}
+\leanref{actionLaw}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+def actionLaw (π : InfoStructure ι Ω S) (σ : ∀ i : ι, InfoStrategy S A i) (ω : Ω) :
+    FinDist (∀ i : ι, A i) :=
+  FinDist.bind (π ω) (fun (s : ∀ i : ι, S i) => FinDist.pi (fun (i : ι) => σ i (s i)))
+-- Short form: π ω >>= fun s => ⨂ (fun i => σ i (s i))
+\end{leancode}
+\leanref{InfoDesignProblem.playerPayoff}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+def InfoDesignProblem.playerPayoff (P : InfoDesignProblem ι Ω A) (π : InfoStructure ι Ω S)
+    (σ : ∀ i : ι, InfoStrategy S A i) (i : ι) : ℝ :=
+  FinDist.E P.μ₀ (fun (ω : Ω) =>
+    FinDist.E (actionLaw π σ ω) (fun (a : ∀ j : ι, A j) => P.u i a ω))
+-- Short form: 𝔼[fun ω => 𝔼[fun a => P.u i a ω ; actionLaw π σ ω] ; P.μ₀]
+\end{leancode}
+\leanref{InfoDesignProblem.designerPayoff}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+def InfoDesignProblem.designerPayoff (P : InfoDesignProblem ι Ω A) (π : InfoStructure ι Ω S)
+    (σ : ∀ i : ι, InfoStrategy S A i) : ℝ :=
+  FinDist.E P.μ₀ (fun (ω : Ω) =>
+    FinDist.E (actionLaw π σ ω) (fun (a : ∀ j : ι, A j) => P.v a ω))
+-- Short form: 𝔼[fun ω => 𝔼[fun a => P.v a ω ; actionLaw π σ ω] ; P.μ₀]
+\end{leancode}
+
+\begin{definition}[Bayes--Nash equilibrium]\label{def:InformationDesign-BNE}
+A strategy profile $\sigma$ of $G(\pi)$ is a \emph{Bayes--Nash equilibrium} if for every
+player $i$ and every strategy $\sigma_i'$ of player $i$,
+$U_i(\sigma_i', \sigma_{-i}) \le U_i(\sigma)$.
+\end{definition}
+\leanref{InfoDesignProblem.IsBayesNash}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+def InfoDesignProblem.IsBayesNash (P : InfoDesignProblem ι Ω A) (π : InfoStructure ι Ω S)
+    (σ : ∀ i : ι, InfoStrategy S A i) : Prop :=
+  ∀ (i : ι) (σ' : InfoStrategy S A i),
+    InfoDesignProblem.playerPayoff P π (Function.update σ i σ') i
+      ≤ InfoDesignProblem.playerPayoff P π σ i
+\end{leancode}
+
+\begin{definition}[Designer's problem]\label{def:InformationDesign-value}
+The \emph{designer's value} is the supremum of $V(\pi, \sigma)$ over all information
+structures $((S_i)_{i \in N}, \pi)$ and all Bayes--Nash equilibria $\sigma$ of $G(\pi)$.
+\end{definition}
+\leanref{InfoDesignProblem.designerValue}{CommHyp/CommHypLean/InformationDesign/Problem.lean}
+\begin{leancode}
+def InfoDesignProblem.designerValue (P : InfoDesignProblem ι Ω A) : ℝ :=
+  sSup {x : ℝ | ∃ (S : ι → Type) (_ : ∀ i : ι, Fintype (S i)) (π : InfoStructure ι Ω S)
+    (σ : ∀ i : ι, InfoStrategy S A i),
+    InfoDesignProblem.IsBayesNash P π σ ∧ InfoDesignProblem.designerPayoff P π σ = x}
+\end{leancode}
+
+\subsection{Formulation A: recommendations}
+
+\begin{definition}[Decision rule]\label{def:InformationDesign-decision-rule}
+A \emph{decision rule} is a map $x : \Omega \to \Dist(A)$; $x(a \mid \omega)$ is the
+probability of recommending the action profile $a$ in state $\omega$.
+\end{definition}
+\pair{InformationDesign-decision-rule}
+
+\begin{definition}[Obedience]\label{def:InformationDesign-obedience}
+A decision rule $x$ is \emph{obedient} if for every player $i$, every recommended action
+$a_i \in A_i$ and every deviation $a_i' \in A_i$,
+\[
+  \sum_{\omega \in \Omega} \sum_{a_{-i}} \mu_0(\omega)\, x(a_i, a_{-i} \mid \omega)
+  \big[u_i(a_i, a_{-i}, \omega) - u_i(a_i', a_{-i}, \omega)\big] \;\ge\; 0 .
+\]
+That is, a player told to play $a_i$ does at least as well, in expectation given that
+recommendation, by playing $a_i$ as by playing $a_i'$.
+\end{definition}
+\pair{InformationDesign-obedience}
+
+\begin{theorem}[Revelation principle for information design]\label{thm:InformationDesign-revelation}
+For a distribution $\nu \in \Dist(\Omega \times A)$, the following are equivalent:
+\begin{enumerate}
+  \item there are an information structure $((S_i)_{i \in N}, \pi)$ and a Bayes--Nash
+        equilibrium $\sigma$ of $G(\pi)$ such that $\nu$ is the distribution of $(\omega, a)$
+        under them (Definition~\ref{def:InformationDesign-game});
+  \item there is an obedient decision rule $x$ such that
+        $\nu(\omega, a) = \mu_0(\omega)\, x(a \mid \omega)$ for all $\omega$ and $a$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1)$\Rightarrow$(2): let $x(a \mid \omega)$ be the probability that $\sigma$ plays $a$ when the
+state is $\omega$; a profitable deviation from a recommendation would be a profitable deviation
+in $G(\pi)$. (2)$\Rightarrow$(1): take $S_i = A_i$, $\pi = x$ and $\sigma$ = follow the
+recommendation; obedience says this is a Bayes--Nash equilibrium. This is the argument of the
+canonical device (Definition~\ref{def:Revelation-canonical}) with the state in place of the
+players' reports \cite{BergemannMorris2016}.
+\end{proof}
+\pair{InformationDesign-revelation}
+
+\begin{proposition}[The designer's problem is a linear program]\label{prop:InformationDesign-LP}
+The designer's value (Definition~\ref{def:InformationDesign-value}) equals
+\[
+  \max_{x \text{ obedient}} \; \sum_{\omega \in \Omega} \mu_0(\omega) \sum_{a \in A}
+  x(a \mid \omega)\, v(a, \omega),
+\]
+and the maximum is attained.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:InformationDesign-revelation} the two problems have the same feasible
+outcomes. The obedient decision rules form a compact set (finitely many numbers in $[0,1]$,
+cut out by linear inequalities), and it is nonempty: in each state $\omega$ recommend a Nash
+equilibrium of the complete-information game at $\omega$; each term of the obedience sum is
+then nonnegative. A linear objective attains its maximum on a nonempty compact set.
+\end{proof}
+\pair{InformationDesign-LP}
+
+\subsection{Formulation B: beliefs, one receiver}
+
+From here on $N = \{R\}$: a single receiver with actions $A$ and payoff $u : A \times \Omega \to
+\R$, and the designer (the sender) with payoff $v$.
+
+\begin{definition}[Splitting]\label{def:InformationDesign-splitting}
+A \emph{splitting} of $\mu_0$ is a finite index set $K$, weights $\tau \in \Dist(K)$ and
+posteriors $\mu_k \in \Dist(\Omega)$ for $k \in K$ that are \emph{Bayes plausible}:
+$\sum_{k \in K} \tau_k\, \mu_k = \mu_0$.
+\end{definition}
+
+\begin{definition}[Receiver's choice and sender's value at a belief]\label{def:InformationDesign-vhat}
+For a belief $\mu \in \Dist(\Omega)$, let $A^*(\mu) = \arg\max_{a \in A} \E_\mu[u(a, \omega)]$
+be the receiver's optimal actions, and let $a^*(\mu) \in A^*(\mu)$ maximize
+$\E_\mu[v(a, \omega)]$ over $A^*(\mu)$: ties are broken in the sender's favor. The sender's
+value at $\mu$ is $\hat v(\mu) = \E_\mu[v(a^*(\mu), \omega)]$.
+\end{definition}
+\pair{InformationDesign-vhat}
+
+\begin{theorem}[Concavification]\label{thm:InformationDesign-concavification}
+With one receiver, the designer's value equals
+\[
+  \max\Big\{ \sum_{k \in K} \tau_k\, \hat v(\mu_k) \;:\; (K, \tau, \mu) \text{ a splitting
+  of } \mu_0 \Big\} \;=\; \operatorname{cav} \hat v\,(\mu_0),
+\]
+where $\operatorname{cav} \hat v$ is the smallest concave function on $\Dist(\Omega)$ that is
+at least $\hat v$. The maximum is attained by a splitting with $|K| \le |\Omega|$
+\cite{KamenicaGentzkow2011}.
+\end{theorem}
+\pair{InformationDesign-concavification}
+
+\subsection{The link between the formulations}
+
+\begin{proposition}[Obedience is optimality at the posteriors]\label{prop:InformationDesign-obedience-posterior}
+Let $N = \{R\}$ and let $x$ be a decision rule. For each action $a$ let
+$P(a) = \sum_{\omega} \mu_0(\omega)\, x(a \mid \omega)$, and for each $a$ with $P(a) > 0$ let
+$\mu_a(\omega) = \mu_0(\omega)\, x(a \mid \omega) / P(a)$. Then
+\begin{enumerate}
+  \item the weights $P(a)$ and posteriors $\mu_a$, over the actions with $P(a) > 0$, form a
+        splitting of $\mu_0$;
+  \item $x$ is obedient if and only if $a \in A^*(\mu_a)$ for every action $a$ with
+        $P(a) > 0$.
+\end{enumerate}
+Conversely, for a splitting $(K, \tau, \mu)$ of $\mu_0$, the decision rule that recommends
+$a^*(\mu_k)$ with probability $\tau_k \mu_k(\omega) / \mu_0(\omega)$ in each state $\omega$ with
+$\mu_0(\omega) > 0$ is obedient and gives the sender $\sum_k \tau_k\, \hat v(\mu_k)$.
+\end{proposition}
+\pair{InformationDesign-obedience-posterior}
+
+% Kept: it locates the planned robust ("ball") result inside this formulation.
+\begin{remark}[Tie-breaking and robustness]\label{rem:InformationDesign-robust}
+The only fragile assumption is the tie-break in Definition~\ref{def:InformationDesign-vhat}.
+Optimal splittings typically leave the receiver indifferent at some posterior (in the
+prosecutor example, guilt with posterior probability exactly $1/2$). If the receiver instead
+takes the worst optimal, or nearly optimal, action for the sender, $\hat v$ is no longer upper
+semicontinuous, the maximum in Theorem~\ref{thm:InformationDesign-concavification} need not be
+attained, and the natural statement is a limit over a ball of policies as its radius tends to
+zero. This is the planned result of \S\ref{file:CommHyp/CommHypNote/Persuasion/Robust.tex}.
+\end{remark}
+\pair{InformationDesign-end}

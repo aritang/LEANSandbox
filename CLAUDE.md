@@ -31,6 +31,11 @@ result is a `theorem`; a direct key helper of a theorem is a `lemma`. Labels fol
 Log every change in `HISTORY.md` (format: see that file).
 
 ## Toolchain
-`lake` is at `~/.elan/bin`. Build with `lake build CommHyp` from the repository root.
-The queue competition library: `lake build QueueCompetition`; its note `QueueCompetitionNote/`
-(build with `cd QueueCompetitionNote && latexmk`) mirrors `QueueCompetition/` file by file.
+`lake` is at `~/.elan/bin`. Build both libraries with `lake build` from the repository root.
+Each problem has one folder with its Lean library and its note, mirrored file by file:
+- `CommHyp/`: library `CommHypLean` (`CommHyp/CommHypLean/`, `lake build CommHypLean`); note
+  `CommHyp/CommHypNote/` (build with `cd CommHyp/CommHypNote && latexmk`).
+- `QueueCompetition/`: library `QueueCompetitionLean` (`QueueCompetition/QueueCompetitionLean/`,
+  `lake build QueueCompetitionLean`); note `QueueCompetition/QueueCompetitionNote/` (build with
+  `cd QueueCompetition/QueueCompetitionNote && latexmk`).
+- `NoteTools/`: the notes' shared preamble and `sync_lean.py`.

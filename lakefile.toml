@@ -1,7 +1,7 @@
 name = "LEANSandbox"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["CommHyp", "QueueCompetition"]
+defaultTargets = ["CommHypLean", "QueueCompetitionLean"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -25,9 +25,11 @@ name = "LEANSandbox"
 name = "ExampleSubProject"
 globs = ["ExampleSubProject.*"]
 [[lean_lib]]
-name = "CommHyp"
-globs = ["CommHyp.*"]
+name = "CommHypLean"
+srcDir = "CommHyp"
+globs = ["CommHypLean.*"]
 
 [[lean_lib]]
-name = "QueueCompetition"
-globs = ["QueueCompetition.*"]
+name = "QueueCompetitionLean"
+srcDir = "QueueCompetition"
+globs = ["QueueCompetitionLean.*"]

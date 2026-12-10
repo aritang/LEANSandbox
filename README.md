@@ -2,9 +2,10 @@
 
 **Project report:** [Report/out/report.pdf](Report/out/report.pdf) (source
 [Report/report.tex](Report/report.tex); build with `cd Report && latexmk`) explains what the
-project formalizes, how it is organized, and why. The notes: [CommHypNote/out/main.pdf](CommHypNote/out/main.pdf) (information
-economics) and [QueueCompetitionNote/out/main.pdf](QueueCompetitionNote/out/main.pdf) (queue
-competition).
+project formalizes, how it is organized, and why. The notes:
+[CommHyp/CommHypNote/out/main.pdf](CommHyp/CommHypNote/out/main.pdf) (information economics) and
+[QueueCompetition/QueueCompetitionNote/out/main.pdf](QueueCompetition/QueueCompetitionNote/out/main.pdf)
+(queue competition).
 
 ## Install from scratch (macOS)
 
@@ -18,8 +19,9 @@ competition).
    ```bash
    cd ~/LEANSandbox
    lake exe cache get     # download compiled Mathlib (~5 GB; do not skip, local compile takes hours)
-   lake build CommHyp            # compile the information-economics library
-   lake build QueueCompetition   # compile the queue competition library
+   lake build                        # compile both libraries (CommHypLean, QueueCompetitionLean)
+   lake build CommHypLean            # only the information-economics library
+   lake build QueueCompetitionLean   # only the queue competition library
    ```
 4. **Open the root folder** (the one with `lakefile.toml`) in VS Code: `code ~/LEANSandbox`.
 
@@ -29,7 +31,7 @@ After changing the Mathlib version in `lakefile.toml`, run `lake update` and the
 
 ```
 LEANSandbox/
-├── lakefile.toml            # libraries (CommHyp, QueueCompetition) and the Mathlib dependency
+├── lakefile.toml            # libraries (CommHypLean, QueueCompetitionLean) and the Mathlib dependency
 ├── lean-toolchain           # Lean version (v4.34.1)
 ├── lake-manifest.json       # pinned dependency versions (generated)
 ├── README.md
@@ -37,29 +39,31 @@ LEANSandbox/
 ├── CLAUDE.md                # working rules for Claude (approval of every declaration)
 ├── Report/                  # project report: report.tex (build: cd Report && latexmk,
 │                            #   LuaLaTeX, out/report.pdf); figures/ = pages of the notes
-├── CommHyp.lean             # root of the CommHyp library: imports its files
-├── CommHyp/                 # communication equilibrium and the revelation principle
-│   ├── FinDist.lean         #   finite distributions: pure, bind, map, E, pi, prod, monad laws
-│   ├── Game.lean            #   Bayesian games, devices, strategies, IsCommunicationEq
-│   └── Revelation.lean      #   revelation principle (Myerson 1982, Forges 1986)
-├── QueueCompetition.lean    # root of the QueueCompetition library: imports its files
-├── QueueCompetition/        # queue competition (two queues choose service rules; customers
-│   └── Problem.lean         #   join in equilibrium); imports CommHyp's countable layer (PMF.E)
-├── CommHypNote/             # lecture note; CommHypNote/X/Y.tex mirrors CommHyp/X/Y.lean
-│   ├── CONTENTS.md          #   map of all note files (written and planned) and their entries
-│   ├── main.tex             #   build with `cd CommHypNote && latexmk` (LuaLaTeX, out/main.pdf)
+├── CommHyp/                 # problem 1: information economics (Lean library + its note)
+│   ├── CommHypLean.lean     #   root of the CommHypLean library: imports its files
+│   ├── CommHypLean/         #   Lean, modules CommHypLean.*
+│   │   ├── FinDist.lean     #     finite distributions: pure, bind, map, E, pi, prod, monad laws
+│   │   ├── Countable/       #     countable distributions (Mathlib's PMF), bridge to FinDist
+│   │   ├── Game.lean        #     Bayesian games, devices, strategies, IsCommunicationEq
+│   │   ├── Revelation.lean  #     revelation principle (Myerson 1982, Forges 1986)
+│   │   ├── Information/     #     experiments
+│   │   └── InformationDesign/ #   the information design problem
+│   └── CommHypNote/         #   LaTeX note: CommHypNote/X/Y.tex mirrors CommHypLean/X/Y.lean
+│       ├── CONTENTS.md      #     map of all note files (written and planned) and their entries
+│       ├── main.tex         #     build: cd CommHyp/CommHypNote && latexmk (LuaLaTeX, out/main.pdf)
+│       ├── generated/       #     file map and flags (generated; do not edit)
+│       ├── transcript/      #     raw transcription of Lectures 1–9 (local only, not in the repository)
+│       └── FinDist.tex, Game.tex, Revelation.tex, Countable/, Decision/, Information/, ...
+├── QueueCompetition/        # problem 2: competing queues (Lean library + its note)
+│   ├── QueueCompetitionLean.lean  # root of the QueueCompetitionLean library
+│   ├── QueueCompetitionLean/      # Lean, modules QueueCompetitionLean.*; imports CommHypLean's
+│   │   └── Problem.lean           #   countable layer (PMF.E)
+│   └── QueueCompetitionNote/      # LaTeX note: Y.tex mirrors QueueCompetitionLean/Y.lean
+│       ├── CONTENTS.md, main.tex  #   build: cd QueueCompetition/QueueCompetitionNote && latexmk
+│       └── Problem.tex, Conservation.tex, HistoryPolicy.tex, Reduction.tex
+├── NoteTools/               # shared by both notes
 │   ├── preamble.tex         #   environments, macros, `leancode` blocks
-│   ├── tools/sync_lean.py   #   copies Lean statements into the note, writes the file map
-│   ├── generated/           #   file map (generated; do not edit)
-│   ├── transcript/          #   raw transcription of Lectures 1–9 (source archive, not in the PDF;
-│   │                        #   local only, not in the repository)
-│   ├── FinDist.tex, Game.tex, Revelation.tex
-│   └── Decision/, Information/, Communication/, Persuasion/
-├── QueueCompetitionNote/    # note for QueueCompetition/; QueueCompetitionNote/Y.tex mirrors
-│   ├── CONTENTS.md          #   QueueCompetition/Y.lean; build with `cd QueueCompetitionNote && latexmk`
-│   ├── main.tex, latexmkrc  #   (uses CommHypNote/preamble.tex and CommHypNote/tools/sync_lean.py)
-│   ├── Problem.tex
-│   └── generated/           #   file map (generated; do not edit)
+│   └── sync_lean.py         #   copies Lean statements into a note, writes its file map and flags
 ├── reference/               # reference material (read-only sources)
 │   ├── ref-information_econ_lectures/
 │   │   └── Lecture1–9.pdf   #   Kamenica, Topics in Information Economics (local only)

@@ -1,0 +1,33 @@
+% CommHyp/CommHypNote/Communication/Game.tex  <->  CommHyp/CommHypLean/Communication/Game.lean (not yet written)
+\section{Communication games}
+\filemap{CommHyp/CommHypNote/Communication/Game.tex}{CommHyp/CommHypLean/Communication/Game.lean}{Lecture 4, \S2}
+
+The meta-model of which cheap talk and Bayesian persuasion are instances. Bayesian
+persuasion (Definition~\ref{def:L5-bayesian-persuasion}) reuses its primitives and strategies.
+
+\begin{definition}[Communication game \src{L4}]\label{def:L4-communication-game}
+Fix $(\Omega, M, A)$, with $\Omega$ the state space, $M$ a message space, $A$ the action
+space; and a prior $\mu \in \Dist(\Omega)$. The timing of the meta-game is as follows:
+\begin{enumerate}
+  \item[(0)] Nature draws $\omega \sim \mu$.
+  \item[1.] Sender observes $\omega$.
+  \item[2.] Sender chooses $m \in M$.
+  \item[3.] Receiver observes $m$.
+  \item[(3.5)] Receiver forms belief $\mu_m$ on $\Omega$.
+  \item[4.] Receiver chooses $a$ from $A$ and payoffs are realized.
+\end{enumerate}
+Payoffs are: Sender $v(a,\omega,m)$; Receiver $u(a,\omega)$.
+\end{definition}
+\begin{definition}[Strategies and beliefs \src{L4}]\label{def:L4-strategies-beliefs}
+In a communication game, a strategy of Sender is $\sigma : \Omega \to \Dist(M)$ and a
+strategy of Receiver is $\rho : M \to \Dist(A)$. Receiver's beliefs are a map
+$\mu : M \to \Dist(\Omega)$.
+\end{definition}
+% NOTE: The notes use the same letter mu for the prior and for Receiver's belief map; mu_m = mu(m).
+\begin{definition}[Equilibrium \src{L4}]\label{def:L4-equilibrium}
+An equilibrium is a triple $(\sigma^*, \rho^*, \mu^*)$ such that
+(1) Receiver's beliefs are consistent with Bayes rule using Sender's strategy and the prior;
+(2) Sender's strategy is optimal taking as given Receiver's strategy; and
+(3) Receiver's strategy is optimal given his beliefs.
+\end{definition}
+% NOTE: The notes do not specify what Bayes consistency requires for messages sent with zero probability.

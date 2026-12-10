@@ -1,0 +1,255 @@
+% QueueCompetition/QueueCompetitionNote/Conservation.tex  <->  QueueCompetition/QueueCompetitionLean/Conservation.lean (planned)
+\section{Conservation of queue lengths}
+\label{sec:QueueCompetition-conservation}
+\filemap{QueueCompetition/QueueCompetitionNote/Conservation.tex}{QueueCompetition/QueueCompetitionLean/Conservation.lean}{}
+
+Whatever the service rules, the queue lengths are determined by the event kinds and by which
+queue each arrival joined. The rules decide only who is served. The reduction of
+Section~\ref{sec:QueueCompetition-reduction} uses two consequences. When both queues are empty,
+every slot model is in the same state, so it has forgotten its past
+(Proposition~\ref{prop:QueueCompetition-regeneration}). Against FCFS, queue $B$'s slots are
+always $0, \ldots, k_B - 1$ (Proposition~\ref{prop:QueueCompetition-fcfs-range}).
+
+\medskip\noindent\textbf{Status.} The Lean code of this section is a draft awaiting approval
+and is not in the repository yet. It builds on the Lean of the model
+(Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}, also a draft) and compiles with complete
+proofs (no \texttt{sorry}).
+
+\subsection{Definitions}
+
+\begin{definition}[Queue lengths]\label{def:QueueCompetition-length}
+The \emph{length} of queue $q$ in state $x = (S_A, S_B)$ is $n_q(x) = |S_q|$, the number of its
+customers; $n(x) = (n_A(x), n_B(x))$. For a length vector $n$, an arrival joining $q$ gives
+$n + e_q$, and a service at $q$ gives $n - e_q$, truncated at $0$: the length of $q$ drops by one
+if it is positive and stays $0$ otherwise.
+\end{definition}
+\leandraft{stateLength}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def stateLength (x : QueueState) : Queue → ℕ := fun (q : Queue) => Finset.card (x q)
+\end{leancodedraft}
+\leandraft{lengthArrive}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def lengthArrive (q : Queue) (n : Queue → ℕ) : Queue → ℕ := Function.update n q (n q + 1)
+\end{leancodedraft}
+\leandraft{lengthServe}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def lengthServe (q : Queue) (n : Queue → ℕ) : Queue → ℕ := Function.update n q (n q - 1)
+\end{leancodedraft}
+
+\begin{definition}[Outcome record]\label{def:QueueCompetition-outcome-record}
+The \emph{outcome record} after $n$ events lists, newest first, each event's kind and, for an
+arrival, the queue it joined: $(\mathrm{Arr}, q)$ or $\mathrm{Svc}_q$. It does not record who was
+served. Its \emph{length count} $\Lambda(g)$ starts at $\Lambda(\,) = (0, 0)$; an arrival that
+joins $q$ adds $e_q$, and a service at $q$ subtracts $e_q$, truncated at $0$. Under a rule profile
+$R$ and a joining strategy $\beta$, the \emph{outcome law} after $n$ events is the joint law of
+the outcome record $G_n$ and the state $X_n$. It is built by the same steps as the state law
+(Definition~\ref{def:QueueCompetition-chain}), each step also writing the event into the
+record. (The record is the outcome notion (O1) of Section~\ref{sec:QueueCompetition-reduction}:
+the law of the event kinds and of the joining decisions.)
+\end{definition}
+\leandraft{OutcomeRecord}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+inductive OutcomeRecord : Type
+  | arr : Queue → OutcomeRecord
+  | svc : Queue → OutcomeRecord
+\end{leancodedraft}
+\leandraft{outcomeLength}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def outcomeLength : List OutcomeRecord → (Queue → ℕ)
+  | [] => fun (_ : Queue) => 0
+  | OutcomeRecord.arr q :: g => lengthArrive q (outcomeLength g)
+  | OutcomeRecord.svc q :: g => lengthServe q (outcomeLength g)
+\end{leancodedraft}
+\leandraft{QueueProblem.outcomeLaw}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def QueueProblem.outcomeLaw (P : QueueProblem) (R : Queue → ServiceRule) (β : JoiningStrategy) :
+    ℕ → PMF (List OutcomeRecord × QueueState)
+  | 0 => PMF.pure ([], fun (_ : Queue) => ∅)
+  | n + 1 => PMF.bind (QueueProblem.outcomeLaw P R β n)
+      (fun (z : List OutcomeRecord × QueueState) =>
+        PMF.bind (QueueProblem.eventLaw P) (fun (e : QueueEvent) =>
+          match e with
+          | QueueEvent.arr =>
+              PMF.map (fun (u : Queue) =>
+                  (OutcomeRecord.arr (Option.getD (β z.2) u) :: z.1,
+                    arriveAt R (Option.getD (β z.2) u) z.2))
+                (PMF.uniformOfFintype Queue)
+          | QueueEvent.svc q =>
+              PMF.map (fun (y : QueueState) => (OutcomeRecord.svc q :: z.1, y)) (serve R q z.2)))
+\end{leancodedraft}
+
+\begin{definition}[Length joining strategy and the length chain]\label{def:QueueCompetition-length-chain}
+A \emph{length joining strategy} $r$ assigns to each length vector $n$ a choice in
+$\{A, B, \ast\}$. It is the joining strategy $\beta = r \circ n$ of customers who look only at
+the queue lengths. The \emph{length chain} with routing $r$ is the Markov chain on
+$\mathbb{N}^Q$ that starts at $(0,0)$. At each event it moves, with probability
+$\frac{\lambda}{\lambda+2}$, to $n + e_q$ for the queue $q$ chosen by $r(n)$ (by a fair coin if
+$r(n) = \ast$), and, with probability $\frac{1}{\lambda+2}$ for each $q$, to $n - e_q$,
+truncated at $0$. The law of the length chain after $k$ events is $\ell_k$.
+\end{definition}
+\leandraft{LengthJoiningStrategy}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+abbrev LengthJoiningStrategy : Type := (Queue → ℕ) → Option Queue
+\end{leancodedraft}
+\leandraft{QueueProblem.lengthStep}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def QueueProblem.lengthStep (P : QueueProblem) (r : LengthJoiningStrategy) (n : Queue → ℕ) :
+    PMF (Queue → ℕ) :=
+  PMF.bind (QueueProblem.eventLaw P) (fun (e : QueueEvent) =>
+    match e with
+    | QueueEvent.arr =>
+        PMF.map (fun (u : Queue) => lengthArrive (Option.getD (r n) u) n)
+          (PMF.uniformOfFintype Queue)
+    | QueueEvent.svc q => PMF.pure (lengthServe q n))
+-- Short form: eventLaw P >>= fun e => match e with
+--   | arr => (fun u => lengthArrive ((r n).getD u) n) <$> uniform | svc q => pure (lengthServe q n)
+\end{leancodedraft}
+\leandraft{QueueProblem.lengthLaw}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+def QueueProblem.lengthLaw (P : QueueProblem) (r : LengthJoiningStrategy) :
+    ℕ → PMF (Queue → ℕ)
+  | 0 => PMF.pure (fun (_ : Queue) => 0)
+  | k + 1 => PMF.bind (QueueProblem.lengthLaw P r k) (QueueProblem.lengthStep P r)
+-- Short form: ℓ_{k+1} = ℓ_k >>= lengthStep P r
+\end{leancodedraft}
+
+\subsection{Main results}
+
+\begin{proposition}[Conservation, pathwise]\label{prop:QueueCompetition-conservation}
+For every rule profile $R$, every joining strategy $\beta$ and every $n$, every pair
+$(g, x)$ of positive probability under the outcome law after $n$ events satisfies
+$n(x) = \Lambda(g)$: the queue lengths are a fixed function of the outcome record, the same for
+all service rules.
+\end{proposition}
+\leandraft{stateLength_eq_outcomeLength}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem stateLength_eq_outcomeLength (P : QueueProblem) (R : Queue → ServiceRule)
+    (β : JoiningStrategy) (n : ℕ) :
+    ∀ z : List OutcomeRecord × QueueState, z ∈ PMF.support (QueueProblem.outcomeLaw P R β n) →
+      stateLength z.2 = outcomeLength z.1
+\end{leancodedraft}
+\begin{proof}
+Induction on $n$. An arrival that joins $q$ adds one customer to $q$
+(Proposition~\ref{prop:QueueCompetition-length-arrive}) and writes $(\mathrm{Arr}, q)$. A service
+at a nonempty $q$ removes exactly one customer
+(Proposition~\ref{prop:QueueCompetition-length-serve}) and writes $\mathrm{Svc}_q$. A service at
+an empty $q$ changes nothing, which is again $n - e_q$ truncated at $0$. The other queue is
+untouched in every case.
+\end{proof}
+
+\begin{proposition}[Conservation, in law]\label{prop:QueueCompetition-conservation-law}
+If customers look only at the queue lengths ($\beta = r \circ n$), the law of the lengths after
+$k$ events is $\ell_k$, the law of the length chain, for every rule profile $R$.
+\end{proposition}
+\leandraft{map_stateLength_stateLaw}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem map_stateLength_stateLaw (P : QueueProblem) (R : Queue → ServiceRule)
+    (r : LengthJoiningStrategy) (k : ℕ) :
+    PMF.map stateLength
+        (QueueProblem.stateLaw P R (fun (y : QueueState) => r (stateLength y)) k) =
+      QueueProblem.lengthLaw P r k
+\end{leancodedraft}
+\begin{proof}
+One step projects onto one step of the length chain
+(Proposition~\ref{prop:QueueCompetition-length-step}). Induction on $k$ with
+$\mathrm{map}\,(\mu \gg\!= K) = \mu \gg\!= (\mathrm{map} \circ K)$.
+\end{proof}
+
+\begin{proposition}[Regeneration]\label{prop:QueueCompetition-regeneration}
+If the outcome record $g$ has length count $\Lambda(g) = (0, 0)$, then the state is
+$(\emptyset, \emptyset)$, under every rule profile and every joining strategy. So, at every
+moment when both queues are empty, every slot model has forgotten its past.
+\end{proposition}
+\leandraft{state_eq_empty_of_outcomeLength_eq_zero}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem state_eq_empty_of_outcomeLength_eq_zero (P : QueueProblem) (R : Queue → ServiceRule)
+    (β : JoiningStrategy) (n : ℕ) (z : List OutcomeRecord × QueueState)
+    (hz : z ∈ PMF.support (QueueProblem.outcomeLaw P R β n))
+    (h0 : outcomeLength z.1 = fun (_ : Queue) => 0) :
+    z.2 = fun (_ : Queue) => ∅
+\end{leancodedraft}
+\begin{proof}
+By Proposition~\ref{prop:QueueCompetition-conservation}, $|S_A| = |S_B| = 0$.
+\end{proof}
+
+\begin{proposition}[FCFS keeps its slots in a block]\label{prop:QueueCompetition-fcfs-range}
+For every service rule $R_A$ of $A$, at every state that can arise under $(R_A, \mathrm{FCFS})$,
+queue $B$'s slots are $S_B = \{0, \ldots, k_B - 1\}$ with $k_B = |S_B|$.
+\end{proposition}
+\leandraft{fcfs_B_eq_range}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem fcfs_B_eq_range (r : ServiceRule) (x : QueueState) (hx : CanArise (vsFCFS r) x) :
+    x Queue.B = Finset.range (Finset.card (x Queue.B))
+\end{leancodedraft}
+\begin{proof}
+Induction on the states that can arise. An arrival at $B$ takes the lowest free slot $k_B$. A
+service at $B$ removes slot $0$ and moves every other customer down by one. Events at $A$ do not
+touch $S_B$.
+\end{proof}
+
+\subsection{Key helpers}
+
+\begin{proposition}[An arrival adds one customer]\label{prop:QueueCompetition-length-arrive}
+$n(\mathrm{arr}(x, q)) = n(x) + e_q$, because the offered slot is free.
+\end{proposition}
+\leandraft{stateLength_arriveAt}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem stateLength_arriveAt (R : Queue → ServiceRule) (q : Queue) (x : QueueState) :
+    stateLength (arriveAt R q x) = lengthArrive q (stateLength x)
+\end{leancodedraft}
+
+\begin{proposition}[A service removes one customer]\label{prop:QueueCompetition-length-serve}
+If $S_q \neq \emptyset$ and the slot $k$ has positive probability under $\sigma_q$, the state
+after serving slot $k$ has lengths $n(x) - e_q$. The served slot is occupied, and $\rho_q$ is
+one-to-one on the remaining slots.
+\end{proposition}
+\leandraft{stateLength_serveAt}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem stateLength_serveAt (R : Queue → ServiceRule) (q : Queue) (x : QueueState) (k : ℕ)
+    (hne : Finset.Nonempty (x q))
+    (hk : k ∈ PMF.support ((R q).select (x q) (x (Queue.other q)))) :
+    stateLength (serveAt R q x k) = lengthServe q (stateLength x)
+\end{leancodedraft}
+
+\begin{proposition}[A map constant on the support]\label{prop:QueueCompetition-map-pure}
+If $f$ is constant, equal to $c$, on the support of a distribution $p$, then the image of $p$
+under $f$ is the point mass at $c$. (A general fact about \textup{\texttt{PMF}}, not in Mathlib.)
+\end{proposition}
+\leandraft{PMF.map_eq_pure_of_support}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem PMF.map_eq_pure_of_support {α β : Type} (p : PMF α) (f : α → β) (c : β)
+    (h : ∀ a : α, a ∈ PMF.support p → f a = c) : PMF.map f p = PMF.pure c
+\end{leancodedraft}
+
+\begin{proposition}[The length after a service is deterministic]\label{prop:QueueCompetition-length-serve-law}
+For every $x$ and $q$, the lengths after a service at $q$ are $n(x) - e_q$ (truncated at $0$)
+with probability one.
+\end{proposition}
+\leandraft{map_stateLength_serve}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem map_stateLength_serve (R : Queue → ServiceRule) (q : Queue) (x : QueueState) :
+    PMF.map stateLength (serve R q x) = PMF.pure (lengthServe q (stateLength x))
+\end{leancodedraft}
+
+\begin{proposition}[One step projects onto the length chain]\label{prop:QueueCompetition-length-step}
+If $\beta = r \circ n$, the lengths after one step of the state chain from $x$ are distributed as
+one step of the length chain from $n(x)$.
+\end{proposition}
+\leandraft{map_stateLength_step}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem map_stateLength_step (P : QueueProblem) (R : Queue → ServiceRule)
+    (r : LengthJoiningStrategy) (x : QueueState) :
+    PMF.map stateLength (QueueProblem.step P R (fun (y : QueueState) => r (stateLength y)) x) =
+      QueueProblem.lengthStep P r (stateLength x)
+\end{leancodedraft}
+
+\begin{proposition}[The state part of the outcome law]\label{prop:QueueCompetition-outcome-state}
+The state marginal of the outcome law after $n$ events is the state law $\mu_n$: writing the
+record changes nothing about the states.
+\end{proposition}
+\leandraft{map_snd_outcomeLaw}{QueueCompetition/QueueCompetitionLean/Conservation.lean}
+\begin{leancodedraft}
+theorem map_snd_outcomeLaw (P : QueueProblem) (R : Queue → ServiceRule) (β : JoiningStrategy)
+    (n : ℕ) :
+    PMF.map Prod.snd (QueueProblem.outcomeLaw P R β n) = QueueProblem.stateLaw P R β n
+\end{leancodedraft}

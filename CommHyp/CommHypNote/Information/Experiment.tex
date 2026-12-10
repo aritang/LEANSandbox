@@ -1,0 +1,41 @@
+% CommHyp/CommHypNote/Information/Experiment.tex  <->  CommHyp/CommHypLean/Information/Experiment.lean
+\section{Experiments, posteriors and Bayes plausibility}
+\filemap{CommHyp/CommHypNote/Information/Experiment.tex}{CommHyp/CommHypLean/Information/Experiment.lean}{Lecture 2, \S1; Lecture 6, \S1.2}
+
+\begin{definition}[Experiment \src{L2}]\label{def:L2-experiment}
+An \emph{experiment} is a pair $(\Ex, S)$ with $S$ a (finite) set and $\Ex : \Omega \to \Dist(S)$.
+\end{definition}
+\leanref{Experiment}{CommHyp/CommHypLean/Information/Experiment.lean}
+\begin{leancode}
+abbrev Experiment (Ω S : Type) [Fintype S] : Type :=
+  Ω → FinDist S
+\end{leancode}
+\begin{definition}[Posterior and distribution of posteriors \src{L2}]\label{def:L2-posterior-distribution}
+Given a prior belief $\mu$, an experiment $\Ex$ and a realization $s \in S$, by Bayes Rule we have
+\[
+  \mu_s(\omega) = \frac{\Ex(s \mid \omega)\,\mu(\omega)}{\sum_{\omega' \in \Omega} \Ex(s \mid \omega')\,\mu(\omega')} .
+\]
+Given a prior $\mu$, $\Ex$ then induces a distribution of posterior beliefs which we denote
+\[
+  \langle \Ex \mid \mu \rangle \in \Dist(\Dist(\Omega)).
+\]
+\end{definition}
+% Kept although a remark in the notes: it is the statement "every experiment induces a
+% Bayes-plausible distribution of posteriors", the converse of the splitting theorem.
+\begin{remark}[Posteriors average to the prior \src{L6}]\label{rem:L6-posteriors-average-to-prior}
+Fix $\Omega$, fix $\mu$, and let $\langle\Ex\mid\mu\rangle \in \Dist(\Dist(\Omega))$. For all
+$\Ex$, a consequence of Bayesian updating is that
+$\E_{\mu_s\sim\langle\Ex\mid\mu\rangle}[\mu_s] = \mu$.
+\end{remark}
+\begin{definition}[Bayes plausibility \src{L6}]\label{def:L6-bayes-plausible}
+Fix $\Omega$ and fix $\mu$. A distribution $\tau \in \Dist(\Dist(\Omega))$ is \emph{Bayes
+plausible} if $\E_{\mu_s\sim\tau}[\mu_s] = \mu$.
+\end{definition}
+\begin{theorem}[Splitting: every Bayes-plausible distribution is induced by an experiment \src{L6}]\label{thm:L6-splitting}
+Fix $\Omega$ and prior $\mu$. For every Bayes plausible $\tau \in \Dist(\Dist(\Omega))$,
+there exists $\Ex$ such that $\langle\Ex\mid\mu\rangle = \tau$.
+\end{theorem}
+\begin{proof}
+Let $\Ex(s\mid\omega) = \dfrac{\mu_s(\omega)\,\tau(\mu_s)}{\mu_0(\omega)}$.
+\end{proof}
+% NOTE: The proof implicitly identifies signals s with posteriors mu_s in supp(tau), assumes tau has finite (or countable) support and mu_0(omega) > 0, and writes mu_0 for the prior called mu in the statement.

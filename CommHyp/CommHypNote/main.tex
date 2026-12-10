@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\input{../../NoteTools/preamble}
+
+\title{Information Economics in Lean\\[2pt]\large Lecture note with Lean correspondence}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent Every file of this note mirrors one Lean file: \path{CommHyp/CommHypNote/X/Y.tex}
+$\leftrightarrow$ \path{CommHyp/CommHypLean/X/Y.lean}. The file map after the contents shows the Lean
+files covered by this note; the map of all files, written and planned, is
+\path{CommHyp/CommHypNote/CONTENTS.md}. Each formalized entry is followed by its Lean declaration:
+definitions in full, theorems as statements (proofs omitted). The Lean blocks and the file map
+are generated from the source by \path{NoteTools/sync_lean.py}, so they always match the code.
+An entry's source lecture is shown in grey, e.g.\ \src{L6}; lectures are those of
+\cite{Kamenica}.
+
+\medskip\noindent Part I has two columns. The \emph{left} column works on finite sets with
+the hand-built \texttt{FinDist} (\path{CommHyp/CommHypLean/}). The \emph{right} column works on countable
+sets with Mathlib's probability mass functions \texttt{PMF} (\path{CommHyp/CommHypLean/Countable/}); each
+entry there is set level with its finite counterpart. Parts II and III are in a single column
+for now: their countable side is not started. Right-column entries marked \emph{planned}
+connect the two columns: they map each finite object to its countable counterpart, so each
+finite result is the special case of the countable one.
+
+\medskip\noindent The queue competition model, which also works with \texttt{PMF} on a
+countable state set, has its own note: \path{QueueCompetition/QueueCompetitionNote/} (Lean library
+\path{QueueCompetition/QueueCompetitionLean/}).
+
+% --- Front matter: contents and file map, each on its own page(s). ---------------------------
+\clearpage
+\tableofcontents
+\clearpage
+\input{generated/filemap}
+\input{generated/flags}
+\clearpage
+
+% Each topic: \sidebyside{finite file}{countable file} (two columns; empty second argument =
+% right column left empty) or \singlecolumn{finite file} (full width). See preamble.tex.
+% ---------------------------------------------------------------------------------------------
+\part{Mathematical preliminaries}
+\sidebyside{FinDist}{Countable/Distribution}
+
+% ---------------------------------------------------------------------------------------------
+\part{Games and the revelation principle}
+% Single column from here on: the countable side of Parts II and III is not started.
+% (Countable/InformationDesign/Problem.tex is written but not shown; to show it, use
+% \sidebyside{InformationDesign/Problem}{Countable/InformationDesign/Problem}.)
+\singlecolumn{Game}
+\singlecolumn{Revelation}
+
+% ---------------------------------------------------------------------------------------------
+\part{Information design}
+\singlecolumn{InformationDesign/Problem}
+\singlecolumn{Decision/Problem}
+\singlecolumn{Information/Experiment}
+\singlecolumn{Communication/Game}
+\singlecolumn{Persuasion/Basic}
+\singlecolumn{Persuasion/Robust}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\addcontentsline{toc}{part}{References}
+\begin{thebibliography}{9}
+\bibitem{Kamenica} Emir Kamenica, \emph{Topics in Information Economics}, lecture notes,
+  Lectures 1--9.
+\bibitem{BergemannMorris2016} Dirk Bergemann and Stephen Morris, ``Bayes correlated equilibrium
+  and the comparison of information structures in games,'' \emph{Theoretical Economics} 11
+  (2016), 487--522.
+\bibitem{KamenicaGentzkow2011} Emir Kamenica and Matthew Gentzkow, ``Bayesian persuasion,''
+  \emph{American Economic Review} 101 (2011), 2590--2615.
+\end{thebibliography}
+
+\end{document}

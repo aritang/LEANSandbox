@@ -1,0 +1,293 @@
+% QueueCompetition/QueueCompetitionNote/HistoryPolicy.tex  <->  QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean (planned)
+\section{History-dependent policies}
+\label{sec:QueueCompetition-history}
+\filemap{QueueCompetition/QueueCompetitionNote/HistoryPolicy.tex}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}{}
+
+Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex} restricts each queue to a service rule
+(Definition~\ref{def:QueueCompetition-rule}), which sees only the current slots. In general a
+queue may use any history-dependent policy to choose whom to serve. This section sets up that
+general design. It gives
+the definitions needed to state the reduction theorem of
+Section~\ref{sec:QueueCompetition-reduction}. The customers, the payoffs and the equilibrium
+notions are those of Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}, with histories in
+place of states. Only the queues' strategy sets change, and what the customers observe.
+
+\medskip\noindent\textbf{Status.} The Lean code of this section is a draft awaiting approval
+and is not in the repository yet. It builds on the Lean of the model
+(Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}, also a draft) and compiles with complete
+proofs (no \texttt{sorry}). The Lean file also contains two lemmas; they are stated in
+Section~\ref{sec:QueueCompetition-reduction} (Lemma~\ref{lem:QueueCompetition-bijOn}), where
+they are used.
+
+Histories $h \in \mathcal{H}$ and the customers present $C_q(h)$ are defined in
+Section~\ref{file:QueueCompetition/QueueCompetitionNote/Problem.tex}
+(Definition~\ref{def:QueueCompetition-history}).
+
+\subsection{The design}
+
+\begin{definition}[History-dependent policy]\label{def:QueueCompetition-policy}
+A \emph{history-dependent policy} of queue $q$ is a map
+$\pi_q : \mathcal{H} \to \mathrm{PMF}(\mathbb{N})$ such that $\pi_q(h)$ is supported on
+$C_q(h)$ whenever $C_q(h) \neq \emptyset$. At a service event at $q$ after the history $h$, the
+customer $i \sim \pi_q(h)$ is served. No idling and free preemption
+(Assumption~\ref{ass:QueueCompetition-model}) are built in, as for slot rules. A \emph{policy
+profile} is a pair $\pi = (\pi_A, \pi_B)$.
+\end{definition}
+\leandraft{HistoryPolicy}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+structure HistoryPolicy (q : Queue) : Type where
+  select : History → PMF ℕ
+  select_present : ∀ h : History, Finset.Nonempty (History.present h q) →
+    ∀ i : ℕ, i ∈ PMF.support (select h) → i ∈ History.present h q
+\end{leancodedraft}
+
+\begin{definition}[History-dependent joining strategy]\label{def:QueueCompetition-history-joining}
+A \emph{history-dependent joining strategy} is a map $b : \mathcal{H} \to \{A, B, \ast\}$. The
+arrival after the history $h$ joins $b(h)$; if $b(h) = \ast$ it is indifferent and a fair coin
+decides. These customers observe the whole history. Section~\ref{sec:QueueCompetition-reduction}
+also uses customers who observe less (Definition~\ref{def:QueueCompetition-record-share}).
+\end{definition}
+\leandraft{HistoryJoiningStrategy}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+abbrev HistoryJoiningStrategy : Type := History → Option Queue
+\end{leancodedraft}
+
+\begin{definition}[History chain and history law]\label{def:QueueCompetition-history-chain}
+Fix a policy profile $\pi$ and a joining strategy $b$. After the history $h$, the next event is
+\begin{itemize}
+  \item with probability $\frac{\lambda}{\lambda+2}$ an arrival: it joins $q = b(h)$ (or the
+        queue drawn by a fresh fair coin if $b(h) = \ast$), and $(\mathrm{Arr}, q)$ is
+        appended;
+  \item with probability $\frac{1}{\lambda+2}$, for each $q$, a service at $q$: if
+        $C_q(h) \neq \emptyset$, a customer $i \sim \pi_q(h)$ is served and
+        $(\mathrm{Svc}_q, i)$ is appended; otherwise $(\mathrm{Svc}_q, \varnothing)$ is
+        appended.
+\end{itemize}
+This is the transition kernel $G(h) \in \mathrm{PMF}(\mathcal{H})$, built from the same event
+law as the slot chain (Definition~\ref{def:QueueCompetition-chain}). The \emph{history law}
+after $n$ events, started from the history $h_0$, is $\eta^{h_0}_0 = \delta_{h_0}$ and
+$\eta^{h_0}_{n+1} = \eta^{h_0}_n \gg\!= G$. From the start, $\eta_n = \eta^{[\,]}_n$.
+\end{definition}
+\leandraft{historyServe}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def historyServe (π : (q : Queue) → HistoryPolicy q) (q : Queue) (h : History) : PMF History :=
+  if Finset.Nonempty (History.present h q) then
+    PMF.map (fun (i : ℕ) => EventRecord.svc q (some i) :: h) ((π q).select h)
+  else
+    PMF.pure (EventRecord.svc q none :: h)
+-- Short form: if C_q(h) ≠ ∅ then (fun i => svc q i :: h) <$> π_q(h) else δ_(svc q none :: h)
+\end{leancodedraft}
+\leandraft{QueueProblem.historyStep}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyStep (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (h : History) : PMF History :=
+  PMF.bind (QueueProblem.eventLaw P) (fun (e : QueueEvent) =>
+    match e with
+    | QueueEvent.arr =>
+        PMF.map (fun (u : Queue) => EventRecord.arr (Option.getD (b h) u) :: h)
+          (PMF.uniformOfFintype Queue)
+    | QueueEvent.svc q => historyServe π q h)
+-- Short form: eventLaw P >>= fun e => match e with
+--   | arr => (fun u => arr ((b h).getD u) :: h) <$> uniform | svc q => historyServe π q h
+\end{leancodedraft}
+\leandraft{QueueProblem.historyLawFrom}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyLawFrom (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (h₀ : History) : ℕ → PMF History
+  | 0 => PMF.pure h₀
+  | n + 1 => PMF.bind (QueueProblem.historyLawFrom P π b h₀ n) (QueueProblem.historyStep P π b)
+-- Short form: η_0 = δ_{h₀}, η_{n+1} = η_n >>= historyStep P π b
+\end{leancodedraft}
+\leandraft{QueueProblem.historyLaw}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyLaw (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (n : ℕ) : PMF History :=
+  QueueProblem.historyLawFrom P π b [] n
+\end{leancodedraft}
+
+\begin{definition}[Histories that can arise]\label{def:QueueCompetition-history-arise}
+A history \emph{can arise under} the policy profile $\pi$ if it is reached from $[\,]$ by
+finitely many events: arrivals that join any queue, and services whose outcome has positive
+probability (a customer in the support of $\pi_q(h)$, or nothing at an empty queue). The
+definition has the same three cases as Definition~\ref{def:QueueCompetition-reachable}, and like
+it does not depend on the joining strategy.
+\end{definition}
+\leandraft{HistoryCanArise}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+inductive HistoryCanArise (π : (q : Queue) → HistoryPolicy q) : History → Prop
+  /-- The empty history can arise. -/
+  | start : HistoryCanArise π []
+  /-- After a history that can arise, an arrival may join any queue `q`. -/
+  | arrival (q : Queue) (h : History) :
+      HistoryCanArise π h → HistoryCanArise π (EventRecord.arr q :: h)
+  /-- After a history that can arise, a service at `q` may lead to any history of positive
+  probability. -/
+  | service (q : Queue) (h h' : History) :
+      HistoryCanArise π h → h' ∈ PMF.support (historyServe π q h) → HistoryCanArise π h'
+\end{leancodedraft}
+
+\begin{definition}[Expected waiting time after a history]\label{def:QueueCompetition-history-wait}
+Fix $\pi$ and $b$. Let $c = a(h)$ be the customer who arrives right after the history $h$. If it
+joins $q$ while every later arrival follows $b$, its expected wait is
+\[
+  W_q(h) = \frac{1}{\lambda+2} \sum_{n \ge 0}
+    \eta^{(\mathrm{Arr}, q) :: h}_n\big(\{h' : c \in C_q(h')\}\big) \in [1, \infty],
+\]
+the expected number of events until $c$ is served, divided by the event rate, exactly as in
+Definition~\ref{def:QueueCompetition-wait}.
+\end{definition}
+\leandraft{QueueProblem.historyExpectedWait}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyExpectedWait (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (q : Queue) (h : History) : ENNReal :=
+  (∑' n : ℕ, PMF.toOuterMeasure
+      (QueueProblem.historyLawFrom P π b (EventRecord.arr q :: h) n)
+      {h' : History | History.numArrivals h ∈ History.present h' q})
+    / ENNReal.ofReal (P.arrRate + 2)
+-- Short form: W_q(h) = (∑ₙ P(customer #h still at q after n events)) / (λ + 2)
+\end{leancodedraft}
+
+\begin{definition}[Joining equilibrium]\label{def:QueueCompetition-history-eq}
+A history-dependent joining strategy $b$ is a \emph{joining equilibrium} for $\pi$ if, after
+every history $h$ that can arise under $\pi$, with the waits computed under $b$ itself,
+$b(h) = A$ if $W_A(h) < W_B(h)$, $b(h) = B$ if $W_B(h) < W_A(h)$, and $b(h) = \ast$ if
+$W_A(h) = W_B(h)$. This is Definition~\ref{def:QueueCompetition-joining-eq} with histories in
+place of states.
+\end{definition}
+\leandraft{QueueProblem.IsHistoryJoiningEq}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.IsHistoryJoiningEq (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) : Prop :=
+  ∀ h : History, HistoryCanArise π h →
+    b h = Queue.pickLower (QueueProblem.historyExpectedWait P π b Queue.A h)
+      (QueueProblem.historyExpectedWait P π b Queue.B h)
+-- Short form: ∀ h that can arise, b h = pickLower (W_A h) (W_B h)
+\end{leancodedraft}
+
+\begin{definition}[Shares and favorable shares]\label{def:QueueCompetition-history-share}
+Fix $\pi$ and $b$. The joining probability $j_q(h) \in \{0, \frac12, 1\}$ is that of
+Definition~\ref{def:QueueCompetition-joinProb} with $b(h)$ in place of $\beta(x)$. The share
+average of $q$ over the first $n$ events is
+$a_n = \frac1n \sum_{k<n} \E_{\eta_k}[j_q]$. The lower share of $q$ is
+$\liminf_n a_n$ and its upper share is $\limsup_n a_n$
+(Definition~\ref{def:QueueCompetition-share}). $A$'s \emph{favorable lower (upper) share} under
+$\pi$ is the supremum of $A$'s lower (upper) shares over the joining equilibria for $\pi$, and
+$0$ if there is none (Assumption~\ref{ass:QueueCompetition-selection}).
+\end{definition}
+\leandraft{historyJoinProb}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def historyJoinProb (b : HistoryJoiningStrategy) (q : Queue) (h : History) : ℝ :=
+  match b h with
+  | some q' => if q' = q then 1 else 0
+  | none => 1 / 2
+\end{leancodedraft}
+\leandraft{QueueProblem.historyShareAverage}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyShareAverage (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (q : Queue) (n : ℕ) : ℝ :=
+  (1 / (n : ℝ)) *
+    ∑ k ∈ Finset.range n, PMF.E (QueueProblem.historyLaw P π b k) (historyJoinProb b q)
+-- Short form: a_n = (1/n) ∑_{k<n} 𝔼[j_q ; η_k]
+\end{leancodedraft}
+\leandraft{QueueProblem.historyLowerShare}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyLowerShare (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (q : Queue) : ℝ :=
+  Filter.liminf (fun (n : ℕ) => QueueProblem.historyShareAverage P π b q n) Filter.atTop
+-- Short form: liminf a_n
+\end{leancodedraft}
+\leandraft{QueueProblem.historyUpperShare}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyUpperShare (P : QueueProblem) (π : (q : Queue) → HistoryPolicy q)
+    (b : HistoryJoiningStrategy) (q : Queue) : ℝ :=
+  Filter.limsup (fun (n : ℕ) => QueueProblem.historyShareAverage P π b q n) Filter.atTop
+-- Short form: limsup a_n
+\end{leancodedraft}
+\leandraft{QueueProblem.historyFavorableLowerShare}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyFavorableLowerShare (P : QueueProblem)
+    (π : (q : Queue) → HistoryPolicy q) : ℝ :=
+  sSup {s : ℝ | ∃ b : HistoryJoiningStrategy,
+    QueueProblem.IsHistoryJoiningEq P π b ∧ s = QueueProblem.historyLowerShare P π b Queue.A}
+\end{leancodedraft}
+\leandraft{QueueProblem.historyFavorableUpperShare}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def QueueProblem.historyFavorableUpperShare (P : QueueProblem)
+    (π : (q : Queue) → HistoryPolicy q) : ℝ :=
+  sSup {s : ℝ | ∃ b : HistoryJoiningStrategy,
+    QueueProblem.IsHistoryJoiningEq P π b ∧ s = QueueProblem.historyUpperShare P π b Queue.A}
+\end{leancodedraft}
+
+\subsection{Slot rules as history-dependent policies}
+
+\begin{definition}[Replay]\label{def:QueueCompetition-replay}
+Let $R$ be a rule profile. \emph{Replaying} a history $h$ under $R$ gives a state $x_R(h)$ and a
+slot $\ell_R(q, c)$ for every customer $c$ present at $q$. Start from $(\emptyset, \emptyset)$;
+then, record by record, from the oldest:
+\begin{enumerate}
+  \item $(\mathrm{Arr}, q)$: the new customer $a(h)$ gets the slot
+        $\alpha_q(S_q, S_{-q})$, and the state becomes $\mathrm{arr}(x, q)$;
+  \item $(\mathrm{Svc}_q, i)$: with $k = \ell_R(q, i)$ and $T = S_q \setminus \{k\}$, every
+        customer $c$ of $q$ moves to $\rho_q(T, S_{-q})(\ell_R(q, c))$, and the state becomes
+        the state after serving slot $k$
+        (Definition~\ref{def:QueueCompetition-dynamics});
+  \item $(\mathrm{Svc}_q, \varnothing)$: nothing changes.
+\end{enumerate}
+The replay uses the placements $\alpha$ and the reassignments $\rho$, but not the selections
+$\sigma$.
+\end{definition}
+\leandraft{slotReplay}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def slotReplay (R : Queue → ServiceRule) : History → QueueState × (Queue → ℕ → ℕ)
+  | [] => (fun (_ : Queue) => ∅, fun (_ : Queue) (_ : ℕ) => 0)
+  | EventRecord.arr q :: h =>
+      let x : QueueState := (slotReplay R h).1
+      let slot : Queue → ℕ → ℕ := (slotReplay R h).2
+      (arriveAt R q x,
+        Function.update slot q (Function.update (slot q) (History.numArrivals h) (offer R q x)))
+  | EventRecord.svc q (some i) :: h =>
+      let x : QueueState := (slotReplay R h).1
+      let slot : Queue → ℕ → ℕ := (slotReplay R h).2
+      (serveAt R q x (slot q i),
+        Function.update slot q
+          (fun (c : ℕ) =>
+            (R q).reassign (Finset.erase (x q) (slot q i)) (x (Queue.other q)) (slot q c)))
+  | EventRecord.svc _ none :: h => slotReplay R h
+\end{leancodedraft}
+
+\begin{definition}[Slot rules as history-dependent policies]\label{def:QueueCompetition-induced}
+The rule profile $R$ \emph{induces} the policy profile $\iota(R)$. After the history $h$, queue
+$q$ draws a slot $k \sim \sigma_q(x_R(h))$ and serves the customer in slot $k$: the customer
+$c \in C_q(h)$ with $\ell_R(q, c) = k$. (If there is none, the lowest-numbered present customer
+is served instead. This fallback only makes no idling hold on every history; by
+Lemma~\ref{lem:QueueCompetition-bijOn} it is never used on histories that can arise.) A slot
+joining strategy $\beta$ induces the history-dependent joining strategy $b = \beta \circ x_R$:
+customers who observe the slot state. With these, every outcome of slot rules is an outcome of
+history-dependent policies (Lemma~\ref{lem:QueueCompetition-lift}).
+\end{definition}
+\leandraft{slotCustomer}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def slotCustomer (R : Queue → ServiceRule) (h : History) (q : Queue) (k : ℕ) : ℕ :=
+  if hk : ∃ i : ℕ, i ∈ History.present h q ∧ (slotReplay R h).2 q i = k then
+    Classical.choose hk
+  else if hq : Finset.Nonempty (History.present h q) then
+    Finset.min' (History.present h q) hq
+  else
+    0
+\end{leancodedraft}
+\leandraft{ServiceRule.toHistoryPolicy}{QueueCompetition/QueueCompetitionLean/HistoryPolicy.lean}
+\begin{leancodedraft}
+def ServiceRule.toHistoryPolicy (R : Queue → ServiceRule) (q : Queue) : HistoryPolicy q where
+  select := fun (h : History) =>
+    PMF.map (slotCustomer R h q)
+      ((R q).select ((slotReplay R h).1 q) ((slotReplay R h).1 (Queue.other q)))
+  select_present := by ⋯
+-- Short form: π_q(h) = slotCustomer <$> σ_q(replay h)
+\end{leancodedraft}
+
+\begin{remark}[Name]
+The map takes the whole profile $R$, not one rule, because $q$'s rule reads the other queue's
+state. The proposed name is \texttt{HistoryPolicy.ofRuleProfile R q}, ``the history policy of
+$q$ induced by the rule profile $R$''. The draft still uses \texttt{ServiceRule.toHistoryPolicy}
+until the rename is approved.
+\end{remark}

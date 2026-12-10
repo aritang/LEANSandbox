@@ -1,0 +1,53 @@
+% CommHyp/CommHypNote/Countable/InformationDesign/Problem.tex  <->  CommHyp/CommHypLean/Countable/InformationDesign/Problem.lean (not yet written)
+% Right column beside InformationDesign/Problem.tex (see \pair and \sidebyside in preamble.tex).
+
+\begin{counterpart}{InformationDesign-head}
+\colhead{The information design problem on countable sets}
+\filemap{CommHyp/CommHypNote/Countable/InformationDesign/Problem.tex}{CommHyp/CommHypLean/Countable/InformationDesign/Problem.lean}{}
+
+The state set $\Omega$ may be countable; the prior is a probability mass function
+$\mu_0 \in \mathrm{PMF}(\Omega)$. Action sets stay finite. Payoffs $u_i$ and $v$ are bounded
+(Remark~\ref{rem:Countable-E-convergence}), so every expectation below converges. Sums over
+$\Omega$ become infinite sums.
+\end{counterpart}
+
+\begin{counterpart}{InformationDesign-problem}
+\begin{remark}[What changes]\label{rem:Countable-InformationDesign-changes}
+Definitions~\ref{def:InformationDesign-problem}--\ref{def:InformationDesign-decision-rule}
+read the same with $\Omega$ countable and signal sets $S_i$ countable: an experiment is a map
+$\pi : \Omega \to \mathrm{PMF}(\prod_i S_i)$, and the sums defining $U_i$ and $V$ are infinite
+sums, which converge because payoffs are bounded.
+\end{remark}
+\end{counterpart}
+
+\begin{counterpart}{InformationDesign-obedience}
+\begin{remark}[Obedience on a countable set]\label{rem:Countable-InformationDesign-obedience}
+The obedience sum is an infinite sum over $\omega$. Its terms are bounded by
+$2B\,\mu_0(\omega)$ when $|u_i| \le B$, so it converges
+(Proposition~\ref{prop:Countable-summable-E}).
+\end{remark}
+\end{counterpart}
+
+\begin{counterpart}{InformationDesign-revelation}
+\begin{remark}[Revelation principle]\label{rem:Countable-InformationDesign-revelation}
+The statement and the proof of Theorem~\ref{thm:InformationDesign-revelation} are unchanged.
+\end{remark}
+\end{counterpart}
+
+\begin{counterpart}{InformationDesign-LP}
+\begin{remark}[No longer a finite linear program]\label{rem:Countable-InformationDesign-LP}
+A decision rule is now infinitely many numbers, so the problem is an infinite-dimensional
+linear program. A maximum still exists when the action sets are finite and payoffs are bounded:
+the decision rules $\Dist(A)^\Omega$ are compact in the product topology, and the obedience
+constraints and the objective are continuous there because $\mu_0$ is summable and the payoffs
+are bounded.
+\end{remark}
+\end{counterpart}
+
+\begin{counterpart}{InformationDesign-concavification}
+\begin{remark}[Number of posteriors]\label{rem:Countable-InformationDesign-concavification}
+The bound $|K| \le |\Omega|$ says nothing when $\Omega$ is infinite. With finitely many actions,
+Proposition~\ref{prop:InformationDesign-obedience-posterior} applied to an optimal obedient
+decision rule gives an optimal splitting with $|K| \le |A|$.
+\end{remark}
+\end{counterpart}

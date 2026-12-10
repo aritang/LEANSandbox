@@ -1,0 +1,23 @@
+% CommHyp/CommHypNote/Decision/Problem.tex  <->  CommHyp/CommHypLean/Decision/Problem.lean (not yet written)
+\section{Decision problems}
+\filemap{CommHyp/CommHypNote/Decision/Problem.tex}{CommHyp/CommHypLean/Decision/Problem.lean}{Lecture 1, \S2}
+
+The receiver of every later model solves a decision problem.
+
+\begin{definition}[Decision problem \src{L1}]\label{def:L1-decision-problem}
+Fix a finite state space $\Omega$. A \emph{decision problem} is a triplet $(\mu, A, u)$ with:
+\begin{enumerate}
+  \item $\mu \in \Dist(\Omega)$ -- the decision-maker's \emph{belief} about the state of the world;
+  \item $A$ is a compact set -- the decision-maker's \emph{choice set};
+  \item $u : A \times \Omega \to \R$ is continuous -- the decision-maker's \emph{utility function}
+        over actions and states.
+\end{enumerate}
+\end{definition}
+\begin{definition}[Value function \src{L1}]\label{def:L1-value-function}
+We define $V_{(A,u)} : \Dist(\Omega) \to \R$ such that
+\[
+  V_{(A,u)}(\mu) \equiv \max_{a \in A} E_\mu[u(a, \omega)].
+\]
+This is the decision-maker's maximal attainable utility for a fixed $(A,u)$, varying as a function of
+the belief $\mu$.
+\end{definition}

@@ -5,6 +5,68 @@ plus successful builds and other changes (versions, docs). Proof-only changes ar
 
 ---
 
+## 2026-12-10 — One folder per problem: Lean library and note side by side; shared `NoteTools/`; root imports fixed (user: "rename CommHyp as CommHypLEAN ... move CommHypLEAN and CommHypNote into CommHyp. Same for QueueCompetition"; then "YES, GO (Lean spelling) and other recommendation")
+
+**Definitions:** none changed. Only `import` lines and module comments (`/-! … -/`) changed in
+the Lean files. Declaration names come from `namespace`, not from module names, so every
+declaration and every approval mark is unchanged.
+
+**Propositions:** none changed.
+
+**Removed / renamed** (all with `git mv`):
+- `CommHyp/` (Lean) → `CommHyp/CommHypLean/`; `CommHyp.lean` → `CommHyp/CommHypLean.lean`;
+  `CommHypNote/` → `CommHyp/CommHypNote/`.
+- `QueueCompetition/` (Lean) → `QueueCompetition/QueueCompetitionLean/`; `QueueCompetition.lean` →
+  `QueueCompetition/QueueCompetitionLean.lean`; `QueueCompetitionNote/` →
+  `QueueCompetition/QueueCompetitionNote/`.
+- `CommHypNote/tools/sync_lean.py` → `NoteTools/sync_lean.py`; `CommHypNote/preamble.tex` →
+  `NoteTools/preamble.tex` (shared by both notes).
+- The libraries are renamed: `CommHyp` → `CommHypLean`, `QueueCompetition` → `QueueCompetitionLean`.
+  Their modules are renamed with them (`CommHyp.FinDist` → `CommHypLean.FinDist`, …).
+
+**Misc:**
+- Lean side:
+  - `lakefile.toml`: each library has `srcDir` set to its problem folder and globs
+    `CommHypLean.*` / `QueueCompetitionLean.*`; `defaultTargets = ["CommHypLean",
+    "QueueCompetitionLean"]`.
+  - Imports updated in the 6 Lean files: `CommHypLean.*`, and `QueueCompetitionLean.Problem`
+    imports `CommHypLean.Countable.Distribution`.
+  - The root `CommHypLean.lean` now imports the six existing modules. It used to import the
+    five files deleted on 2026-12-07, which had made plain `lake build` fail. It also has a
+    module docstring now.
+- `NoteTools/sync_lean.py`:
+  - it finds the root from `NoteTools/`, and its default note is `CommHyp/CommHypNote/`;
+  - the file map groups by library folder, i.e. the folder with a same-named root file beside
+    it;
+  - it writes the CONTENTS.md path as `\path{…}`.
+- Notes:
+  - Each note's `latexmkrc` calls `NoteTools/sync_lean.py --note <its folder>`; each `main.tex`
+    inputs `../../NoteTools/preamble`.
+  - 305 path updates across both notes and their CONTENTS.md: note paths, Lean file paths,
+    module names, `file:` labels and `\ref`s. Library names in the text became `CommHypLean`
+    and `QueueCompetitionLean`.
+  - `\filemap` now wraps long paths (`tabularx` with `\nolinkurl`; preamble loads `tabularx`).
+    Long `\texttt` paths in the two `main.tex` files became `\path{…}`. The queue note's
+    draft table names files only. Result: no overfull boxes.
+- Paths and commands updated in: `.gitignore` (the transcript path, checked still ignored),
+  `CLAUDE.md` (Toolchain), `README.md` (layout tree and build commands), `.vscode/settings.json`
+  (comment).
+- `Report/report.tex`:
+  - the file tree shows the new structure (user), and the sentence below it now reads "Each
+    problem gets its own folder … with a Lean library and a LaTeX note"; paths updated;
+  - both figures re-extracted from the rebuilt note. Figure 2 is now the pushforward row
+    (page 6), because the point-mass row now breaks across pages 5–6.
+- Outside the repository:
+  - the queue note's draft filler (`fill_drafts.py`) uses `NoteTools/` and the new draft
+    paths; tested, OK, no change to the note;
+  - the four draft Lean files import the new module names; not recompiled.
+
+**Status:** plain `lake build` passes (both libraries). `#print axioms revelation_principle_iff`
+lists only `propext`, `Classical.choice` and `Quot.sound`. `sync_lean.py --check` is OK for both
+notes. Both notes and the report build with no errors, undefined references or overfull boxes.
+
+---
+
 ## 2026-12-10 — `LectureNote/` renamed `CommHypNote/` (user: "rename LectureNote as CommHypNote")
 
 **Definitions:** none (Lean unchanged; no Lean file mentioned the folder).
